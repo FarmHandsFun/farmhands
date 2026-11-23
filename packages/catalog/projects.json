@@ -1,0 +1,208 @@
+{
+ "tiers": {
+  "bronze": 200,
+  "silver": 1000,
+  "gold": 5000
+ },
+ "aMin": 10,
+ "catchUp": {
+  "lastDays": 7,
+  "maxCutBps": 2500
+ },
+ "projects": [
+  {
+   "key": "grand_barn",
+   "name": "Grand Barn",
+   "bundles": [
+    {
+     "key": "foundation",
+     "items": [
+      "cut_stone",
+      "brick"
+     ],
+     "targetDays": 4,
+     "reward": {
+      "recipe": "stone_statue",
+      "items": [
+       [
+        "bread",
+        3
+       ]
+      ]
+     },
+     "kappa": {
+      "cut_stone": 1.5621,
+      "brick": 1.4202
+     },
+     "note": "\u03ba = pessimistic calibration \u00d7 0.85 safety margin (hackathon judging window)"
+    },
+    {
+     "key": "walls",
+     "items": [
+      "plank",
+      "nails"
+     ],
+     "targetDays": 7,
+     "reward": {
+      "items": [
+       [
+        "repair_kit",
+        2
+       ],
+       [
+        "bread",
+        3
+       ]
+      ]
+     },
+     "kappa": {
+      "plank": 0.6277,
+      "nails": 1.2923
+     }
+    },
+    {
+     "key": "roof",
+     "items": [
+      "hardwood_beam",
+      "rope"
+     ],
+     "targetDays": 7,
+     "reward": {
+      "items": [
+       [
+        "repair_kit",
+        2
+       ],
+       [
+        "pumpkin_stew",
+        2
+       ]
+      ]
+     },
+     "kappa": {
+      "hardwood_beam": 0.0118,
+      "rope": 0.0057
+     }
+    },
+    {
+     "key": "stores",
+     "items": [
+      "bread",
+      "flour"
+     ],
+     "targetDays": 7,
+     "reward": {
+      "items": [
+       [
+        "crate",
+        1
+       ]
+      ]
+     },
+     "kappa": {
+      "bread": 0.5908,
+      "flour": 1.2408
+     }
+    }
+   ],
+   "unlocks": [
+    "VALLEY_STOREHOUSE",
+    "GROWTH_5",
+    "QUARTERMASTER"
+   ],
+   "recipes": [
+    "scarecrow"
+   ]
+  },
+  {
+   "key": "old_mill",
+   "name": "The Old Mill",
+   "bundles": [
+    {
+     "key": "millrace",
+     "items": [
+      "cut_stone",
+      "plank"
+     ],
+     "targetDays": 6,
+     "reward": {
+      "items": [
+       [
+        "bread",
+        3
+       ]
+      ]
+     },
+     "kappa": {
+      "cut_stone": 10.2507,
+      "plank": 14.6439
+     }
+    },
+    {
+     "key": "waterwheel",
+     "items": [
+      "hardwood_beam",
+      "iron_ingot"
+     ],
+     "targetDays": 7,
+     "reward": {
+      "items": [
+       [
+        "repair_kit",
+        2
+       ]
+      ]
+     },
+     "kappa": {
+      "hardwood_beam": 1.9838,
+      "iron_ingot": 1.7358
+     }
+    },
+    {
+     "key": "millstones",
+     "items": [
+      "silver_ingot",
+      "seed_oil"
+     ],
+     "targetDays": 7,
+     "reward": {
+      "recipe": "silver_chandelier"
+     },
+     "kappa": {
+      "silver_ingot": 0.7645,
+      "seed_oil": 0.8687
+     }
+    },
+    {
+     "key": "grain_loft",
+     "items": [
+      "cloth",
+      "beeswax"
+     ],
+     "targetDays": 7,
+     "reward": {
+      "items": [
+       [
+        "honey_cake",
+        2
+       ]
+      ]
+     },
+     "kappa": {
+      "cloth": 2.0957,
+      "beeswax": 2.2569
+     }
+    }
+   ],
+   "unlocks": [
+    "WATER_POWER",
+    "HOLLIS"
+   ],
+   "recipes": [
+    "pumpkin_bread",
+    "garden_waterwheel"
+   ],
+   "goldDecor": "miniature_mill"
+  }
+ ]
+}

@@ -1,0 +1,42 @@
+{
+ "perCollect": {
+  "farmer": [
+   [
+    "golden_seed",
+    0.005
+   ]
+  ],
+  "miner": [
+   [
+    "ruby",
+    0.0033
+   ],
+   [
+    "sapphire",
+    0.0033
+   ],
+   [
+    "emerald",
+    0.0033
+   ]
+  ],
+  "woodcutter": [
+   [
+    "heartwood",
+    0.003
+   ],
+   [
+    "ancient_amber",
+    0.002
+   ]
+  ]
+ },
+ "recipeScrollPerCollect": 0.001,
+ "levelBonus": "p * (1 + profLevel/50)",
+ "special": {
+  "golden_seed": {
+   "plantSec": 86400,
+   "yields": "golden_pumpkin"
+  }
+ }
+}

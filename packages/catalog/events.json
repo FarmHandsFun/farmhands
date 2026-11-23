@@ -1,0 +1,102 @@
+[
+ {
+  "key": "rainy_week",
+  "effects": {
+   "growthTimeBps": {
+    "farmer": 8000
+   },
+   "yieldBps": {
+    "miner": 9000
+   }
+  },
+  "shop": {
+   "decor": "rain_barrel",
+   "tickets": 60
+  }
+ },
+ {
+  "key": "bloom_festival",
+  "effects": {},
+  "eventOrders": [
+   "sunflower",
+   "dye",
+   "flower_pot"
+  ],
+  "shop": {
+   "decor": "bloom_arch",
+   "tickets": 60
+  }
+ },
+ {
+  "key": "harvest_moon_fair",
+  "effects": {},
+  "eventOrders": [
+   "bread",
+   "berry_pie",
+   "carrot_soup"
+  ],
+  "shop": {
+   "decor": "moon_lantern",
+   "tickets": 60
+  }
+ },
+ {
+  "key": "deep_vein_rumble",
+  "effects": {
+   "dropBps": {
+    "miner": 12500
+   },
+   "yieldBps": {
+    "woodcutter": 9000
+   }
+  },
+  "shop": {
+   "decor": "geode_lamp",
+   "tickets": 60
+  }
+ },
+ {
+  "key": "whisperwood_wakes",
+  "effects": {
+   "itemYieldBps": {
+    "resin": 12000,
+    "honeycomb": 12000
+   }
+  },
+  "shop": {
+   "decor": "firefly_jar",
+   "tickets": 60
+  }
+ },
+ {
+  "key": "peddlers_caravan",
+  "effects": {},
+  "shop": {
+   "decor": "caravan_rug",
+   "tickets": 60
+  }
+ },
+ {
+  "key": "founders_day",
+  "effects": {
+   "amberFragments": 2
+  },
+  "shop": {
+   "decor": "founders_plaque",
+   "tickets": 60
+  }
+ },
+ {
+  "key": "frost_snap",
+  "effects": {
+   "growthTimeBps": {
+    "farmer": 11500
+   },
+   "foodBps": 11000
+  },
+  "shop": {
+   "decor": "snow_doll",
+   "tickets": 60
+  }
+ }
+]

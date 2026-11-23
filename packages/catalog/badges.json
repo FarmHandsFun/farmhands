@@ -1,0 +1,62 @@
+[
+ {
+  "id": 1,
+  "key": "founding_keeper",
+  "name": "Founding Keeper",
+  "rule": "claimed during the launch period (first 30 days after public opening)"
+ },
+ {
+  "id": 2,
+  "key": "chapter_1",
+  "name": "Chapter I Keeper",
+  "rule": "active in Chapter 1 (one id per Chapter, appended)"
+ },
+ {
+  "id": 3,
+  "key": "grand_barn_bronze",
+  "name": "Barn Raiser (Bronze)",
+  "rule": "\u2265200E contributed to the Grand Barn"
+ },
+ {
+  "id": 4,
+  "key": "grand_barn_silver",
+  "name": "Barn Raiser (Silver)",
+  "rule": "\u22651,000E contributed to the Grand Barn"
+ },
+ {
+  "id": 5,
+  "key": "grand_barn_gold",
+  "name": "Barn Raiser (Gold)",
+  "rule": "\u22655,000E contributed to the Grand Barn"
+ },
+ {
+  "id": 6,
+  "key": "old_mill_bronze",
+  "name": "Millwright (Bronze)",
+  "rule": "\u2265200E contributed to the Old Mill"
+ },
+ {
+  "id": 7,
+  "key": "old_mill_silver",
+  "name": "Millwright (Silver)",
+  "rule": "\u22651,000E contributed to the Old Mill"
+ },
+ {
+  "id": 8,
+  "key": "old_mill_gold",
+  "name": "Millwright (Gold)",
+  "rule": "\u22655,000E contributed to the Old Mill"
+ },
+ {
+  "id": 9,
+  "key": "first_rare",
+  "name": "Lucky Find",
+  "rule": "first rare drop"
+ },
+ {
+  "id": 10,
+  "key": "trader_100",
+  "name": "Market Regular",
+  "rule": "100 Market Row fills"
+ }
+]

@@ -1,0 +1,1181 @@
+[
+ {
+  "id": 1,
+  "key": "marks",
+  "name": "Marks",
+  "class": "MARKS",
+  "stack": 0,
+  "tradable": false
+ },
+ {
+  "id": 2,
+  "key": "wheat",
+  "name": "Wheat",
+  "class": "T0",
+  "profession": "farmer",
+  "stack": 99,
+  "tradable": true,
+  "npcBand": true,
+  "E": 3,
+  "gather": {
+   "cycleSec": 14400,
+   "seedMarks": 0,
+   "unlock": {},
+   "region": "loamwick"
+  },
+  "note": "free seed: a Farmer can always plant, so a Farmer with 0 Marks is never stuck"
+ },
+ {
+  "id": 3,
+  "key": "berry",
+  "name": "Berry",
+  "class": "T0",
+  "profession": "farmer",
+  "stack": 99,
+  "tradable": true,
+  "npcBand": true,
+  "E": 4,
+  "gather": {
+   "cycleSec": 18000,
+   "seedMarks": 1,
+   "unlock": {},
+   "region": "loamwick"
+  }
+ },
+ {
+  "id": 4,
+  "key": "cotton",
+  "name": "Cotton",
+  "class": "T0",
+  "profession": "farmer",
+  "stack": 99,
+  "tradable": true,
+  "npcBand": true,
+  "E": 4,
+  "gather": {
+   "cycleSec": 18000,
+   "seedMarks": 1,
+   "unlock": {},
+   "region": "loamwick"
+  }
+ },
+ {
+  "id": 5,
+  "key": "carrot",
+  "name": "Carrot",
+  "class": "T0",
+  "profession": "farmer",
+  "stack": 99,
+  "tradable": true,
+  "npcBand": true,
+  "E": 4,
+  "gather": {
+   "cycleSec": 18000,
+   "seedMarks": 1,
+   "unlock": {
+    "profLevel": 3
+   },
+   "region": "loamwick"
+  }
+ },
+ {
+  "id": 6,
+  "key": "sunflower",
+  "name": "Sunflower",
+  "class": "T0",
+  "profession": "farmer",
+  "stack": 99,
+  "tradable": true,
+  "npcBand": true,
+  "E": 5,
+  "gather": {
+   "cycleSec": 21600,
+   "seedMarks": 2,
+   "unlock": {
+    "profLevel": 8
+   },
+   "region": "loamwick"
+  }
+ },
+ {
+  "id": 7,
+  "key": "pumpkin",
+  "name": "Pumpkin",
+  "class": "T0",
+  "profession": "farmer",
+  "stack": 99,
+  "tradable": true,
+  "npcBand": true,
+  "E": 6,
+  "gather": {
+   "cycleSec": 21600,
+   "seedMarks": 2,
+   "unlock": {
+    "rank": 15
+   },
+   "region": "silverfell"
+  }
+ },
+ {
+  "id": 8,
+  "key": "stone",
+  "name": "Stone",
+  "class": "T0",
+  "profession": "miner",
+  "stack": 99,
+  "tradable": true,
+  "npcBand": true,
+  "E": 3,
+  "gather": {
+   "cycleSec": 10800,
+   "seedMarks": 0,
+   "unlock": {},
+   "region": "loamwick"
+  }
+ },
+ {
+  "id": 9,
+  "key": "coal",
+  "name": "Coal",
+  "class": "T0",
+  "profession": "miner",
+  "stack": 99,
+  "tradable": true,
+  "npcBand": true,
+  "E": 4,
+  "gather": {
+   "cycleSec": 14400,
+   "seedMarks": 0,
+   "unlock": {},
+   "region": "loamwick"
+  }
+ },
+ {
+  "id": 10,
+  "key": "copper_ore",
+  "name": "Copper Ore",
+  "class": "T0",
+  "profession": "miner",
+  "stack": 99,
+  "tradable": true,
+  "npcBand": true,
+  "E": 4,
+  "gather": {
+   "cycleSec": 14400,
+   "seedMarks": 0,
+   "unlock": {},
+   "region": "loamwick"
+  }
+ },
+ {
+  "id": 11,
+  "key": "clay",
+  "name": "Clay",
+  "class": "T0",
+  "profession": "miner",
+  "stack": 99,
+  "tradable": true,
+  "npcBand": true,
+  "E": 3,
+  "gather": {
+   "cycleSec": 10800,
+   "seedMarks": 0,
+   "unlock": {
+    "profLevel": 3
+   },
+   "region": "loamwick"
+  }
+ },
+ {
+  "id": 12,
+  "key": "iron_ore",
+  "name": "Iron Ore",
+  "class": "T0",
+  "profession": "miner",
+  "stack": 99,
+  "tradable": true,
+  "npcBand": true,
+  "E": 5,
+  "gather": {
+   "cycleSec": 18000,
+   "seedMarks": 0,
+   "unlock": {
+    "profLevel": 5
+   },
+   "region": "loamwick"
+  }
+ },
+ {
+  "id": 13,
+  "key": "silver_ore",
+  "name": "Silver Ore",
+  "class": "T0",
+  "profession": "miner",
+  "stack": 99,
+  "tradable": true,
+  "npcBand": true,
+  "E": 7,
+  "gather": {
+   "cycleSec": 21600,
+   "seedMarks": 0,
+   "unlock": {
+    "rank": 15
+   },
+   "region": "silverfell"
+  }
+ },
+ {
+  "id": 14,
+  "key": "wood",
+  "name": "Wood",
+  "class": "T0",
+  "profession": "woodcutter",
+  "stack": 99,
+  "tradable": true,
+  "npcBand": true,
+  "E": 3,
+  "gather": {
+   "cycleSec": 10800,
+   "seedMarks": 0,
+   "unlock": {},
+   "region": "loamwick"
+  }
+ },
+ {
+  "id": 15,
+  "key": "herb",
+  "name": "Herb",
+  "class": "T0",
+  "profession": "woodcutter",
+  "stack": 99,
+  "tradable": true,
+  "npcBand": true,
+  "E": 4,
+  "gather": {
+   "cycleSec": 14400,
+   "seedMarks": 0,
+   "unlock": {},
+   "region": "loamwick"
+  }
+ },
+ {
+  "id": 16,
+  "key": "resin",
+  "name": "Resin",
+  "class": "T0",
+  "profession": "woodcutter",
+  "stack": 99,
+  "tradable": true,
+  "npcBand": true,
+  "E": 5,
+  "gather": {
+   "cycleSec": 18000,
+   "seedMarks": 0,
+   "unlock": {},
+   "region": "loamwick"
+  }
+ },
+ {
+  "id": 17,
+  "key": "mushroom",
+  "name": "Mushroom",
+  "class": "T0",
+  "profession": "woodcutter",
+  "stack": 99,
+  "tradable": true,
+  "npcBand": true,
+  "E": 4,
+  "gather": {
+   "cycleSec": 14400,
+   "seedMarks": 0,
+   "unlock": {
+    "profLevel": 3
+   },
+   "region": "loamwick"
+  }
+ },
+ {
+  "id": 18,
+  "key": "honeycomb",
+  "name": "Honeycomb",
+  "class": "T0",
+  "profession": "woodcutter",
+  "stack": 99,
+  "tradable": true,
+  "npcBand": true,
+  "E": 6,
+  "gather": {
+   "cycleSec": 21600,
+   "seedMarks": 0,
+   "unlock": {
+    "profLevel": 8
+   },
+   "region": "loamwick"
+  }
+ },
+ {
+  "id": 19,
+  "key": "hardwood",
+  "name": "Hardwood",
+  "class": "T0",
+  "profession": "woodcutter",
+  "stack": 99,
+  "tradable": true,
+  "npcBand": true,
+  "E": 6,
+  "gather": {
+   "cycleSec": 21600,
+   "seedMarks": 0,
+   "unlock": {
+    "rank": 15
+   },
+   "region": "silverfell"
+  }
+ },
+ {
+  "id": 20,
+  "key": "flour",
+  "name": "Flour",
+  "class": "T1",
+  "npcBand": true,
+  "stack": 50,
+  "tradable": true
+ },
+ {
+  "id": 21,
+  "key": "cloth",
+  "name": "Cloth",
+  "class": "T1",
+  "npcBand": true,
+  "stack": 50,
+  "tradable": true
+ },
+ {
+  "id": 22,
+  "key": "seed_oil",
+  "name": "Seed Oil",
+  "class": "T1",
+  "npcBand": true,
+  "stack": 50,
+  "tradable": true
+ },
+ {
+  "id": 23,
+  "key": "dye",
+  "name": "Dye",
+  "class": "T1",
+  "npcBand": true,
+  "stack": 50,
+  "tradable": true
+ },
+ {
+  "id": 24,
+  "key": "cut_stone",
+  "name": "Cut Stone",
+  "class": "T1",
+  "npcBand": true,
+  "stack": 50,
+  "tradable": true
+ },
+ {
+  "id": 25,
+  "key": "brick",
+  "name": "Brick",
+  "class": "T1",
+  "npcBand": true,
+  "stack": 50,
+  "tradable": true
+ },
+ {
+  "id": 26,
+  "key": "copper_ingot",
+  "name": "Copper Ingot",
+  "class": "T1",
+  "npcBand": true,
+  "stack": 50,
+  "tradable": true
+ },
+ {
+  "id": 27,
+  "key": "iron_ingot",
+  "name": "Iron Ingot",
+  "class": "T1",
+  "npcBand": true,
+  "stack": 50,
+  "tradable": true
+ },
+ {
+  "id": 28,
+  "key": "silver_ingot",
+  "name": "Silver Ingot",
+  "class": "T1",
+  "npcBand": true,
+  "stack": 50,
+  "tradable": true
+ },
+ {
+  "id": 29,
+  "key": "plank",
+  "name": "Plank",
+  "class": "T1",
+  "npcBand": true,
+  "stack": 50,
+  "tradable": true
+ },
+ {
+  "id": 30,
+  "key": "potion_base",
+  "name": "Potion Base",
+  "class": "T1",
+  "npcBand": true,
+  "stack": 50,
+  "tradable": true
+ },
+ {
+  "id": 31,
+  "key": "beeswax",
+  "name": "Beeswax",
+  "class": "T1",
+  "npcBand": true,
+  "stack": 50,
+  "tradable": true
+ },
+ {
+  "id": 32,
+  "key": "hardwood_beam",
+  "name": "Hardwood Beam",
+  "class": "T1",
+  "npcBand": true,
+  "stack": 50,
+  "tradable": true
+ },
+ {
+  "id": 33,
+  "key": "nails",
+  "name": "Nails",
+  "class": "COMPONENT",
+  "npcBand": true,
+  "stack": 50,
+  "tradable": true
+ },
+ {
+  "id": 34,
+  "key": "rope",
+  "name": "Rope",
+  "class": "COMPONENT",
+  "npcBand": true,
+  "stack": 50,
+  "tradable": true
+ },
+ {
+  "id": 35,
+  "key": "candle",
+  "name": "Candle",
+  "class": "COMPONENT",
+  "npcBand": true,
+  "stack": 50,
+  "tradable": true
+ },
+ {
+  "id": 36,
+  "key": "copper_hoe",
+  "name": "Copper Hoe",
+  "class": "TOOL",
+  "stack": 5,
+  "npcBand": true,
+  "tool": {
+   "type": "hoe",
+   "profession": "farmer",
+   "tier": "copper",
+   "yieldBps": 10000,
+   "durability": 100,
+   "repairKits": 1
+  },
+  "tradable": true
+ },
+ {
+  "id": 37,
+  "key": "copper_pickaxe",
+  "name": "Copper Pickaxe",
+  "class": "TOOL",
+  "stack": 5,
+  "npcBand": true,
+  "tool": {
+   "type": "pickaxe",
+   "profession": "miner",
+   "tier": "copper",
+   "yieldBps": 10000,
+   "durability": 100,
+   "repairKits": 1
+  },
+  "tradable": true
+ },
+ {
+  "id": 38,
+  "key": "copper_axe",
+  "name": "Copper Axe",
+  "class": "TOOL",
+  "stack": 5,
+  "npcBand": true,
+  "tool": {
+   "type": "axe",
+   "profession": "woodcutter",
+   "tier": "copper",
+   "yieldBps": 10000,
+   "durability": 100,
+   "repairKits": 1
+  },
+  "tradable": true
+ },
+ {
+  "id": 39,
+  "key": "iron_hoe",
+  "name": "Iron Hoe",
+  "class": "TOOL",
+  "stack": 5,
+  "npcBand": true,
+  "tool": {
+   "type": "hoe",
+   "profession": "farmer",
+   "tier": "iron",
+   "yieldBps": 12000,
+   "durability": 150,
+   "repairKits": 2
+  },
+  "tradable": true
+ },
+ {
+  "id": 40,
+  "key": "iron_pickaxe",
+  "name": "Iron Pickaxe",
+  "class": "TOOL",
+  "stack": 5,
+  "npcBand": true,
+  "tool": {
+   "type": "pickaxe",
+   "profession": "miner",
+   "tier": "iron",
+   "yieldBps": 12000,
+   "durability": 150,
+   "repairKits": 2
+  },
+  "tradable": true
+ },
+ {
+  "id": 41,
+  "key": "iron_axe",
+  "name": "Iron Axe",
+  "class": "TOOL",
+  "stack": 5,
+  "npcBand": true,
+  "tool": {
+   "type": "axe",
+   "profession": "woodcutter",
+   "tier": "iron",
+   "yieldBps": 12000,
+   "durability": 150,
+   "repairKits": 2
+  },
+  "tradable": true
+ },
+ {
+  "id": 42,
+  "key": "silver_hoe",
+  "name": "Silver Hoe",
+  "class": "TOOL",
+  "stack": 5,
+  "npcBand": false,
+  "tool": {
+   "type": "hoe",
+   "profession": "farmer",
+   "tier": "silver",
+   "yieldBps": 13500,
+   "durability": 200,
+   "repairKits": 3
+  },
+  "tradable": true
+ },
+ {
+  "id": 43,
+  "key": "silver_pickaxe",
+  "name": "Silver Pickaxe",
+  "class": "TOOL",
+  "stack": 5,
+  "npcBand": false,
+  "tool": {
+   "type": "pickaxe",
+   "profession": "miner",
+   "tier": "silver",
+   "yieldBps": 13500,
+   "durability": 200,
+   "repairKits": 3
+  },
+  "tradable": true
+ },
+ {
+  "id": 44,
+  "key": "silver_axe",
+  "name": "Silver Axe",
+  "class": "TOOL",
+  "stack": 5,
+  "npcBand": false,
+  "tool": {
+   "type": "axe",
+   "profession": "woodcutter",
+   "tier": "silver",
+   "yieldBps": 13500,
+   "durability": 200,
+   "repairKits": 3
+  },
+  "tradable": true
+ },
+ {
+  "id": 45,
+  "key": "gem_hoe",
+  "name": "Gem Hoe",
+  "class": "T3",
+  "stack": 5,
+  "npcBand": false,
+  "tool": {
+   "type": "hoe",
+   "profession": "farmer",
+   "tier": "gem",
+   "yieldBps": 16000,
+   "durability": 250,
+   "repairKits": 4
+  },
+  "tradable": true
+ },
+ {
+  "id": 46,
+  "key": "gem_pickaxe",
+  "name": "Gem Pickaxe",
+  "class": "T3",
+  "stack": 5,
+  "npcBand": false,
+  "tool": {
+   "type": "pickaxe",
+   "profession": "miner",
+   "tier": "gem",
+   "yieldBps": 16000,
+   "durability": 250,
+   "repairKits": 4
+  },
+  "tradable": true
+ },
+ {
+  "id": 47,
+  "key": "gem_axe",
+  "name": "Gem Axe",
+  "class": "T3",
+  "stack": 5,
+  "npcBand": false,
+  "tool": {
+   "type": "axe",
+   "profession": "woodcutter",
+   "tier": "gem",
+   "yieldBps": 16000,
+   "durability": 250,
+   "repairKits": 4
+  },
+  "tradable": true
+ },
+ {
+  "id": 48,
+  "key": "repair_kit",
+  "name": "Repair Kit",
+  "class": "KIT",
+  "npcBand": true,
+  "kit": {
+   "durability": 80
+  },
+  "stack": 20,
+  "tradable": true
+ },
+ {
+  "id": 49,
+  "key": "bread",
+  "name": "Bread",
+  "class": "FOOD",
+  "food": {
+   "restoreBps": 7000
+  },
+  "stack": 20,
+  "tradable": true
+ },
+ {
+  "id": 50,
+  "key": "carrot_soup",
+  "name": "Carrot Soup",
+  "class": "FOOD",
+  "food": {
+   "restoreBps": 7000
+  },
+  "stack": 20,
+  "tradable": true
+ },
+ {
+  "id": 51,
+  "key": "berry_pie",
+  "name": "Berry Pie",
+  "class": "FOOD",
+  "food": {
+   "restoreBps": 7000
+  },
+  "stack": 20,
+  "tradable": true
+ },
+ {
+  "id": 52,
+  "key": "herbal_tonic",
+  "name": "Herbal Tonic",
+  "class": "FOOD",
+  "food": {
+   "restoreBps": 7000
+  },
+  "stack": 20,
+  "tradable": true
+ },
+ {
+  "id": 53,
+  "key": "mushroom_skewer",
+  "name": "Mushroom Skewer",
+  "class": "FOOD",
+  "food": {
+   "restoreBps": 7000
+  },
+  "stack": 20,
+  "tradable": true
+ },
+ {
+  "id": 54,
+  "key": "pumpkin_stew",
+  "name": "Pumpkin Stew",
+  "class": "FOOD",
+  "food": {
+   "restoreBps": 7000
+  },
+  "stack": 20,
+  "tradable": true
+ },
+ {
+  "id": 55,
+  "key": "honey_cake",
+  "name": "Honey Cake",
+  "class": "FOOD",
+  "food": {
+   "restoreBps": 7000
+  },
+  "stack": 20,
+  "tradable": true
+ },
+ {
+  "id": 56,
+  "key": "pumpkin_bread",
+  "name": "Pumpkin Bread",
+  "class": "FOOD",
+  "food": {
+   "restoreBps": 7000
+  },
+  "stack": 20,
+  "tradable": true
+ },
+ {
+  "id": 57,
+  "key": "fence",
+  "name": "Fence",
+  "class": "DECOR",
+  "decor": {
+   "charm": 2
+  },
+  "stack": 10,
+  "tradable": true
+ },
+ {
+  "id": 58,
+  "key": "brick_path",
+  "name": "Brick Path",
+  "class": "DECOR",
+  "decor": {
+   "charm": 2
+  },
+  "stack": 10,
+  "tradable": true
+ },
+ {
+  "id": 59,
+  "key": "chair",
+  "name": "Chair",
+  "class": "DECOR",
+  "decor": {
+   "charm": 3
+  },
+  "stack": 10,
+  "tradable": true
+ },
+ {
+  "id": 60,
+  "key": "table",
+  "name": "Table",
+  "class": "DECOR",
+  "decor": {
+   "charm": 4
+  },
+  "stack": 10,
+  "tradable": true
+ },
+ {
+  "id": 61,
+  "key": "lantern",
+  "name": "Lantern",
+  "class": "DECOR",
+  "decor": {
+   "charm": 4
+  },
+  "stack": 10,
+  "tradable": true
+ },
+ {
+  "id": 62,
+  "key": "flower_pot",
+  "name": "Flower Pot",
+  "class": "DECOR",
+  "decor": {
+   "charm": 3
+  },
+  "stack": 10,
+  "tradable": true
+ },
+ {
+  "id": 63,
+  "key": "crate",
+  "name": "Crate",
+  "class": "DECOR",
+  "decor": {
+   "charm": 1,
+   "storageSlots": 4,
+   "maxPlaced": 4
+  },
+  "stack": 10,
+  "tradable": true
+ },
+ {
+  "id": 64,
+  "key": "hardwood_bench",
+  "name": "Hardwood Bench",
+  "class": "DECOR",
+  "decor": {
+   "charm": 5
+  },
+  "stack": 10,
+  "tradable": true
+ },
+ {
+  "id": 65,
+  "key": "scarecrow",
+  "name": "Scarecrow",
+  "class": "DECOR",
+  "decor": {
+   "charm": 6
+  },
+  "stack": 10,
+  "tradable": true
+ },
+ {
+  "id": 66,
+  "key": "stone_statue",
+  "name": "Stone Statue",
+  "class": "DECOR",
+  "decor": {
+   "charm": 6
+  },
+  "stack": 10,
+  "tradable": true
+ },
+ {
+  "id": 67,
+  "key": "banner",
+  "name": "Banner",
+  "class": "DECOR",
+  "decor": {
+   "charm": 5
+  },
+  "stack": 10,
+  "tradable": true
+ },
+ {
+  "id": 68,
+  "key": "garden_waterwheel",
+  "name": "Garden Waterwheel",
+  "class": "DECOR",
+  "decor": {
+   "charm": 7
+  },
+  "stack": 10,
+  "tradable": true
+ },
+ {
+  "id": 69,
+  "key": "golden_seed",
+  "name": "Golden Seed",
+  "class": "T3",
+  "stack": 10,
+  "tradable": true,
+  "drop": true
+ },
+ {
+  "id": 70,
+  "key": "ruby",
+  "name": "Ruby",
+  "class": "T3",
+  "stack": 10,
+  "tradable": true,
+  "drop": true
+ },
+ {
+  "id": 71,
+  "key": "sapphire",
+  "name": "Sapphire",
+  "class": "T3",
+  "stack": 10,
+  "tradable": true,
+  "drop": true
+ },
+ {
+  "id": 72,
+  "key": "emerald",
+  "name": "Emerald",
+  "class": "T3",
+  "stack": 10,
+  "tradable": true,
+  "drop": true
+ },
+ {
+  "id": 73,
+  "key": "heartwood",
+  "name": "Heartwood",
+  "class": "T3",
+  "stack": 10,
+  "tradable": true,
+  "drop": true
+ },
+ {
+  "id": 74,
+  "key": "ancient_amber",
+  "name": "Ancient Amber",
+  "class": "T3",
+  "stack": 10,
+  "tradable": true,
+  "drop": true
+ },
+ {
+  "id": 75,
+  "key": "golden_pumpkin",
+  "name": "Golden Pumpkin",
+  "class": "T3",
+  "stack": 10,
+  "tradable": true,
+  "decor": {
+   "charm": 10
+  }
+ },
+ {
+  "id": 76,
+  "key": "silver_chandelier",
+  "name": "Silver Chandelier",
+  "class": "T3",
+  "stack": 10,
+  "tradable": true,
+  "decor": {
+   "charm": 12
+  }
+ },
+ {
+  "id": 77,
+  "key": "heartwood_throne",
+  "name": "Heartwood Throne",
+  "class": "T3",
+  "stack": 10,
+  "tradable": true,
+  "decor": {
+   "charm": 15
+  }
+ },
+ {
+  "id": 78,
+  "key": "gem_brooch",
+  "name": "Gem Brooch",
+  "class": "T3",
+  "stack": 10,
+  "tradable": true,
+  "decor": {
+   "charm": 10
+  }
+ },
+ {
+  "id": 79,
+  "key": "miniature_mill",
+  "name": "Miniature Mill",
+  "class": "T3",
+  "stack": 10,
+  "tradable": false,
+  "decor": {
+   "charm": 10
+  },
+  "E": 100,
+  "note": "reward-only, nominal E for decor fee"
+ },
+ {
+  "id": 80,
+  "key": "recipe_scroll",
+  "name": "Recipe Scroll",
+  "class": "SCROLL",
+  "stack": 10,
+  "tradable": true,
+  "note": "one id per scrollable recipe in production; generic in sim"
+ },
+ {
+  "id": 81,
+  "key": "rain_barrel",
+  "name": "Rain Barrel",
+  "class": "DECOR",
+  "stack": 10,
+  "tradable": true,
+  "E": 60,
+  "decor": {
+   "charm": 4
+  },
+  "source": {
+   "type": "event_shop",
+   "event": "rainy_week",
+   "tickets": 60
+  },
+  "note": "limited edition: only sold in its event's ticket shop; tradable afterwards"
+ },
+ {
+  "id": 82,
+  "key": "bloom_arch",
+  "name": "Bloom Arch",
+  "class": "DECOR",
+  "stack": 10,
+  "tradable": true,
+  "E": 60,
+  "decor": {
+   "charm": 5
+  },
+  "source": {
+   "type": "event_shop",
+   "event": "bloom_festival",
+   "tickets": 60
+  },
+  "note": "limited edition: only sold in its event's ticket shop; tradable afterwards"
+ },
+ {
+  "id": 83,
+  "key": "moon_lantern",
+  "name": "Moon Lantern",
+  "class": "DECOR",
+  "stack": 10,
+  "tradable": true,
+  "E": 60,
+  "decor": {
+   "charm": 5
+  },
+  "source": {
+   "type": "event_shop",
+   "event": "harvest_moon_fair",
+   "tickets": 60
+  },
+  "note": "limited edition: only sold in its event's ticket shop; tradable afterwards"
+ },
+ {
+  "id": 84,
+  "key": "geode_lamp",
+  "name": "Geode Lamp",
+  "class": "DECOR",
+  "stack": 10,
+  "tradable": true,
+  "E": 60,
+  "decor": {
+   "charm": 5
+  },
+  "source": {
+   "type": "event_shop",
+   "event": "deep_vein_rumble",
+   "tickets": 60
+  },
+  "note": "limited edition: only sold in its event's ticket shop; tradable afterwards"
+ },
+ {
+  "id": 85,
+  "key": "firefly_jar",
+  "name": "Firefly Jar",
+  "class": "DECOR",
+  "stack": 10,
+  "tradable": true,
+  "E": 60,
+  "decor": {
+   "charm": 5
+  },
+  "source": {
+   "type": "event_shop",
+   "event": "whisperwood_wakes",
+   "tickets": 60
+  },
+  "note": "limited edition: only sold in its event's ticket shop; tradable afterwards"
+ },
+ {
+  "id": 86,
+  "key": "caravan_rug",
+  "name": "Caravan Rug",
+  "class": "DECOR",
+  "stack": 10,
+  "tradable": true,
+  "E": 60,
+  "decor": {
+   "charm": 4
+  },
+  "source": {
+   "type": "event_shop",
+   "event": "peddlers_caravan",
+   "tickets": 60
+  },
+  "note": "limited edition: only sold in its event's ticket shop; tradable afterwards"
+ },
+ {
+  "id": 87,
+  "key": "founders_plaque",
+  "name": "Founders' Plaque",
+  "class": "DECOR",
+  "stack": 10,
+  "tradable": true,
+  "E": 60,
+  "decor": {
+   "charm": 6
+  },
+  "source": {
+   "type": "event_shop",
+   "event": "founders_day",
+   "tickets": 60
+  },
+  "note": "limited edition: only sold in its event's ticket shop; tradable afterwards"
+ },
+ {
+  "id": 88,
+  "key": "snow_doll",
+  "name": "Snow Doll",
+  "class": "DECOR",
+  "stack": 10,
+  "tradable": true,
+  "E": 60,
+  "decor": {
+   "charm": 5
+  },
+  "source": {
+   "type": "event_shop",
+   "event": "frost_snap",
+   "tickets": 60
+  },
+  "note": "limited edition: only sold in its event's ticket shop; tradable afterwards"
+ }
+]

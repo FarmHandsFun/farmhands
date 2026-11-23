@@ -1,0 +1,1374 @@
+[
+ {
+  "id": 1,
+  "key": "flour",
+  "inputs": [
+   [
+    "wheat",
+    3
+   ]
+  ],
+  "energy": 1,
+  "output": [
+   "flour",
+   1
+  ],
+  "station": "processing",
+  "profession": "farmer",
+  "source": {
+   "type": "start",
+   "value": null
+  },
+  "scroll": false
+ },
+ {
+  "id": 2,
+  "key": "cloth",
+  "inputs": [
+   [
+    "cotton",
+    3
+   ]
+  ],
+  "energy": 2,
+  "output": [
+   "cloth",
+   1
+  ],
+  "station": "processing",
+  "profession": "farmer",
+  "source": {
+   "type": "start",
+   "value": null
+  },
+  "scroll": false
+ },
+ {
+  "id": 3,
+  "key": "seed_oil",
+  "inputs": [
+   [
+    "sunflower",
+    4
+   ]
+  ],
+  "energy": 2,
+  "output": [
+   "seed_oil",
+   1
+  ],
+  "station": "processing",
+  "profession": "farmer",
+  "source": {
+   "type": "profLevel",
+   "value": 8
+  },
+  "scroll": false
+ },
+ {
+  "id": 4,
+  "key": "dye",
+  "inputs": [
+   [
+    "berry",
+    3
+   ],
+   [
+    "carrot",
+    1
+   ]
+  ],
+  "energy": 1,
+  "output": [
+   "dye",
+   1
+  ],
+  "station": "processing",
+  "profession": "farmer",
+  "source": {
+   "type": "quest",
+   "value": null
+  },
+  "scroll": true
+ },
+ {
+  "id": 5,
+  "key": "cut_stone",
+  "inputs": [
+   [
+    "stone",
+    3
+   ]
+  ],
+  "energy": 1,
+  "output": [
+   "cut_stone",
+   1
+  ],
+  "station": "processing",
+  "profession": "miner",
+  "source": {
+   "type": "start",
+   "value": null
+  },
+  "scroll": false
+ },
+ {
+  "id": 6,
+  "key": "brick",
+  "inputs": [
+   [
+    "clay",
+    2
+   ],
+   [
+    "coal",
+    1
+   ]
+  ],
+  "energy": 1,
+  "output": [
+   "brick",
+   1
+  ],
+  "station": "processing",
+  "profession": "miner",
+  "source": {
+   "type": "start",
+   "value": null
+  },
+  "scroll": false
+ },
+ {
+  "id": 7,
+  "key": "copper_ingot",
+  "inputs": [
+   [
+    "copper_ore",
+    2
+   ],
+   [
+    "coal",
+    1
+   ]
+  ],
+  "energy": 2,
+  "output": [
+   "copper_ingot",
+   1
+  ],
+  "station": "processing",
+  "profession": "miner",
+  "source": {
+   "type": "start",
+   "value": null
+  },
+  "scroll": false
+ },
+ {
+  "id": 8,
+  "key": "iron_ingot",
+  "inputs": [
+   [
+    "iron_ore",
+    2
+   ],
+   [
+    "coal",
+    1
+   ]
+  ],
+  "energy": 2,
+  "output": [
+   "iron_ingot",
+   1
+  ],
+  "station": "processing",
+  "profession": "miner",
+  "source": {
+   "type": "profLevel",
+   "value": 5
+  },
+  "scroll": false
+ },
+ {
+  "id": 9,
+  "key": "silver_ingot",
+  "inputs": [
+   [
+    "silver_ore",
+    2
+   ],
+   [
+    "coal",
+    2
+   ]
+  ],
+  "energy": 3,
+  "output": [
+   "silver_ingot",
+   1
+  ],
+  "station": "processing",
+  "profession": "miner",
+  "source": {
+   "type": "profLevel",
+   "value": 15
+  },
+  "scroll": false
+ },
+ {
+  "id": 10,
+  "key": "plank",
+  "inputs": [
+   [
+    "wood",
+    2
+   ]
+  ],
+  "energy": 1,
+  "output": [
+   "plank",
+   1
+  ],
+  "station": "processing",
+  "profession": "woodcutter",
+  "source": {
+   "type": "start",
+   "value": null
+  },
+  "scroll": false
+ },
+ {
+  "id": 11,
+  "key": "potion_base",
+  "inputs": [
+   [
+    "herb",
+    2
+   ],
+   [
+    "resin",
+    1
+   ]
+  ],
+  "energy": 1,
+  "output": [
+   "potion_base",
+   1
+  ],
+  "station": "processing",
+  "profession": "woodcutter",
+  "source": {
+   "type": "start",
+   "value": null
+  },
+  "scroll": false
+ },
+ {
+  "id": 12,
+  "key": "beeswax",
+  "inputs": [
+   [
+    "honeycomb",
+    2
+   ]
+  ],
+  "energy": 1,
+  "output": [
+   "beeswax",
+   1
+  ],
+  "station": "processing",
+  "profession": "woodcutter",
+  "source": {
+   "type": "profLevel",
+   "value": 8
+  },
+  "scroll": false
+ },
+ {
+  "id": 13,
+  "key": "hardwood_beam",
+  "inputs": [
+   [
+    "hardwood",
+    2
+   ]
+  ],
+  "energy": 2,
+  "output": [
+   "hardwood_beam",
+   1
+  ],
+  "station": "processing",
+  "profession": "woodcutter",
+  "source": {
+   "type": "profLevel",
+   "value": 15
+  },
+  "scroll": false
+ },
+ {
+  "id": 14,
+  "key": "nails",
+  "inputs": [
+   [
+    "iron_ingot",
+    1
+   ]
+  ],
+  "energy": 1,
+  "output": [
+   "nails",
+   5
+  ],
+  "station": "workbench",
+  "profession": null,
+  "source": {
+   "type": "rank",
+   "value": 8
+  },
+  "scroll": false
+ },
+ {
+  "id": 15,
+  "key": "rope",
+  "inputs": [
+   [
+    "cloth",
+    2
+   ]
+  ],
+  "energy": 1,
+  "output": [
+   "rope",
+   1
+  ],
+  "station": "workbench",
+  "profession": null,
+  "source": {
+   "type": "rank",
+   "value": 5
+  },
+  "scroll": false
+ },
+ {
+  "id": 16,
+  "key": "candle",
+  "inputs": [
+   [
+    "beeswax",
+    1
+   ],
+   [
+    "cotton",
+    1
+   ]
+  ],
+  "energy": 1,
+  "output": [
+   "candle",
+   1
+  ],
+  "station": "workbench",
+  "profession": null,
+  "source": {
+   "type": "quest",
+   "value": null
+  },
+  "scroll": true
+ },
+ {
+  "id": 17,
+  "key": "copper_hoe",
+  "inputs": [
+   [
+    "copper_ingot",
+    2
+   ],
+   [
+    "plank",
+    2
+   ]
+  ],
+  "energy": 2,
+  "output": [
+   "copper_hoe",
+   1
+  ],
+  "station": "workbench",
+  "profession": null,
+  "source": {
+   "type": "start",
+   "value": null
+  },
+  "scroll": false
+ },
+ {
+  "id": 18,
+  "key": "iron_hoe",
+  "inputs": [
+   [
+    "iron_ingot",
+    2
+   ],
+   [
+    "plank",
+    2
+   ],
+   [
+    "nails",
+    2
+   ]
+  ],
+  "energy": 3,
+  "output": [
+   "iron_hoe",
+   1
+  ],
+  "station": "workbench",
+  "profession": null,
+  "source": {
+   "type": "rank",
+   "value": 8
+  },
+  "scroll": false
+ },
+ {
+  "id": 19,
+  "key": "silver_hoe",
+  "inputs": [
+   [
+    "silver_ingot",
+    2
+   ],
+   [
+    "hardwood_beam",
+    2
+   ],
+   [
+    "rope",
+    1
+   ]
+  ],
+  "energy": 4,
+  "output": [
+   "silver_hoe",
+   1
+  ],
+  "station": "workbench",
+  "profession": null,
+  "source": {
+   "type": "rank",
+   "value": 15
+  },
+  "scroll": false
+ },
+ {
+  "id": 20,
+  "key": "copper_pickaxe",
+  "inputs": [
+   [
+    "copper_ingot",
+    2
+   ],
+   [
+    "plank",
+    2
+   ]
+  ],
+  "energy": 2,
+  "output": [
+   "copper_pickaxe",
+   1
+  ],
+  "station": "workbench",
+  "profession": null,
+  "source": {
+   "type": "start",
+   "value": null
+  },
+  "scroll": false
+ },
+ {
+  "id": 21,
+  "key": "iron_pickaxe",
+  "inputs": [
+   [
+    "iron_ingot",
+    2
+   ],
+   [
+    "plank",
+    2
+   ],
+   [
+    "nails",
+    2
+   ]
+  ],
+  "energy": 3,
+  "output": [
+   "iron_pickaxe",
+   1
+  ],
+  "station": "workbench",
+  "profession": null,
+  "source": {
+   "type": "rank",
+   "value": 8
+  },
+  "scroll": false
+ },
+ {
+  "id": 22,
+  "key": "silver_pickaxe",
+  "inputs": [
+   [
+    "silver_ingot",
+    2
+   ],
+   [
+    "hardwood_beam",
+    2
+   ],
+   [
+    "rope",
+    1
+   ]
+  ],
+  "energy": 4,
+  "output": [
+   "silver_pickaxe",
+   1
+  ],
+  "station": "workbench",
+  "profession": null,
+  "source": {
+   "type": "rank",
+   "value": 15
+  },
+  "scroll": false
+ },
+ {
+  "id": 23,
+  "key": "copper_axe",
+  "inputs": [
+   [
+    "copper_ingot",
+    2
+   ],
+   [
+    "plank",
+    2
+   ]
+  ],
+  "energy": 2,
+  "output": [
+   "copper_axe",
+   1
+  ],
+  "station": "workbench",
+  "profession": null,
+  "source": {
+   "type": "start",
+   "value": null
+  },
+  "scroll": false
+ },
+ {
+  "id": 24,
+  "key": "iron_axe",
+  "inputs": [
+   [
+    "iron_ingot",
+    2
+   ],
+   [
+    "plank",
+    2
+   ],
+   [
+    "nails",
+    2
+   ]
+  ],
+  "energy": 3,
+  "output": [
+   "iron_axe",
+   1
+  ],
+  "station": "workbench",
+  "profession": null,
+  "source": {
+   "type": "rank",
+   "value": 8
+  },
+  "scroll": false
+ },
+ {
+  "id": 25,
+  "key": "silver_axe",
+  "inputs": [
+   [
+    "silver_ingot",
+    2
+   ],
+   [
+    "hardwood_beam",
+    2
+   ],
+   [
+    "rope",
+    1
+   ]
+  ],
+  "energy": 4,
+  "output": [
+   "silver_axe",
+   1
+  ],
+  "station": "workbench",
+  "profession": null,
+  "source": {
+   "type": "rank",
+   "value": 15
+  },
+  "scroll": false
+ },
+ {
+  "id": 26,
+  "key": "gem_pickaxe",
+  "inputs": [
+   [
+    "silver_pickaxe",
+    1
+   ],
+   [
+    "ruby",
+    1
+   ],
+   [
+    "silver_ingot",
+    2
+   ]
+  ],
+  "energy": 5,
+  "output": [
+   "gem_pickaxe",
+   1
+  ],
+  "station": "workbench",
+  "profession": null,
+  "source": {
+   "type": "rank",
+   "value": 20
+  },
+  "scroll": false
+ },
+ {
+  "id": 27,
+  "key": "gem_hoe",
+  "inputs": [
+   [
+    "silver_hoe",
+    1
+   ],
+   [
+    "emerald",
+    1
+   ],
+   [
+    "silver_ingot",
+    2
+   ]
+  ],
+  "energy": 5,
+  "output": [
+   "gem_hoe",
+   1
+  ],
+  "station": "workbench",
+  "profession": null,
+  "source": {
+   "type": "rank",
+   "value": 20
+  },
+  "scroll": false
+ },
+ {
+  "id": 28,
+  "key": "gem_axe",
+  "inputs": [
+   [
+    "silver_axe",
+    1
+   ],
+   [
+    "sapphire",
+    1
+   ],
+   [
+    "silver_ingot",
+    2
+   ]
+  ],
+  "energy": 5,
+  "output": [
+   "gem_axe",
+   1
+  ],
+  "station": "workbench",
+  "profession": null,
+  "source": {
+   "type": "rank",
+   "value": 20
+  },
+  "scroll": false
+ },
+ {
+  "id": 29,
+  "key": "repair_kit",
+  "inputs": [
+   [
+    "copper_ingot",
+    1
+   ],
+   [
+    "resin",
+    1
+   ]
+  ],
+  "energy": 1,
+  "output": [
+   "repair_kit",
+   1
+  ],
+  "station": "workbench",
+  "profession": null,
+  "source": {
+   "type": "rank",
+   "value": 5
+  },
+  "scroll": false
+ },
+ {
+  "id": 30,
+  "key": "bread",
+  "inputs": [
+   [
+    "flour",
+    2
+   ]
+  ],
+  "energy": 1,
+  "output": [
+   "bread",
+   1
+  ],
+  "station": "workbench",
+  "profession": null,
+  "source": {
+   "type": "start",
+   "value": null
+  },
+  "scroll": false
+ },
+ {
+  "id": 31,
+  "key": "carrot_soup",
+  "inputs": [
+   [
+    "carrot",
+    3
+   ],
+   [
+    "herb",
+    1
+   ]
+  ],
+  "energy": 1,
+  "output": [
+   "carrot_soup",
+   1
+  ],
+  "station": "workbench",
+  "profession": null,
+  "source": {
+   "type": "rank",
+   "value": 3
+  },
+  "scroll": false
+ },
+ {
+  "id": 32,
+  "key": "berry_pie",
+  "inputs": [
+   [
+    "flour",
+    1
+   ],
+   [
+    "berry",
+    3
+   ]
+  ],
+  "energy": 2,
+  "output": [
+   "berry_pie",
+   1
+  ],
+  "station": "workbench",
+  "profession": null,
+  "source": {
+   "type": "rank",
+   "value": 5
+  },
+  "scroll": false
+ },
+ {
+  "id": 33,
+  "key": "herbal_tonic",
+  "inputs": [
+   [
+    "potion_base",
+    1
+   ],
+   [
+    "berry",
+    2
+   ]
+  ],
+  "energy": 1,
+  "output": [
+   "herbal_tonic",
+   1
+  ],
+  "station": "workbench",
+  "profession": null,
+  "source": {
+   "type": "rank",
+   "value": 5
+  },
+  "scroll": false
+ },
+ {
+  "id": 34,
+  "key": "mushroom_skewer",
+  "inputs": [
+   [
+    "mushroom",
+    4
+   ],
+   [
+    "seed_oil",
+    1
+   ]
+  ],
+  "energy": 1,
+  "output": [
+   "mushroom_skewer",
+   1
+  ],
+  "station": "workbench",
+  "profession": null,
+  "source": {
+   "type": "quest",
+   "value": null
+  },
+  "scroll": true
+ },
+ {
+  "id": 35,
+  "key": "pumpkin_stew",
+  "inputs": [
+   [
+    "pumpkin",
+    1
+   ],
+   [
+    "carrot",
+    2
+   ],
+   [
+    "seed_oil",
+    1
+   ]
+  ],
+  "energy": 2,
+  "output": [
+   "pumpkin_stew",
+   1
+  ],
+  "station": "workbench",
+  "profession": null,
+  "source": {
+   "type": "rank",
+   "value": 15
+  },
+  "scroll": false
+ },
+ {
+  "id": 36,
+  "key": "honey_cake",
+  "inputs": [
+   [
+    "flour",
+    2
+   ],
+   [
+    "honeycomb",
+    2
+   ],
+   [
+    "seed_oil",
+    1
+   ]
+  ],
+  "energy": 2,
+  "output": [
+   "honey_cake",
+   1
+  ],
+  "station": "workbench",
+  "profession": null,
+  "source": {
+   "type": "event",
+   "value": null
+  },
+  "scroll": true
+ },
+ {
+  "id": 37,
+  "key": "pumpkin_bread",
+  "inputs": [
+   [
+    "flour",
+    2
+   ],
+   [
+    "pumpkin",
+    1
+   ]
+  ],
+  "energy": 1,
+  "output": [
+   "pumpkin_bread",
+   1
+  ],
+  "station": "workbench",
+  "profession": null,
+  "source": {
+   "type": "project",
+   "value": "old_mill"
+  },
+  "scroll": false
+ },
+ {
+  "id": 38,
+  "key": "fence",
+  "inputs": [
+   [
+    "plank",
+    2
+   ],
+   [
+    "nails",
+    2
+   ]
+  ],
+  "energy": 1,
+  "output": [
+   "fence",
+   1
+  ],
+  "station": "workbench",
+  "profession": null,
+  "source": {
+   "type": "rank",
+   "value": 8
+  },
+  "scroll": false
+ },
+ {
+  "id": 39,
+  "key": "brick_path",
+  "inputs": [
+   [
+    "brick",
+    2
+   ]
+  ],
+  "energy": 1,
+  "output": [
+   "brick_path",
+   1
+  ],
+  "station": "workbench",
+  "profession": null,
+  "source": {
+   "type": "rank",
+   "value": 8
+  },
+  "scroll": false
+ },
+ {
+  "id": 40,
+  "key": "chair",
+  "inputs": [
+   [
+    "plank",
+    3
+   ],
+   [
+    "cloth",
+    1
+   ]
+  ],
+  "energy": 1,
+  "output": [
+   "chair",
+   1
+  ],
+  "station": "workbench",
+  "profession": null,
+  "source": {
+   "type": "rank",
+   "value": 8
+  },
+  "scroll": false
+ },
+ {
+  "id": 41,
+  "key": "table",
+  "inputs": [
+   [
+    "plank",
+    4
+   ],
+   [
+    "nails",
+    4
+   ]
+  ],
+  "energy": 2,
+  "output": [
+   "table",
+   1
+  ],
+  "station": "workbench",
+  "profession": null,
+  "source": {
+   "type": "quest",
+   "value": null
+  },
+  "scroll": true
+ },
+ {
+  "id": 42,
+  "key": "lantern",
+  "inputs": [
+   [
+    "copper_ingot",
+    1
+   ],
+   [
+    "candle",
+    1
+   ]
+  ],
+  "energy": 1,
+  "output": [
+   "lantern",
+   1
+  ],
+  "station": "workbench",
+  "profession": null,
+  "source": {
+   "type": "quest",
+   "value": null
+  },
+  "scroll": true
+ },
+ {
+  "id": 43,
+  "key": "flower_pot",
+  "inputs": [
+   [
+    "brick",
+    1
+   ],
+   [
+    "sunflower",
+    2
+   ]
+  ],
+  "energy": 1,
+  "output": [
+   "flower_pot",
+   1
+  ],
+  "station": "workbench",
+  "profession": null,
+  "source": {
+   "type": "quest",
+   "value": null
+  },
+  "scroll": true
+ },
+ {
+  "id": 44,
+  "key": "crate",
+  "inputs": [
+   [
+    "plank",
+    4
+   ],
+   [
+    "copper_ingot",
+    1
+   ]
+  ],
+  "energy": 2,
+  "output": [
+   "crate",
+   1
+  ],
+  "station": "workbench",
+  "profession": null,
+  "source": {
+   "type": "rank",
+   "value": 15
+  },
+  "scroll": false
+ },
+ {
+  "id": 45,
+  "key": "hardwood_bench",
+  "inputs": [
+   [
+    "hardwood_beam",
+    3
+   ],
+   [
+    "nails",
+    4
+   ]
+  ],
+  "energy": 2,
+  "output": [
+   "hardwood_bench",
+   1
+  ],
+  "station": "workbench",
+  "profession": null,
+  "source": {
+   "type": "rank",
+   "value": 15
+  },
+  "scroll": false
+ },
+ {
+  "id": 46,
+  "key": "scarecrow",
+  "inputs": [
+   [
+    "pumpkin",
+    1
+   ],
+   [
+    "cloth",
+    2
+   ],
+   [
+    "plank",
+    2
+   ],
+   [
+    "rope",
+    1
+   ]
+  ],
+  "energy": 2,
+  "output": [
+   "scarecrow",
+   1
+  ],
+  "station": "workbench",
+  "profession": null,
+  "source": {
+   "type": "project",
+   "value": "grand_barn"
+  },
+  "scroll": false
+ },
+ {
+  "id": 47,
+  "key": "stone_statue",
+  "inputs": [
+   [
+    "cut_stone",
+    6
+   ]
+  ],
+  "energy": 2,
+  "output": [
+   "stone_statue",
+   1
+  ],
+  "station": "workbench",
+  "profession": null,
+  "source": {
+   "type": "project",
+   "value": "grand_barn"
+  },
+  "scroll": false
+ },
+ {
+  "id": 48,
+  "key": "banner",
+  "inputs": [
+   [
+    "cloth",
+    2
+   ],
+   [
+    "dye",
+    2
+   ],
+   [
+    "plank",
+    1
+   ]
+  ],
+  "energy": 1,
+  "output": [
+   "banner",
+   1
+  ],
+  "station": "workbench",
+  "profession": null,
+  "source": {
+   "type": "event",
+   "value": null
+  },
+  "scroll": true
+ },
+ {
+  "id": 49,
+  "key": "garden_waterwheel",
+  "inputs": [
+   [
+    "hardwood_beam",
+    2
+   ],
+   [
+    "iron_ingot",
+    1
+   ],
+   [
+    "plank",
+    2
+   ]
+  ],
+  "energy": 2,
+  "output": [
+   "garden_waterwheel",
+   1
+  ],
+  "station": "workbench",
+  "profession": null,
+  "source": {
+   "type": "project",
+   "value": "old_mill"
+  },
+  "scroll": false
+ },
+ {
+  "id": 50,
+  "key": "silver_chandelier",
+  "inputs": [
+   [
+    "silver_ingot",
+    2
+   ],
+   [
+    "candle",
+    3
+   ],
+   [
+    "ancient_amber",
+    1
+   ]
+  ],
+  "energy": 3,
+  "output": [
+   "silver_chandelier",
+   1
+  ],
+  "station": "workbench",
+  "profession": null,
+  "source": {
+   "type": "project",
+   "value": "old_mill"
+  },
+  "scroll": false
+ },
+ {
+  "id": 51,
+  "key": "heartwood_throne",
+  "inputs": [
+   [
+    "heartwood",
+    2
+   ],
+   [
+    "hardwood_beam",
+    2
+   ],
+   [
+    "cloth",
+    1
+   ]
+  ],
+  "energy": 3,
+  "output": [
+   "heartwood_throne",
+   1
+  ],
+  "station": "workbench",
+  "profession": null,
+  "source": {
+   "type": "scroll",
+   "value": null
+  },
+  "scroll": true
+ },
+ {
+  "id": 52,
+  "key": "gem_brooch",
+  "inputs": [
+   [
+    "ruby",
+    1
+   ],
+   [
+    "silver_ingot",
+    1
+   ]
+  ],
+  "energy": 2,
+  "output": [
+   "gem_brooch",
+   1
+  ],
+  "station": "workbench",
+  "profession": null,
+  "source": {
+   "type": "event",
+   "value": null
+  },
+  "scroll": true
+ }
+]
