@@ -21,6 +21,12 @@ npm run abis   # after any contract change: copies ABIs from packages/contracts/
 npm run dev
 ```
 
+## End-to-end test
+
+`npm run e2e` starts a fresh anvil, deploys, plays two Keepers through a first session, Rank 5, Market Row both ways,
+a Harvest Moon Fair event order, a shadow Decree, a timelock op and a VRF rare drop, then indexes it all and checks
+every endpoint (`scripts/e2e-check.mjs`), including that no response ever carries an address.
+
 ## Run on a network
 
 | Env | Meaning |
@@ -38,3 +44,12 @@ npm run dev
 `/api/market/:item` · `/api/supply` · `/api/timelock` · `/api/chronicle` · `/api/decrees` · `/api/projects` · `/meta/:id.json`
 
 No endpoint returns an address or a BNB balance (red line #9); Keepers are found by their `.ai` name only.
+
+## Dependency audit (2026-11-24)
+
+`npm audit` lists advisories in Ponder's dependencies. `@hono/node-server` (the HTTP server) is pinned to 1.19.18
+through a root `overrides`, which fixes its high-severity path bypasses. The rest do not reach this service:
+GraphQL is never mounted (graphql-yoga, graphql-tools), SQL identifiers are static and user input only flows as
+parameters (drizzle-orm < 0.45.2), zod only validates our own ABIs, and vite/glob/minimatch run at dev time only.
+The remaining moderate `@hono/node-server` advisory concerns `serveStatic`, which this API does not use; its fix
+needs 2.x, which Ponder 0.18 does not support. Re-check on every Ponder upgrade.

@@ -5,11 +5,18 @@ import { and, desc, eq, sql } from "ponder";
 import { readFileSync } from "node:fs";
 import { itemInfo } from "../catalog";
 import * as abis from "../../abis/index";
-import { toFunctionSelector, type AbiFunction } from "viem";
+import {
+  decodeFunctionResult, encodeFunctionData, maxUint256, toFunctionSelector, zeroAddress, type AbiFunction, type Address,
+} from "viem";
 
 // Public read API (TECHSPEC §12). Never returns an address or a BNB balance (red line #9): characters are looked
 // up by their .ai name only, and order books show prices and quantities, not who is behind them.
 const app = new Hono();
+// never echo internals: an RPC error message can carry addresses (red line #9); details go to the server log only
+app.onError((err, c) => {
+  console.error(err);
+  return c.json({ error: "internal" }, 500);
+});
 const deployment = JSON.parse(
   readFileSync(process.env.DEPLOYMENT ?? "../../packages/contracts/deployments/31337.json", "utf8"),
 );
@@ -45,7 +52,7 @@ async function ranked<T extends { charId: number; points: bigint }>(rows: T[]) {
 }
 
 app.get("/api/farmhand/:name", async (c) => {
-  const [ch] = await db.select().from(schema.character).where(eq(schema.character.name, handle(c.req.param("name"))));
+  const ch = await charByName(c.req.param("name"));
   if (!ch) return c.json({ error: "no such farmhand" }, 404);
   const [items, badges] = await Promise.all([
     db.select().from(schema.balance).where(eq(schema.balance.charId, ch.id)),
@@ -177,6 +184,157 @@ app.get("/api/projects", async (c) => {
     db.select().from(schema.projectState),
   ]);
   return c.json(json({ activeProject: active, openBundle: live, bundles, completed: done }), 200, cache(30));
+});
+
+// ------------------------------------------------------------------ live state for the Session Plan (TECHSPEC §12)
+
+const at = (name: string) => deployment[name] as Address;
+const read = <const abi extends readonly unknown[]>(abi: abi, name: string, functionName: string, args: readonly unknown[] = []) =>
+  // cast: viem's generic readContract typing can't follow this table-driven helper
+  publicClients.valley.readContract({ abi, address: at(name), functionName, args } as any) as Promise<any>;
+
+async function charByName(raw: string) {
+  const [ch] = await db.select().from(schema.character).where(eq(schema.character.name, handle(raw)));
+  return ch;
+}
+
+/** What is ready right now: Ember, slots, orders, rare-drop rolls to settle, and when to come back. */
+async function readiness(id: number) {
+  const block = await publicClients.valley.getBlock();
+  const now = Number(block.timestamp);
+  const [state, ember, board, pending, pack] = await Promise.all([
+    read(abis.GameActionsAbi, "GameActions", "charState", [id]),
+    read(abis.GameActionsAbi, "GameActions", "emberOf", [id]),
+    read(abis.BoardAbi, "Board", "boardOf", [id]),
+    read(abis.DropsAbi, "Drops", "pending", [id]),
+    db.select().from(schema.balance).where(eq(schema.balance.charId, id)),
+  ]);
+  const have = new Map(pack.map((b) => [b.item, b.pack]));
+  const slots = await Promise.all(
+    Array.from({ length: Number(state.workSlots) }, (_, i) => read(abis.GameActionsAbi, "GameActions", "slotOf", [id, i])),
+  );
+  const slotView = slots.map((sl, i) => ({
+    slot: i,
+    item: Number(sl.item),
+    key: itemInfo.get(Number(sl.item))?.key ?? null,
+    readyAt: Number(sl.readyAt),
+    ready: Number(sl.item) !== 0 && Number(sl.readyAt) <= now,
+  }));
+  const orders = (board as { item: number; qty: number; bBps: number; eventId: number }[])
+    .map((o, slot) => ({ slot, item: Number(o.item), key: itemInfo.get(Number(o.item))?.key, qty: Number(o.qty), event: slot >= 7 }))
+    .filter((o) => o.item !== 0)
+    .map((o) => ({ ...o, canDeliver: (have.get(o.item) ?? 0n) >= BigInt(o.qty) }));
+  let rollsToSettle = 0;
+  for (const p of pending as { requestId: bigint; router: Address; collects: number }[]) {
+    if (Number(p.collects) === 0) continue;
+    const word = await publicClients.valley.readContract({ abi: rollAbi, address: p.router, functionName: "wordOf", args: [p.requestId] });
+    if (word !== 0n) ++rollsToSettle;
+  }
+  const emberMilli = Number(ember);
+  const charmBps = Math.min(Number(state.charm) * 10, 1_000);
+  const fullAt = now + Math.ceil(((100_000 - emberMilli) * 86_400 * 10_000) / (100_000 * (10_000 + charmBps)));
+  const growing = slotView.filter((s) => s.item !== 0 && !s.ready).map((s) => s.readyAt);
+  return {
+    now,
+    ember: emberMilli / 1000,
+    emberFullAt: fullAt,
+    slots: slotView,
+    readySlots: slotView.filter((s) => s.ready).length,
+    emptySlots: slotView.filter((s) => s.item === 0).length,
+    orders,
+    rollsToSettle,
+    nextSessionAt: Math.min(fullAt, ...(growing.length ? growing : [fullAt])),
+  };
+}
+
+const rollAbi = [
+  { type: "function", name: "wordOf", stateMutability: "view", inputs: [{ type: "uint256" }], outputs: [{ type: "uint256" }] },
+] as const;
+
+app.get("/api/farmhand/:name/ready", async (c) => {
+  const ch = await charByName(c.req.param("name"));
+  if (!ch) return c.json({ error: "no such farmhand" }, 404);
+  return c.json(json({ name: `${ch.name}.ai`, ...(await readiness(ch.id)) }), 200, cache(10));
+});
+
+/** Everything an agent needs to propose a Session Plan in one call: readiness, Pack, tools, quests and costs. */
+app.get("/api/farmhand/:name/plan-context", async (c) => {
+  const ch = await charByName(c.req.param("name"));
+  if (!ch) return c.json({ error: "no such farmhand" }, 404);
+  const [owner] = await db.select().from(schema.ownerMap).where(eq(schema.ownerMap.charId, ch.id)); // internal only
+  const gasPrice = await publicClients.valley.getGasPrice();
+  // quote() prices the VRF fee at tx.gasprice; an eth_call with a gas price needs a funded sender, so give the
+  // simulated caller a balance for this read only (state override, nothing touches the chain)
+  const quoteCall = await publicClients.valley.call({
+    account: zeroAddress,
+    to: at("RandomnessRouter"),
+    data: encodeFunctionData({ abi: quoteAbi, functionName: "quote" }),
+    gasPrice,
+    stateOverride: [{ address: zeroAddress, balance: maxUint256 }],
+  });
+  const [ready, pack, quests, offers, tools, slotsUsed, state, rerollFee, repairFee, activeEvent] = await Promise.all([
+    readiness(ch.id),
+    db.select().from(schema.balance).where(eq(schema.balance.charId, ch.id)),
+    db.select().from(schema.questProgress).where(eq(schema.questProgress.charId, ch.id)),
+    read(abis.QuestBookAbi, "QuestBook", "offers", [ch.id]),
+    Promise.all([1, 2, 3].map((p) => read(abis.GameActionsAbi, "GameActions", "toolOf", [ch.id, p]))),
+    read(abis.GameItemsAbi, "GameItems", "slotsUsed", [owner!.address]),
+    read(abis.GameActionsAbi, "GameActions", "charState", [ch.id]),
+    read(abis.EconomyConfigAbi, "EconomyConfig", "rerollFee"),
+    read(abis.EconomyConfigAbi, "EconomyConfig", "repairFee"),
+    read(abis.EconomyConfigAbi, "EconomyConfig", "activeEvent"),
+  ]);
+  const capacity = await read(abis.GameActionsAbi, "GameActions", "packCapacity", [state.packTier]);
+  return c.json(
+    json({
+      name: `${ch.name}.ai`,
+      profession: ch.profession,
+      rank: ch.rank,
+      levels: ch.levels,
+      ...ready,
+      pack: pack
+        .filter((b) => b.pack + b.stored > 0n)
+        .map((b) => ({ item: b.item, key: itemInfo.get(b.item)?.key, pack: b.pack, stored: b.stored })),
+      packSlots: { used: Number(slotsUsed), capacity: Number(capacity) },
+      tools: tools.map((t, i) => ({
+        profession: i + 1, item: Number(t.item), key: itemInfo.get(Number(t.item))?.key ?? null,
+        durability: Number(t.durability), maxDurability: Number(t.maxDurability),
+      })),
+      quests: {
+        active: quests.filter((q) => q.status === "active").map((q) => ({ questId: q.questId, step: q.step })),
+        done: quests.filter((q) => q.status === "done").map((q) => q.questId),
+        errandOffers: (offers as number[]).map(Number).filter((q) => q !== 0),
+      },
+      event: Number(activeEvent[0]) === 0 ? null : { id: Number(activeEvent[0]) },
+      costs: {
+        vrfFeeWei: decodeFunctionResult({ abi: quoteAbi, functionName: "quote", data: quoteCall.data! }),
+        gasPriceWei: gasPrice,
+        rerollMilliMarks: rerollFee,
+        repairMilliMarks: repairFee,
+      },
+    }),
+    200,
+    cache(10),
+  );
+});
+
+const quoteAbi = [
+  { type: "function", name: "quote", stateMutability: "view", inputs: [], outputs: [{ type: "uint256" }] },
+] as const;
+
+/** A neighborhood is 100 consecutive farmhands (ids 1-100 = 0, …): who lives there, no addresses. */
+app.get("/api/neighborhood/:id", async (c) => {
+  const n = Number(c.req.param("id"));
+  const rows = await db.select().from(schema.character)
+    .where(and(sql`${schema.character.id} > ${n * 100}`, sql`${schema.character.id} <= ${n * 100 + 100}`))
+    .orderBy(schema.character.id);
+  return c.json(json(rows.map((r) => ({ name: `${r.name}.ai`, profession: r.profession, rank: r.rank, charm: r.charm }))), 200, cache(30));
+});
+
+app.get("/api/market/:item/candles", async (c) => {
+  const rows = await db.select().from(schema.candle).where(eq(schema.candle.item, Number(c.req.param("item"))))
+    .orderBy(desc(schema.candle.hour)).limit(limitOf(c.req.query("limit") ?? "168"));
+  return c.json(json(rows.reverse()), 200, cache(60));
 });
 
 /** ERC-1155 metadata (GameItems.uri). */

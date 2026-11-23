@@ -165,3 +165,31 @@ export const meta = onchainTable("meta", (t) => ({
   id: t.integer().primaryKey(),
   lastEventStartsAt: t.bigint().notNull(),
 }));
+
+/** Quest log as events show it: what each Keeper has accepted, finished or dropped (for plan-context). */
+export const questProgress = onchainTable(
+  "quest_progress",
+  (t) => ({
+    charId: t.integer().notNull(),
+    questId: t.integer().notNull(),
+    step: t.integer().notNull(), // steps cleared so far
+    status: t.text().notNull(), // active | done | abandoned
+    updatedAt: t.bigint().notNull(),
+  }),
+  (x) => ({ pk: primaryKey({ columns: [x.charId, x.questId] }) }),
+);
+
+/** Hourly OHLCV per item on Market Row (prices in wei per unit). */
+export const candle = onchainTable(
+  "candle",
+  (t) => ({
+    item: t.integer().notNull(),
+    hour: t.bigint().notNull(), // unix seconds at the start of the hour
+    open: t.bigint().notNull(),
+    high: t.bigint().notNull(),
+    low: t.bigint().notNull(),
+    close: t.bigint().notNull(),
+    volume: t.bigint().notNull(), // units traded
+  }),
+  (x) => ({ pk: primaryKey({ columns: [x.item, x.hour] }) }),
+);

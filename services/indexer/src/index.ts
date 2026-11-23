@@ -188,6 +188,17 @@ ponder.on("GameItems:OrderFilled", async ({ event, context }) => {
   });
   const o = await context.db.find(schema.bookOrder, { id: makerId });
   if (o) await context.db.update(schema.bookOrder, { id: makerId }).set({ qty: o.qty - qty });
+  const hour = event.block.timestamp - (event.block.timestamp % 3_600n);
+  const units = BigInt(qty);
+  await context.db
+    .insert(schema.candle)
+    .values({ item, hour, open: price, high: price, low: price, close: price, volume: units })
+    .onConflictDoUpdate((row) => ({
+      high: price > row.high ? price : row.high,
+      low: price < row.low ? price : row.low,
+      close: price,
+      volume: row.volume + units,
+    }));
 });
 
 ponder.on("GameItems:OrderRemoved", async ({ event, context }) => {
@@ -227,6 +238,7 @@ ponder.on("Board:OrderDelivered", async ({ event, context }) => {
 
 ponder.on("QuestBoard:QuestCompleted", async ({ event, context }) => {
   await credit(context, event.args.charId, event.block.timestamp, "quests", event.args.energyMilli);
+  await questStatus(context, event.args.charId, event.args.questId, event.block.timestamp, "done");
 });
 
 ponder.on("ProjectBoard:Contributed", async ({ event, context }) => {
@@ -327,4 +339,25 @@ ponder.on("Timelock:CallExecuted", async ({ event, context }) => {
 
 ponder.on("Timelock:Cancelled", async ({ event, context }) => {
   await context.db.update(schema.timelockOp, { id: event.args.id }).set({ status: "cancelled" });
+});
+
+// ------------------------------------------------------------------ quest log
+
+async function questStatus(context: Context, charId: number, questId: number, ts: bigint, status: string, step?: number) {
+  await context.db
+    .insert(schema.questProgress)
+    .values({ charId, questId, step: step ?? 0, status, updatedAt: ts })
+    .onConflictDoUpdate((row) => ({ step: step ?? (status === "active" ? 0 : row.step), status, updatedAt: ts }));
+}
+
+ponder.on("QuestBoard:QuestAccepted", async ({ event, context }) => {
+  await questStatus(context, event.args.charId, event.args.questId, event.block.timestamp, "active", 0);
+});
+
+ponder.on("QuestBoard:StepCompleted", async ({ event, context }) => {
+  await questStatus(context, event.args.charId, event.args.questId, event.block.timestamp, "active", event.args.step + 1);
+});
+
+ponder.on("QuestBoard:QuestAbandoned", async ({ event, context }) => {
+  await questStatus(context, event.args.charId, event.args.questId, event.block.timestamp, "abandoned", 0);
 });

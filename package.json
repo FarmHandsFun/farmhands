@@ -26,5 +26,8 @@
     "apps/*",
     "packages/*",
     "services/*"
-  ]
+  ],
+  "overrides": {
+    "@hono/node-server": "1.19.18"
+  }
 }

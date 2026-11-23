@@ -7,15 +7,17 @@
     "dev": "ponder dev",
     "start": "ponder start",
     "codegen": "ponder codegen",
-    "check-types": "tsc --noEmit"
+    "check-types": "tsc --noEmit",
+    "e2e": "bash scripts/e2e.sh"
   },
   "dependencies": {
+    "@hono/node-server": "1.19.18",
     "hono": "4.13.17",
     "ponder": "0.18.4",
     "viem": "2.57.17"
   },
   "devDependencies": {
-    "typescript": "7.0.2",
-    "@types/node": "24.19.2"
+    "@types/node": "24.19.2",
+    "typescript": "7.0.2"
   }
 }

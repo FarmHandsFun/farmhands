@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# End-to-end: fresh anvil -> deploy -> two Keepers play (first session, Rank 5, Market Row, an event, a Decree,
+# a timelock op, a rare drop) -> Ponder indexes -> every API endpoint is checked. Run: npm run e2e
+set -euo pipefail
+cd "$(dirname "$0")/.."
+ROOT=$(cd ../.. && pwd)
+C="$ROOT/packages/contracts"
+RPC=http://127.0.0.1:8545
+OWNER_KEY=0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80
+LOG=$(mktemp -d)
+cleanup() { kill "${PONDER_PID:-}" "${ANVIL_PID:-}" 2>/dev/null || true; }
+trap cleanup EXIT
+
+pkill -f "anvil" 2>/dev/null || true
+anvil --port 8545 > "$LOG/anvil.log" 2>&1 & ANVIL_PID=$!
+until cast block-number --rpc-url $RPC >/dev/null 2>&1; do :; done
+bump() { cast rpc evm_increaseTime "$1" --rpc-url $RPC >/dev/null; cast rpc evm_mine --rpc-url $RPC >/dev/null; }
+seed() { (cd "$C" && forge script script/SeedLocal.s.sol --sig "run(uint8)" "$1" --rpc-url $RPC --broadcast >"$LOG/seed$1.log" 2>&1) || { tail -30 "$LOG/seed$1.log"; exit 1; }; }
+
+echo "deploy";  (cd "$C" && forge script script/DeployLocal.s.sol --rpc-url $RPC --broadcast --private-key $OWNER_KEY >"$LOG/deploy.log" 2>&1) || { tail -30 "$LOG/deploy.log"; exit 1; }
+echo "seed 1-5"; seed 1; bump 130; seed 2; seed 3; bump 61; seed 4; bump 65; seed 5
+rm -rf "$C/broadcast"
+
+# rare drop: answer wren's VRF request (id 1) with a word whose first roll finds a Golden Seed, then settle
+DEP="$C/deployments/31337.json"
+addr() { python3 -c "import json;print(json.load(open('$DEP'))['$1'])"; }
+ROUTER=$(addr RandomnessRouter); WRAPPER=$(cast call "$ROUTER" "wrapper()(address)" --rpc-url $RPC)
+roll() { python3 -c "print(int('$(cast keccak "$(cast abi-encode 'f(uint256,uint256,uint256)' "$1" 0 0)")', 16) % 1000000)"; } # 256-bit: not bash math
+W=1; until [ "$(roll $W)" -lt 5000 ]; do W=$((W + 1)); done
+cast rpc anvil_impersonateAccount "$WRAPPER" --rpc-url $RPC >/dev/null
+cast rpc anvil_setBalance "$WRAPPER" 0xDE0B6B3A7640000 --rpc-url $RPC >/dev/null
+cast send "$ROUTER" "rawFulfillRandomWords(uint256,uint256[])" 1 "[$W]" --from "$WRAPPER" --unlocked --rpc-url $RPC >/dev/null
+cast send "$(addr Drops)" "settle(uint32)" 1 --private-key $OWNER_KEY --rpc-url $RPC >/dev/null
+echo "rare drop settled (word $W)"
+
+echo "index"
+rm -rf .ponder
+npx ponder dev --disable-ui > "$LOG/ponder.log" 2>&1 & PONDER_PID=$!
+until curl -sf http://127.0.0.1:42069/ready >/dev/null 2>&1; do kill -0 $PONDER_PID 2>/dev/null || { tail -30 "$LOG/ponder.log"; exit 1; }; done
+# wait until the indexer has caught up with the chain head
+HEAD=$(cast block-number --rpc-url $RPC)
+until [ "$(curl -s http://127.0.0.1:42069/status | python3 -c "import json,sys;print(json.load(sys.stdin)['valley']['block']['number'])" 2>/dev/null || echo 0)" -ge "$HEAD" ]; do :; done
+node scripts/e2e-check.mjs
