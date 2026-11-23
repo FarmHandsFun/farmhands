@@ -36,3 +36,10 @@ yarn-error.log*
 # Misc
 .DS_Store
 *.pem
+
+# Internal design docs (not published)
+/docs/
+
+# Early PixelLab trials, not used in the game
+/assets/test/
+/HACKATHON.md
