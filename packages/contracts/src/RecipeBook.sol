@@ -37,7 +37,8 @@ contract RecipeBook is AccessControl {
         Station station;
         uint8 profession; // 0 = anyone
         Source source;
-        uint8 sourceValue; // Farm Rank or profession level for RANK / PROF_LEVEL, else 0
+        uint8 sourceValue; // RANK / PROF_LEVEL: the level; PROJECT: project index + 1 if everyone learns it when that
+        // project completes (0 = only its bundle's contributors); else 0
         uint16 scroll; // Recipe Scroll item that teaches it, 0 = none
         uint16[4] inItems; // filled from index 0, unused = 0
         uint8[4] inQty;
@@ -94,7 +95,7 @@ contract RecipeBook is AccessControl {
         ) revert InvalidRecipe(id);
         if (r.outQty == 0 || r.energy == 0 || r.profession > 3) revert InvalidRecipe(id);
         bool levelGated = r.source == Source.RANK || r.source == Source.PROF_LEVEL;
-        if ((r.sourceValue != 0) != levelGated) revert InvalidRecipe(id);
+        if (levelGated ? r.sourceValue == 0 : r.sourceValue != 0 && r.source != Source.PROJECT) revert InvalidRecipe(id);
         // processing stations and profession-level unlocks belong to one profession
         if ((r.station == Station.PROCESSING || r.source == Source.PROF_LEVEL) && r.profession == 0) revert InvalidRecipe(id);
 

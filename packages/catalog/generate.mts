@@ -89,7 +89,10 @@ const outItems = items.map((it, i) => {
 });
 for (const o of outItems) if (o.item.class !== 1 && o.item.energyMilli === "0") throw new Error("item without E");
 
-// ---- recipes
+// ---- recipes (a project's everyone-recipes carry project index + 1)
+const projectsJson = read("projects.json");
+const everyoneRecipe = new Map<string, number>();
+projectsJson.projects.forEach((p: any, i: number) => (p.recipes ?? []).forEach((r: string) => everyoneRecipe.set(r, i + 1)));
 const scrollFor = new Map(items.filter((it) => it.teaches).map((it) => [it.teaches, it.id]));
 const outRecipes = recipes.map((r, i) => {
   if (r.id !== i + 1) throw new Error(`recipes.json ids must be 1..n in order (${r.key})`);
@@ -103,7 +106,7 @@ const outRecipes = recipes.map((r, i) => {
     station: r.station === "processing" ? 0 : 1,
     profession: PROFESSIONS[r.profession] ?? 0,
     source: SOURCES.indexOf(r.source.type),
-    sourceValue: level ? r.source.value : 0,
+    sourceValue: level ? r.source.value : r.source.type === "project" ? (everyoneRecipe.get(r.key) ?? 0) : 0,
     scroll: r.scroll ? scrollFor.get(r.key) : 0,
     inItems: pad(r.inputs.map(([k]: [string]) => id(k)), 0),
     inQty: pad(r.inputs.map(([, q]: [string, number]) => q), 0),
@@ -165,6 +168,45 @@ const events = read("events.json").map((e: any) => {
   ];
 });
 
+// ---- Restoration Projects in ProjectBoard encoding. Numeric unlocks become GameActions gather bonuses
+// (kind 0 profession cycle, 1 region cycle, 2 profession yield); the rest are GameActions.unlockEffect bits.
+const FEATURE: Record<string, number> = { WATER_POWER: 1 << 1, VALLEY_STOREHOUSE: 1 << 3, QUARTERMASTER: 1 << 4 };
+const BONUS: Record<string, number[]> = { GROWTH_5: [0, 1, 500], HIGHLAND_ROAD: [1, 1, 1500] };
+const OFFCHAIN = new Set(["HOLLIS"]); // NPC Director weights, handled by the Mayor
+const badgeId = new Map((read("badges.json") as any[]).map((b) => [b.key, b.id]));
+const outBundles: any[][] = [];
+const outProjects = projectsJson.projects.map((p: any) => {
+  const first = outBundles.length;
+  for (const b of p.bundles) {
+    if (b.items.length > 3) throw new Error(`${p.key}/${b.key}: more than 3 items`);
+    const rw = b.reward ?? {};
+    const pad = (xs: number[], n: number) => [...xs, ...Array(n - xs.length).fill(0)];
+    outBundles.push([
+      ...pad(b.items.map(id), 3),
+      ...pad(b.items.map((k: string) => Math.round(b.kappa[k] * 1000)), 3),
+      ...pad((rw.items ?? []).map(([k]: [string]) => id(k)), 2),
+      ...pad((rw.items ?? []).map(([, q]: [string, number]) => q), 2),
+      rw.recipe ? recipes.find((r) => r.key === rw.recipe).id : 0,
+    ]);
+  }
+  let features = 0;
+  const bonuses: number[][] = [];
+  for (const u of p.unlocks) {
+    if (FEATURE[u]) features |= FEATURE[u];
+    else if (BONUS[u]) bonuses.push(BONUS[u]);
+    else if (!OFFCHAIN.has(u)) throw new Error(`${p.key}: unknown unlock ${u}`);
+  }
+  if (bonuses.length > 2) throw new Error(`${p.key}: more than 2 gather bonuses`);
+  while (bonuses.length < 2) bonuses.push([0, 0, 0]);
+  const tiers = ["bronze", "silver", "gold"].map((t) => badgeId.get(`${p.key}_${t}`) ?? 0);
+  if (tiers.includes(0)) throw new Error(`${p.key}: missing tier badge`);
+  return [
+    first, p.bundles.length, features,
+    ...bonuses.map((b) => b[0]), ...bonuses.map((b) => b[1]), ...bonuses.map((b) => b[2]),
+    p.goldDecor ? id(p.goldDecor) : 0, ...tiers,
+  ];
+});
+
 // ---- ABI encoding (every field is static, so an array is: offset, length, then one word per field)
 const word = (v: bigint | number | boolean) => BigInt(v as any).toString(16).padStart(64, "0");
 const staticArray = (rows: (bigint | number | boolean)[][]) => word(rows.length) + rows.map((r) => r.map(word).join("")).join("");
@@ -187,6 +229,7 @@ const recipesAbi = encode(
 );
 const poolAbi = encode(pool.map((p: any) => [p.item]), pool.map((p: any) => [p.weightBps]), pool.map((p: any) => [p.minRank]));
 const eventsAbi = encode(events);
+const projectsAbi = encode(outProjects, outBundles);
 const upgradesAbi = encode(upgradeRows(unlocks.workSlots, true), upgradeRows(unlocks.pack, false));
 const dropsAbi = encode(outDrops.map((d) => [d.profession]), outDrops.map((d) => [d.item]), outDrops.map((d) => [d.ppm]));
 
@@ -195,7 +238,7 @@ writeFileSync(
   join(dir, "out", "deploy-catalog.json"),
   JSON.stringify(
     {
-      itemsAbi, recipesAbi, dropsAbi, poolAbi, upgradesAbi, eventsAbi,
+      itemsAbi, recipesAbi, dropsAbi, poolAbi, upgradesAbi, eventsAbi, projectsAbi,
       firstOrderItems, pimStock, pimPriceBps: pim.priceBps, scrollItems,
       items: outItems, recipes: outRecipes, drops: outDrops, pool,
     },

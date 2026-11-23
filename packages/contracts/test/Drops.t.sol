@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.30;
 
+import {Vm} from "forge-std/Vm.sol";
 import {GameFixture} from "./GameFixture.sol";
 import {GameActions} from "../src/GameActions.sol";
 import {Drops} from "../src/Drops.sol";
@@ -39,9 +40,8 @@ contract DropsTest is GameFixture {
 
     /// @dev A VRF word whose first roll (collect 0, table entry j) lands under `ppm` × bonus.
     function _wordHitting(uint256 j, uint256 chance) internal pure returns (uint256 w) {
-        for (w = 1;; ++w) {
-            if (uint256(keccak256(abi.encode(w, uint256(0), j))) % 1e6 < chance) return w;
-        }
+        w = 1;
+        while (uint256(keccak256(abi.encode(w, uint256(0), j))) % 1e6 >= chance) ++w;
     }
 
     function test_paidHarvestQueuesARollAndRefundsTheRest() public {
@@ -83,13 +83,23 @@ contract DropsTest is GameFixture {
     function test_scrollDropIsAnActualRecipeScroll() public {
         _collect(FEE);
         _fulfill(1, _wordHitting(1, 1_000)); // farmer table entry 1 = any Recipe Scroll, 0.1%
+        vm.recordLogs();
         drops.settle(a);
-        uint256 scrolls;
-        for (uint16 id = 89; id <= 98; ++id) {
-            scrolls += items.balanceOf(alice, id);
+        _assertScrollFound();
+    }
+
+    /// @dev A DropFound for one of the per-recipe scrolls (ids 89-98), never the "any scroll" placeholder.
+    function _assertScrollFound() internal {
+        bytes32 sig = keccak256("DropFound(uint32,uint16)");
+        bool found;
+        Vm.Log[] memory logs = vm.getRecordedLogs(); // reading the logs clears them, so read once
+        for (uint256 i; i < logs.length; ++i) {
+            if (logs[i].topics[0] != sig) continue;
+            uint256 item = uint256(logs[i].topics[2]);
+            assertTrue(item >= 89 && item <= 98, "a real Recipe Scroll");
+            found = true;
         }
-        assertGe(scrolls, 1);
-        assertEq(items.balanceOf(alice, RECIPE_SCROLL), 0, "the placeholder is never minted");
+        assertTrue(found);
     }
 
     function test_unfulfilledWaitsAndQueueCapsAtFour() public {

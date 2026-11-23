@@ -12,6 +12,10 @@ import {RecipeBook} from "./RecipeBook.sol";
 import {IGameItems} from "./interfaces/IGameItems.sol";
 import {IItemRegistry} from "./interfaces/IItemRegistry.sol";
 
+interface IProjects {
+    function activeProject() external view returns (uint8); // = projects completed
+}
+
 /// @title Workshop
 /// @notice Crafting and throwing items away (TECHSPEC §7). UUPS behind the timelock. Ember is spent through
 ///         GameActions (MODULE_ROLE), so there is still one Ember balance per farmhand.
@@ -25,6 +29,7 @@ contract Workshop is Initializable, AccessControlUpgradeable, PausableUpgradeabl
     RecipeBook public immutable recipes;
     EconomyConfig public immutable config;
     GameActions public immutable game;
+    IProjects public immutable projects;
     uint16 private immutable _waterItem1; // the Old Mill boosts Flour and Plank
     uint16 private immutable _waterItem2;
 
@@ -49,6 +54,7 @@ contract Workshop is Initializable, AccessControlUpgradeable, PausableUpgradeabl
         RecipeBook recipes_,
         EconomyConfig config_,
         GameActions game_,
+        IProjects projects_,
         uint16[2] memory waterItems
     ) {
         characters = characters_;
@@ -57,6 +63,7 @@ contract Workshop is Initializable, AccessControlUpgradeable, PausableUpgradeabl
         recipes = recipes_;
         config = config_;
         game = game_;
+        projects = projects_;
         _waterItem1 = waterItems[0];
         _waterItem2 = waterItems[1];
         _disableInitializers();
@@ -138,12 +145,14 @@ contract Workshop is Initializable, AccessControlUpgradeable, PausableUpgradeabl
         if (id == 0) revert NoCharacter();
     }
 
-    /// @dev START, RANK and PROF_LEVEL recipes are known as soon as their condition holds; the rest are learned
-    ///      (quest, project, event, Recipe Scroll) and recorded in CharacterRegistry.
+    /// @dev START, RANK and PROF_LEVEL recipes are known as soon as their condition holds, and a project's
+    ///      everyone-recipes once it completes; the rest are learned (quest, bundle, event, Recipe Scroll) and
+    ///      recorded in CharacterRegistry.
     function _knows(uint32 id, uint8 rank, RecipeBook.Recipe memory r, uint16 recipeId) private view returns (bool) {
         if (r.source == RecipeBook.Source.START) return true;
         if (r.source == RecipeBook.Source.RANK) return rank >= r.sourceValue;
         if (r.source == RecipeBook.Source.PROF_LEVEL) return characters.profLevel(id, r.profession) >= r.sourceValue;
+        if (r.source == RecipeBook.Source.PROJECT && r.sourceValue != 0 && projects.activeProject() >= r.sourceValue) return true;
         return characters.knows(id, recipeId);
     }
 

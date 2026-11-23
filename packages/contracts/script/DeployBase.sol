@@ -11,7 +11,8 @@ import {CharacterRegistry} from "../src/CharacterRegistry.sol";
 import {EconomyConfig} from "../src/EconomyConfig.sol";
 import {GameItems} from "../src/GameItems.sol";
 import {GameActions, IDrops} from "../src/GameActions.sol";
-import {Workshop} from "../src/Workshop.sol";
+import {Workshop, IProjects} from "../src/Workshop.sol";
+import {ProjectBoard, IBoardSilver, IHomesteadGold} from "../src/ProjectBoard.sol";
 import {Board} from "../src/Board.sol";
 import {Shop} from "../src/Shop.sol";
 import {Homestead} from "../src/Homestead.sol";
@@ -65,9 +66,19 @@ abstract contract DeployBase is CommonBase {
         Board board;
         Shop shop;
         Homestead home;
+        ProjectBoard projects;
     }
 
     function _deploy(Params memory p, string memory json) internal returns (Deployed memory d) {
+        _core(d, p, json);
+        IGameItems gi = IGameItems(address(d.items));
+        _drops(d, p, gi, json);
+        _modules(d, p, gi, json);
+        _wire(d);
+        _handOver(d, p.owner);
+    }
+
+    function _core(Deployed memory d, Params memory p, string memory json) private {
         address[] memory owner = new address[](1);
         owner[0] = p.owner;
         d.timelock = new TimelockController(p.timelockDelay, owner, owner, address(0));
@@ -97,7 +108,9 @@ abstract contract DeployBase is CommonBase {
             d.cfg.addEvent(events[i]);
         }
         d.items = new GameItems(p.owner, p.owner, d.chars, d.reg, d.cfg, p.feeRecipient, p.feeBps, p.uri);
-        IGameItems gi = IGameItems(address(d.items));
+    }
+
+    function _drops(Deployed memory d, Params memory p, IGameItems gi, string memory json) private {
 
         d.drops = Drops(_proxy(
             address(new Drops(d.chars, gi, d.reg, d.cfg, RECIPE_SCROLL, FIRST_RARE_BADGE)),
@@ -106,7 +119,9 @@ abstract contract DeployBase is CommonBase {
         d.router = new RandomnessRouter(p.vrfWrapper, address(d.drops));
         d.drops.setRouter(d.router);
         d.drops.addScrolls(_u16(vm.parseJsonUintArray(json, ".scrollItems")));
+    }
 
+    function _modules(Deployed memory d, Params memory p, IGameItems gi, string memory json) private {
         d.game = GameActions(_proxy(
             address(new GameActions(GameActions.Deploy({
                 characters: d.chars,
@@ -123,10 +138,6 @@ abstract contract DeployBase is CommonBase {
                 starterTools: [COPPER_HOE, COPPER_PICKAXE, COPPER_AXE]
             }))),
             abi.encodeCall(GameActions.initialize, (p.owner, p.owner))
-        ));
-        d.workshop = Workshop(_proxy(
-            address(new Workshop(d.chars, gi, d.reg, d.book, d.cfg, d.game, [FLOUR, PLANK])),
-            abi.encodeCall(Workshop.initialize, (p.owner, p.owner))
         ));
         uint256[] memory first = vm.parseJsonUintArray(json, ".firstOrderItems");
         d.board = Board(_proxy(
@@ -147,8 +158,17 @@ abstract contract DeployBase is CommonBase {
             abi.encodeCall(Homestead.initialize, (p.owner, p.owner, work, pack))
         ));
 
-        _wire(d);
-        _handOver(d, p.owner);
+        d.projects = ProjectBoard(_proxy(
+            address(new ProjectBoard(
+                d.chars, gi, d.reg, d.book, d.game, IBoardSilver(address(d.board)), IHomesteadGold(address(d.home))
+            )),
+            abi.encodeCall(ProjectBoard.initialize, (p.owner, p.owner, p.owner))
+        ));
+        _loadProjects(d.projects, json);
+        d.workshop = Workshop(_proxy(
+            address(new Workshop(d.chars, gi, d.reg, d.book, d.cfg, d.game, IProjects(address(d.projects)), [FLOUR, PLANK])),
+            abi.encodeCall(Workshop.initialize, (p.owner, p.owner))
+        ));
     }
 
     /// @dev ItemRegistry (+ drop tables) and RecipeBook, loaded from deploy-catalog.json.
@@ -166,31 +186,50 @@ abstract contract DeployBase is CommonBase {
         d.book.addRecipes(1, abi.decode(vm.parseJsonBytes(json, ".recipesAbi"), (RecipeBook.Recipe[])));
     }
 
-    /// @dev Who may call whom (TECHSPEC §2). QuestBoard and ProjectBoard get theirs through the timelock later.
+    function _loadProjects(ProjectBoard pb, string memory json) private {
+        (ProjectBoard.ProjectDef[] memory ps, ProjectBoard.BundleDef[] memory bs) =
+            abi.decode(vm.parseJsonBytes(json, ".projectsAbi"), (ProjectBoard.ProjectDef[], ProjectBoard.BundleDef[]));
+        for (uint256 i; i < ps.length; ++i) {
+            ProjectBoard.BundleDef[] memory mine = new ProjectBoard.BundleDef[](ps[i].bundleCount);
+            for (uint256 k; k < mine.length; ++k) {
+                mine[k] = bs[ps[i].firstBundle + k];
+            }
+            pb.addProject(ps[i], mine);
+        }
+    }
+
+    /// @dev Who may call whom (TECHSPEC §2).
     function _wire(Deployed memory d) private {
         d.chars.grantRole(d.chars.REGISTRAR_ROLE(), address(d.game));
-        address[5] memory writers = [address(d.game), address(d.workshop), address(d.board), address(d.home), address(d.drops)];
+        address[6] memory writers =
+            [address(d.game), address(d.workshop), address(d.board), address(d.home), address(d.drops), address(d.projects)];
         for (uint256 i; i < writers.length; ++i) {
             d.chars.grantRole(d.chars.WRITER_ROLE(), writers[i]);
         }
-        address[6] memory minters =
-            [address(d.game), address(d.workshop), address(d.board), address(d.shop), address(d.home), address(d.drops)];
+        address[7] memory minters = [
+            address(d.game), address(d.workshop), address(d.board), address(d.shop), address(d.home), address(d.drops),
+            address(d.projects)
+        ];
         for (uint256 i; i < minters.length; ++i) {
             d.items.grantRole(d.items.MINTER_ROLE(), minters[i]);
         }
         d.game.grantRole(d.game.MODULE_ROLE(), address(d.workshop));
         d.game.grantRole(d.game.MODULE_ROLE(), address(d.home));
         d.drops.grantRole(d.drops.COLLECTOR_ROLE(), address(d.game));
+        bytes32 projectRole = d.game.PROJECT_ROLE(); // same id in Board and Homestead
+        d.game.grantRole(projectRole, address(d.projects));
+        d.board.grantRole(projectRole, address(d.projects));
+        d.home.grantRole(projectRole, address(d.projects));
     }
 
     /// @dev Every admin power moves to the timelock; the deployer keeps GUARDIAN and CATALOG roles only.
     function _handOver(Deployed memory d, address owner) private {
         address tl = address(d.timelock);
-        IAccessControl[11] memory all = [
+        IAccessControl[12] memory all = [
             IAccessControl(address(d.reg)), IAccessControl(address(d.book)), IAccessControl(address(d.chars)),
             IAccessControl(address(d.cfg)), IAccessControl(address(d.items)), IAccessControl(address(d.drops)),
             IAccessControl(address(d.game)), IAccessControl(address(d.workshop)), IAccessControl(address(d.board)),
-            IAccessControl(address(d.shop)), IAccessControl(address(d.home))
+            IAccessControl(address(d.shop)), IAccessControl(address(d.home)), IAccessControl(address(d.projects))
         ];
         bytes32 bounds = d.cfg.BOUNDS_ADMIN_ROLE();
         d.cfg.grantRole(bounds, tl);

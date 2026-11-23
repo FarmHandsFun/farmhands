@@ -7,17 +7,17 @@ import {Board} from "../src/Board.sol";
 
 /// @dev What the deployment hands over: admin powers to the 48h timelock, nothing left with the deployer.
 contract DeployTest is GameFixture {
-    function _all() internal view returns (IAccessControl[11] memory) {
+    function _all() internal view returns (IAccessControl[12] memory) {
         return [
             IAccessControl(address(reg)), IAccessControl(address(book)), IAccessControl(address(chars)),
             IAccessControl(address(cfg)), IAccessControl(address(items)), IAccessControl(address(drops)),
             IAccessControl(address(game)), IAccessControl(address(workshop)), IAccessControl(address(board)),
-            IAccessControl(address(shop)), IAccessControl(address(home))
+            IAccessControl(address(shop)), IAccessControl(address(home)), IAccessControl(address(projects))
         ];
     }
 
     function test_ownerKeepsNoAdminPower() public view {
-        IAccessControl[11] memory all = _all();
+        IAccessControl[12] memory all = _all();
         for (uint256 i; i < all.length; ++i) {
             assertTrue(all[i].hasRole(bytes32(0), admin), "timelock is admin");
             assertFalse(all[i].hasRole(bytes32(0), owner), "deployer renounced admin");
@@ -49,6 +49,8 @@ contract DeployTest is GameFixture {
         assertFalse(game.hasRole(game.MODULE_ROLE(), address(board)), "Board never touches Ember");
         assertTrue(drops.hasRole(drops.COLLECTOR_ROLE(), address(game)));
         assertEq(shop.pimOffer()[0] != 0, true);
+        assertEq(projects.projectCount(), 3);
+        assertTrue(game.hasRole(game.PROJECT_ROLE(), address(projects)));
     }
 
     function test_upgradeOnlyThroughTheTimelockAfter48h() public {

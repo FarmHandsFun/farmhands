@@ -14,6 +14,7 @@ import {Board} from "../src/Board.sol";
 import {Homestead} from "../src/Homestead.sol";
 import {Shop} from "../src/Shop.sol";
 import {Drops} from "../src/Drops.sol";
+import {ProjectBoard} from "../src/ProjectBoard.sol";
 import {RandomnessRouter, IVRFV2PlusWrapper} from "../src/RandomnessRouter.sol";
 import {MockAgentID, MockWrapper} from "./mocks/Mocks.sol";
 
@@ -58,6 +59,7 @@ abstract contract GameFixture is Test, DeployBase {
     Homestead internal home;
     Shop internal shop;
     Drops internal drops;
+    ProjectBoard internal projects;
     RandomnessRouter internal router;
     MockWrapper internal vrf;
     MockAgentID internal agentId;
@@ -85,8 +87,19 @@ abstract contract GameFixture is Test, DeployBase {
             json
         );
         vm.stopPrank();
-        (reg, book, chars, cfg, items, drops, router) = (d.reg, d.book, d.chars, d.cfg, d.items, d.drops, d.router);
-        (game, workshop, board, shop, home) = (d.game, d.workshop, d.board, d.shop, d.home);
+        reg = d.reg;
+        book = d.book;
+        chars = d.chars;
+        cfg = d.cfg;
+        items = d.items;
+        drops = d.drops;
+        router = d.router;
+        game = d.game;
+        workshop = d.workshop;
+        board = d.board;
+        shop = d.shop;
+        home = d.home;
+        projects = d.projects;
         admin = address(d.timelock);
 
         // test-only powers, granted the way the timelock will grant ProjectBoard its roles later
