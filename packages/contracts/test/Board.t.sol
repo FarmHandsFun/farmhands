@@ -138,29 +138,29 @@ contract BoardTest is GameFixture {
     }
 
     function test_eventOrdersPayFestivalTicketsAndLapse() public {
-        EconomyConfig.EventDef memory e;
-        e.growthBps = [uint16(10_000), 10_000, 10_000];
-        e.yieldBps = [uint16(10_000), 10_000, 10_000];
-        e.dropBps = [uint16(10_000), 10_000, 10_000];
-        e.foodBps = 10_000;
-        e.orderItems = [WHEAT, WHEAT, WHEAT];
-        e.ticketItem = TICKET_RAINY;
-        e.shopDecor = RAIN_BARREL;
-        e.shopPrice = 60;
-        vm.prank(admin);
-        cfg.addEvent(e);
         vm.prank(mayor);
-        cfg.scheduleEvent(1, uint40(t), bytes32(0));
+        cfg.scheduleEvent(1, uint40(t), bytes32(0)); // Rainy Week, from the deployed catalog
 
         Board.Order memory o = board.boardOf(a)[7];
-        assertEq(o.item, WHEAT);
-        assertEq(o.qty, 7, "about 20E");
+        assertGt(o.item, 0, "two event orders while the event runs");
+        uint256 e = uint256(reg.item(o.item).energyMilli) * o.qty;
+        assertApproxEqAbs(e, 20_000, reg.item(o.item).energyMilli, "about 20E");
         uint256 marks = items.balanceOf(alice, MARKS);
         _deliver(alice, 7);
-        assertEq(items.balanceOf(alice, TICKET_RAINY), 21, "one ticket per E");
+        assertEq(items.balanceOf(alice, TICKET_RAINY), e / 1000, "one ticket per E");
         assertEq(items.balanceOf(alice, MARKS), marks, "event orders pay tickets, not Marks");
+
+        _give(alice, TICKET_RAINY, 60 - e / 1000);
+        vm.prank(alice);
+        shop.eventShopBuy();
+        assertEq(items.balanceOf(alice, RAIN_BARREL), 1, "60 tickets: one Rain Barrel");
+        assertEq(items.balanceOf(alice, TICKET_RAINY), 0);
         _warp(7 days);
         assertEq(board.boardOf(a)[8].item, 0, "event orders lapse with the event");
+        _give(alice, TICKET_RAINY, 60);
+        vm.prank(alice);
+        vm.expectRevert(Shop.NoEvent.selector);
+        shop.eventShopBuy(); // and so do its tickets
     }
 
     function test_poolIsAppendOnlyAndDirectorWeightsSync() public {
@@ -168,7 +168,7 @@ contract BoardTest is GameFixture {
         uint16[] memory w = new uint16[](1);
         uint8[] memory r = new uint8[](1);
         (ids[0], w[0]) = (WHEAT, 10_000);
-        vm.prank(admin);
+        vm.prank(owner); // the catalog admin
         vm.expectRevert(abi.encodeWithSelector(Board.BadPoolItem.selector, WHEAT));
         board.addPoolItems(ids, w, r); // already in the pool
         vm.prank(alice);

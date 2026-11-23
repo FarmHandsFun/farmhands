@@ -142,6 +142,7 @@ const firstOrder = quests.quests.find((q: any) => q.key === "tut_notice_board").
 const firstOrderItems = ["farmer", "miner", "woodcutter"].map((p) => id(firstOrder[p][0]));
 const pim = read("npcs.json").find((n: any) => n.key === "pim").cart;
 const pimStock = pim.stock.map(id);
+const scrollItems = items.filter((it) => it.teaches).map((it) => it.id); // what an "any Recipe Scroll" drop can be
 const upgradeRows = (rows: any[], withRank: boolean) =>
   rows.map((u) => {
     if (u.items.length > 2) throw new Error("upgrade with more than 2 item kinds");
@@ -149,6 +150,20 @@ const upgradeRows = (rows: any[], withRank: boolean) =>
     const qty = [...u.items.map(([, q]: [string, number]) => q), 0, 0].slice(0, 2);
     return [u.to, withRank ? u.rank : 0, BigInt(u.marks) * 1000n, ...ids, ...qty];
   });
+
+// ---- weekly event catalog in EconomyConfig.EventDef order (per profession: farmer, miner, woodcutter)
+const events = read("events.json").map((e: any) => {
+  const fx = e.effects ?? {};
+  const perProf = (k: string) => ["farmer", "miner", "woodcutter"].map((p) => fx[k]?.[p] ?? 10_000);
+  const boosts = Object.entries(fx.itemYieldBps ?? {}) as [string, number][];
+  if (boosts.length > 2 || (e.eventOrders ?? []).length > 3) throw new Error(`${e.key}: too many boosts or order items`);
+  const pad = (xs: number[], n: number) => [...xs, ...Array(n - xs.length).fill(0)];
+  return [
+    ...perProf("growthTimeBps"), ...perProf("yieldBps"), ...perProf("dropBps"), fx.foodBps ?? 10_000,
+    ...pad(boosts.map(([k]) => id(k)), 2), ...pad(boosts.map(([, v]) => v), 2),
+    ...pad((e.eventOrders ?? []).map(id), 3), id(e.ticketItem), id(e.shop.decor), e.shop.tickets,
+  ];
+});
 
 // ---- ABI encoding (every field is static, so an array is: offset, length, then one word per field)
 const word = (v: bigint | number | boolean) => BigInt(v as any).toString(16).padStart(64, "0");
@@ -171,6 +186,7 @@ const recipesAbi = encode(
   outRecipes.map((r) => [r.output, r.outQty, r.energy, r.station, r.profession, r.source, r.sourceValue, r.scroll, ...r.inItems, ...r.inQty]),
 );
 const poolAbi = encode(pool.map((p: any) => [p.item]), pool.map((p: any) => [p.weightBps]), pool.map((p: any) => [p.minRank]));
+const eventsAbi = encode(events);
 const upgradesAbi = encode(upgradeRows(unlocks.workSlots, true), upgradeRows(unlocks.pack, false));
 const dropsAbi = encode(outDrops.map((d) => [d.profession]), outDrops.map((d) => [d.item]), outDrops.map((d) => [d.ppm]));
 
@@ -179,8 +195,8 @@ writeFileSync(
   join(dir, "out", "deploy-catalog.json"),
   JSON.stringify(
     {
-      itemsAbi, recipesAbi, dropsAbi, poolAbi, upgradesAbi,
-      firstOrderItems, pimStock, pimPriceBps: pim.priceBps,
+      itemsAbi, recipesAbi, dropsAbi, poolAbi, upgradesAbi, eventsAbi,
+      firstOrderItems, pimStock, pimPriceBps: pim.priceBps, scrollItems,
       items: outItems, recipes: outRecipes, drops: outDrops, pool,
     },
     null,

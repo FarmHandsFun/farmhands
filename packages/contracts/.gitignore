@@ -1,5 +1,5 @@
 out/
 cache/
 lib/
-broadcast/*/31337/
+broadcast/
 .env

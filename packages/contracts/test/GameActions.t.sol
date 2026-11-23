@@ -20,7 +20,7 @@ contract GameActionsTest is GameFixture {
     // ------------------------------------------------------------------ claim
 
     function test_claimGivesStarterKit() public view {
-        assertEq(game.ember(a), 100_000);
+        assertEq(game.emberOf(a), 100_000);
         assertEq(game.charState(a).workSlots, 6);
         GameActions.Tool memory t = game.tool(a, FARMER);
         assertEq(t.item, COPPER_HOE);
@@ -43,7 +43,7 @@ contract GameActionsTest is GameFixture {
 
     function test_firstSessionHarvestCraftEat() public {
         _startAll(alice, 6, WHEAT);
-        assertEq(game.ember(a), 64_000, "6 x 2 x 3E");
+        assertEq(game.emberOf(a), 64_000, "6 x 2 x 3E");
         assertEq(game.slot(a, 0).readyAt, block.timestamp + 120, "first cycle is 2 minutes");
         assertEq(game.slot(a, 0).yieldMilli, 2_095, "2 x Copper 1.0 x level-1 1.0476");
         CharacterRegistry.Character memory ch = chars.character(a);
@@ -97,7 +97,7 @@ contract GameActionsTest is GameFixture {
         game.work(ops);
         assertEq(game.slot(a, 0).item, 0, "nothing started, nothing charged");
         assertEq(game.slot(a, 1).item, 0);
-        assertEq(game.ember(a), 2_000);
+        assertEq(game.emberOf(a), 2_000);
     }
 
     function test_gatherRules() public {
@@ -235,7 +235,7 @@ contract GameActionsTest is GameFixture {
         _give(alice, BREAD, 10);
         vm.prank(alice);
         game.eat(BREAD, 10);
-        assertEq(game.ember(a), 100_000, "Ember is full: 36 Ember used of the 45 daily cap");
+        assertEq(game.emberOf(a), 100_000, "Ember is full: 36 Ember used of the 45 daily cap");
         assertEq(items.balanceOf(alice, BREAD), 13 - 3, "3 breads (14.7 each), not 10");
         vm.prank(alice);
         vm.expectRevert(GameActions.NothingToRestore.selector);

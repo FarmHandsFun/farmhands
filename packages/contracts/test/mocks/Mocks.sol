@@ -4,6 +4,7 @@ pragma solidity 0.8.30;
 import {ICharacterRegistry} from "../../src/interfaces/ICharacterRegistry.sol";
 import {IMarketConfig} from "../../src/interfaces/IMarketConfig.sol";
 import {IItemRegistry} from "../../src/interfaces/IItemRegistry.sol";
+import {IVRFV2PlusWrapper} from "../../src/RandomnessRouter.sol";
 
 contract MockCharacters is ICharacterRegistry {
     mapping(address => uint32) public charOf;
@@ -63,5 +64,23 @@ function detailsFor(IItemRegistry.Item[] memory items) pure returns (IItemRegist
     d = new IItemRegistry.Details[](items.length);
     for (uint256 i; i < items.length; ++i) {
         if (items[i].class == IItemRegistry.ItemClass.T0) d[i].cycleSec = 3600;
+    }
+}
+
+contract MockWrapper is IVRFV2PlusWrapper {
+    uint256 public price = 1.6e13;
+    uint256 public nextId = 1;
+    bytes public lastExtraArgs;
+    uint32 public lastGas;
+
+    function calculateRequestPriceNative(uint32, uint32) external view returns (uint256) {
+        return price;
+    }
+
+    function requestRandomWordsInNative(uint32 gas, uint16, uint32, bytes calldata extraArgs) external payable returns (uint256) {
+        require(msg.value == price, "fee");
+        lastExtraArgs = extraArgs;
+        lastGas = gas;
+        return nextId++;
     }
 }

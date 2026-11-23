@@ -50,7 +50,7 @@ contract HomesteadTest is GameFixture {
         assertEq(items.storedOf(alice, WHEAT), 10);
         assertEq(items.packOf(alice, WHEAT), 0);
         assertEq(home.farm(a).storageUsed, 1);
-        assertEq(game.ember(a), 99_000, "one Ember per trip");
+        assertEq(game.emberOf(a), 99_000, "one Ember per trip");
 
         vm.prank(alice);
         home.unstash(ids, qtys);
@@ -109,7 +109,7 @@ contract HomesteadTest is GameFixture {
         _startAll(alice, 6, WHEAT); // 64 Ember
         uint256 t = 1_800_000_000; // the fixture's start time (via-ir caches block.timestamp across warps)
         vm.warp(t + 1 hours);
-        uint256 plain = game.ember(a) - 64_000;
+        uint256 plain = game.emberOf(a) - 64_000;
         // 10 Charm = +1% regen
         _give(alice, LANTERN, 3);
         _give(alice, MARKS, 1_000_000);
@@ -118,9 +118,9 @@ contract HomesteadTest is GameFixture {
         home.placeDecor(LANTERN, 1);
         home.placeDecor(LANTERN, 2);
         vm.stopPrank();
-        uint32 before = game.ember(a);
+        uint32 before = game.emberOf(a);
         vm.warp(t + 2 hours);
-        uint256 boosted = game.ember(a) - before;
+        uint256 boosted = game.emberOf(a) - before;
         assertEq(plain, uint256(3600) * 100_000 / 1 days);
         assertEq(boosted, uint256(3600) * 100_000 * 10_120 / (1 days * 10_000), "12 Charm: +1.2%");
     }

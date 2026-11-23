@@ -3,24 +3,7 @@ pragma solidity 0.8.30;
 
 import {Test} from "forge-std/Test.sol";
 import {RandomnessRouter, IVRFV2PlusWrapper} from "../src/RandomnessRouter.sol";
-
-contract MockWrapper is IVRFV2PlusWrapper {
-    uint256 public price = 1.6e13;
-    uint256 public nextId = 1;
-    bytes public lastExtraArgs;
-    uint32 public lastGas;
-
-    function calculateRequestPriceNative(uint32, uint32) external view returns (uint256) {
-        return price;
-    }
-
-    function requestRandomWordsInNative(uint32 gas, uint16, uint32, bytes calldata extraArgs) external payable returns (uint256) {
-        require(msg.value == price, "fee");
-        lastExtraArgs = extraArgs;
-        lastGas = gas;
-        return nextId++;
-    }
-}
+import {MockWrapper} from "./mocks/Mocks.sol";
 
 contract RandomnessRouterTest is Test {
     MockWrapper internal wrapper;

@@ -10,6 +10,10 @@ import {IGameItems} from "./interfaces/IGameItems.sol";
 import {EconomyConfig} from "./EconomyConfig.sol";
 import {IItemRegistry} from "./interfaces/IItemRegistry.sol";
 
+interface IDrops {
+    function onCollect(uint32 id, address owner, uint8 profession, uint8 level, uint8 collects) external payable;
+}
+
 /// @title GameActions
 /// @notice A farmhand's body and fields: claim, Ember, work slots, tools and food (TECHSPEC §7). UUPS behind the
 ///         48h timelock. Crafting (Workshop), orders (Board) and the farm (Homestead) are separate modules that
@@ -59,6 +63,7 @@ contract GameActions is Initializable, AccessControlUpgradeable, PausableUpgrade
     IGameItems public immutable gameItems;
     IItemRegistry public immutable itemRegistry;
     EconomyConfig public immutable config;
+    IDrops public immutable drops;
     uint16 public immutable goldenSeed;
     uint16 public immutable goldenPumpkin;
     uint16 public immutable repairKit;
@@ -135,12 +140,14 @@ contract GameActions is Initializable, AccessControlUpgradeable, PausableUpgrade
     error NoTool(uint8 profession);
     error NotFarmer();
     error BadAmount();
+    error UnexpectedValue();
 
     struct Deploy {
         CharacterRegistry characters;
         IGameItems gameItems;
         IItemRegistry itemRegistry;
         EconomyConfig config;
+        IDrops drops;
         uint16 goldenSeed;
         uint16 goldenPumpkin;
         uint16 repairKit;
@@ -156,6 +163,7 @@ contract GameActions is Initializable, AccessControlUpgradeable, PausableUpgrade
         gameItems = d.gameItems;
         itemRegistry = d.itemRegistry;
         config = d.config;
+        drops = d.drops;
         goldenSeed = d.goldenSeed;
         goldenPumpkin = d.goldenPumpkin;
         repairKit = d.repairKit;
@@ -193,10 +201,10 @@ contract GameActions is Initializable, AccessControlUpgradeable, PausableUpgrade
             charm: 0,
             activeDay: 0
         });
-        uint16 tool = profession == 1 ? _starterTool1 : profession == 2 ? _starterTool2 : _starterTool3;
-        uint16 dur = itemRegistry.details(tool).durability;
-        _tools[id][profession - 1] = Tool(tool, dur, dur);
-        emit ToolEquipped(id, profession, tool, dur);
+        uint16 starter = profession == 1 ? _starterTool1 : profession == 2 ? _starterTool2 : _starterTool3;
+        uint16 dur = itemRegistry.details(starter).durability;
+        _tools[id][profession - 1] = Tool(starter, dur, dur);
+        emit ToolEquipped(id, profession, starter, dur);
         gameItems.mint(msg.sender, starterFood, starterFoodQty);
         gameItems.mint(msg.sender, MARKS_ID, starterMilliMarks);
     }
@@ -216,15 +224,18 @@ contract GameActions is Initializable, AccessControlUpgradeable, PausableUpgrade
 
     /// @notice Collect and/or start work slots in one batch. Starting costs 2 × E Ember plus the seed, and XP
     ///         equals the Ember spent. A START without enough Ember is skipped (ActionSkipped), not reverted.
-    function work(WorkOp[] calldata ops) external whenNotPaused {
+    ///         A batch that collects may send the VRF fee (router quote) for its rare-drop roll; any excess is
+    ///         refunded, and without it the harvest still lands, just without a roll.
+    function work(WorkOp[] calldata ops) external payable whenNotPaused {
         Ctx memory c = _ctx();
         CharState storage s = _chars[c.id];
         uint32 ember = _ember(s);
         uint256 xp;
+        uint256 collected;
         for (uint256 i; i < ops.length; ++i) {
             WorkOp calldata op = ops[i];
             if (op.slot >= s.workSlots) revert BadSlot(op.slot);
-            if (op.action & COLLECT != 0) _collect(c.id, op.slot, op.action == COLLECT);
+            if (op.action & COLLECT != 0 && _collect(c.id, op.slot, op.action == COLLECT)) ++collected;
             if (op.action & START != 0) {
                 uint32 cost = _start(c, s, op.slot, op.item, ember);
                 if (cost == 0) emit ActionSkipped(c.id, op.slot, op.item);
@@ -239,13 +250,18 @@ contract GameActions is Initializable, AccessControlUpgradeable, PausableUpgrade
             s.activeDay = today;
             ++activeCount[today];
         }
-        if (xp == 0) return;
-        uint256 bonus = freshEmberBps(c.rank);
-        if (s.hearthDay != today) {
-            s.hearthDay = today;
-            bonus += HEARTH_BPS;
+        if (xp != 0) {
+            uint256 bonus = freshEmberBps(c.rank);
+            if (s.hearthDay != today) {
+                s.hearthDay = today;
+                bonus += HEARTH_BPS;
+            }
+            _addXp(c.id, c.prof, xp, bonus);
         }
-        _addXp(c.id, c.prof, xp, bonus);
+        // last: the drop roll may refund excess BNB to the caller
+        // forge-lint: disable-next-line(unsafe-typecast) at most MAX_SLOTS collects
+        if (collected != 0) drops.onCollect{value: msg.value}(c.id, msg.sender, c.prof, c.level, uint8(collected));
+        else if (msg.value != 0) revert UnexpectedValue();
     }
 
     /// @notice Farmers only: a Golden Seed fills a slot for 24h and yields a Golden Pumpkin.
@@ -264,28 +280,29 @@ contract GameActions is Initializable, AccessControlUpgradeable, PausableUpgrade
     }
 
     /// @param strict revert on an empty or growing slot (plain COLLECT); a combined op just moves on
-    function _collect(uint32 id, uint8 slot, bool strict) private {
+    /// @return rolled true for a regular harvest, which earns a rare-drop roll
+    function _collect(uint32 id, uint8 slot, bool strict) private returns (bool rolled) {
         Slot storage sl = _slots[id][slot];
         uint16 item = sl.item;
         if (item == 0 || sl.readyAt > block.timestamp) {
             if (strict) revert NotReady(slot);
-            return;
+            return false;
         }
         sl.item = 0;
         if (item == goldenSeed) {
             gameItems.mint(msg.sender, goldenPumpkin, 1);
-            return;
+            return false;
         }
+        rolled = true;
         uint256 total = uint256(sl.yieldMilli) + carryMilli[id][item];
         uint256 whole = total / 1000;
         // forge-lint: disable-next-line(unsafe-typecast) remainder of a division by 1000
         carryMilli[id][item] = uint32(total % 1000);
-        if (whole == 0) return;
+        if (whole == 0) return true;
         gameItems.mint(msg.sender, item, whole);
         // forge-lint: disable-next-line(unsafe-typecast) one collect yields at most a few dozen units
         gatherCount[id][item] += uint32(whole);
         emit Gathered(id, item, whole, whole * itemRegistry.item(item).energyMilli);
-        // shortcut: rare drop rolls are queued here once RandomnessRouter is wired in (GameActions part 4)
     }
 
     /// @return cost milli-Ember spent, 0 when skipped for lack of Ember
@@ -429,7 +446,7 @@ contract GameActions is Initializable, AccessControlUpgradeable, PausableUpgrade
 
     // ================================================================== views
 
-    function ember(uint32 id) external view returns (uint32) {
+    function emberOf(uint32 id) external view returns (uint32) {
         return _ember(_chars[id]);
     }
 

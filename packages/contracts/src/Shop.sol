@@ -11,8 +11,9 @@ import {IGameItems} from "./interfaces/IGameItems.sol";
 import {IItemRegistry} from "./interfaces/IItemRegistry.sol";
 
 /// @title Shop
-/// @notice The NPC price band and Pim's cart (ECONOMY §6, §14): the shop sells NPC-band items at the ceiling
-///         c × E, the collector buys them at the floor f × E (capped per day), and Pim sells 3 decor a week.
+/// @notice The NPC price band, Pim's cart and the event shop (ECONOMY §6, §13–§14): the shop sells NPC-band
+///         items at the ceiling c × E, the collector buys them at the floor f × E (capped per day), Pim sells 3 decor
+///         a week, and the running event trades its limited decor for that event's Festival Tickets.
 ///         Every price here is a Marks sink or a capped faucet. UUPS behind the timelock.
 contract Shop is Initializable, AccessControlUpgradeable, PausableUpgradeable, UUPSUpgradeable {
     bytes32 public constant GUARDIAN_ROLE = keccak256("GUARDIAN_ROLE");
@@ -40,12 +41,14 @@ contract Shop is Initializable, AccessControlUpgradeable, PausableUpgradeable, U
 
     event NpcTrade(uint32 indexed charId, uint16 indexed item, uint256 qty, bool bought, uint256 marks);
     event PimSale(uint32 indexed charId, uint16 indexed item, uint256 marks);
+    event EventShopSale(uint32 indexed charId, uint16 indexed eventId, uint16 item, uint256 tickets);
 
     error NoCharacter();
     error BadAmount();
     error NotSoldHere(uint16 item);
     error FloorCapReached();
     error NotOffered(uint16 item);
+    error NoEvent();
 
     /// @custom:oz-upgrades-unsafe-allow constructor
     constructor(CharacterRegistry characters_, IGameItems gameItems_, IItemRegistry itemRegistry_, EconomyConfig config_) {
@@ -119,6 +122,17 @@ contract Shop is Initializable, AccessControlUpgradeable, PausableUpgradeable, U
         gameItems.burn(msg.sender, MARKS_ID, price);
         gameItems.mint(msg.sender, item, 1);
         emit PimSale(id, item, price);
+    }
+
+    /// @notice Event shop: the running event's limited decor for its own Festival Tickets. Tickets of past events
+    ///         buy nothing, which is how they lapse without touching anyone's balance.
+    function eventShopBuy() external whenNotPaused {
+        uint32 id = _charId();
+        (uint16 evId, EconomyConfig.EventDef memory ev) = config.activeEvent();
+        if (evId == 0) revert NoEvent();
+        gameItems.burn(msg.sender, ev.ticketItem, ev.shopPrice);
+        gameItems.mint(msg.sender, ev.shopDecor, 1);
+        emit EventShopSale(id, evId, ev.shopDecor, ev.shopPrice);
     }
 
     /// @notice This week's 3 decor, the same for every Keeper.
