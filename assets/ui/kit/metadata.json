@@ -1,0 +1,112 @@
+{
+  "ui_assets": [
+    {
+      "id": "6c33dfd3-c0c9-4a6b-9c77-309e09f71eb0",
+      "name": "ui_kit",
+      "prompt": "cozy farming game UI kit sheet: wooden buttons with cream labels area, tabs, a small icon button, an ember-orange progress bar with wooden frame, a round portrait avatar frame of wood and copper, consistent warm wood and cream paper style, pixel art",
+      "kind": "template",
+      "file": "ui_kit/ui_kit.png",
+      "size": {
+        "width": 512,
+        "height": 512
+      },
+      "group_id": "6c33dfd3-c0c9-4a6b-9c77-309e09f71eb0"
+    },
+    {
+      "id": "ab383a37-f53b-4ead-8151-4d6168188b3b",
+      "name": "Button",
+      "prompt": "cozy farming game UI kit sheet: wooden buttons with cream labels area, tabs, a small icon button, an ember-orange progress bar with wooden frame, a round portrait avatar frame of wood and copper, consistent warm wood and cream paper style, pixel art",
+      "kind": "element",
+      "file": "ui_kit/elements/Button.png",
+      "size": {
+        "width": 168,
+        "height": 72
+      },
+      "group_id": "6c33dfd3-c0c9-4a6b-9c77-309e09f71eb0"
+    },
+    {
+      "id": "d79c865c-2856-448a-98cd-28b34b815f45",
+      "name": "Button",
+      "prompt": "cozy farming game UI kit sheet: wooden buttons with cream labels area, tabs, a small icon button, an ember-orange progress bar with wooden frame, a round portrait avatar frame of wood and copper, consistent warm wood and cream paper style, pixel art",
+      "kind": "element",
+      "file": "ui_kit/elements/Button-2.png",
+      "size": {
+        "width": 168,
+        "height": 72
+      },
+      "group_id": "6c33dfd3-c0c9-4a6b-9c77-309e09f71eb0"
+    },
+    {
+      "id": "bbbbfed3-10af-4b39-b3ea-d23f55d2cc65",
+      "name": "element 3",
+      "prompt": "cozy farming game UI kit sheet: wooden buttons with cream labels area, tabs, a small icon button, an ember-orange progress bar with wooden frame, a round portrait avatar frame of wood and copper, consistent warm wood and cream paper style, pixel art",
+      "kind": "element",
+      "file": "ui_kit/elements/element_3.png",
+      "size": {
+        "width": 134,
+        "height": 54
+      },
+      "group_id": "6c33dfd3-c0c9-4a6b-9c77-309e09f71eb0"
+    },
+    {
+      "id": "2d17a541-69a7-4fa0-96aa-ef9305d95628",
+      "name": "element 4",
+      "prompt": "cozy farming game UI kit sheet: wooden buttons with cream labels area, tabs, a small icon button, an ember-orange progress bar with wooden frame, a round portrait avatar frame of wood and copper, consistent warm wood and cream paper style, pixel art",
+      "kind": "element",
+      "file": "ui_kit/elements/element_4.png",
+      "size": {
+        "width": 134,
+        "height": 54
+      },
+      "group_id": "6c33dfd3-c0c9-4a6b-9c77-309e09f71eb0"
+    },
+    {
+      "id": "eb3dab74-5244-47a6-8548-5bf11be9553c",
+      "name": "Icon button",
+      "prompt": "cozy farming game UI kit sheet: wooden buttons with cream labels area, tabs, a small icon button, an ember-orange progress bar with wooden frame, a round portrait avatar frame of wood and copper, consistent warm wood and cream paper style, pixel art",
+      "kind": "element",
+      "file": "ui_kit/elements/Icon_button.png",
+      "size": {
+        "width": 72,
+        "height": 72
+      },
+      "group_id": "6c33dfd3-c0c9-4a6b-9c77-309e09f71eb0"
+    },
+    {
+      "id": "7a015efe-4dca-4f7f-b93e-f76647fdbbe6",
+      "name": "element 6",
+      "prompt": "cozy farming game UI kit sheet: wooden buttons with cream labels area, tabs, a small icon button, an ember-orange progress bar with wooden frame, a round portrait avatar frame of wood and copper, consistent warm wood and cream paper style, pixel art",
+      "kind": "element",
+      "file": "ui_kit/elements/element_6.png",
+      "size": {
+        "width": 326,
+        "height": 38
+      },
+      "group_id": "6c33dfd3-c0c9-4a6b-9c77-309e09f71eb0"
+    },
+    {
+      "id": "90314bc8-252d-48b4-8253-10742da9150f",
+      "name": "Avatar",
+      "prompt": "cozy farming game UI kit sheet: wooden buttons with cream labels area, tabs, a small icon button, an ember-orange progress bar with wooden frame, a round portrait avatar frame of wood and copper, consistent warm wood and cream paper style, pixel art",
+      "kind": "element",
+      "file": "ui_kit/elements/Avatar.png",
+      "size": {
+        "width": 146,
+        "height": 146
+      },
+      "group_id": "6c33dfd3-c0c9-4a6b-9c77-309e09f71eb0"
+    },
+    {
+      "id": "cdc5090b-3ae0-4e8f-9655-74cb8d69ac34",
+      "name": "element 8",
+      "prompt": "cozy farming game UI kit sheet: wooden buttons with cream labels area, tabs, a small icon button, an ember-orange progress bar with wooden frame, a round portrait avatar frame of wood and copper, consistent warm wood and cream paper style, pixel art",
+      "kind": "element",
+      "file": "ui_kit/elements/element_8.png",
+      "size": {
+        "width": 460,
+        "height": 364
+      },
+      "group_id": "6c33dfd3-c0c9-4a6b-9c77-309e09f71eb0"
+    }
+  ]
+}

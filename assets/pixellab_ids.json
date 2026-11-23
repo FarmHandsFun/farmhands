@@ -1,0 +1,117 @@
+{
+  "characters": {
+    "farmhand_base": "032f6032-8a7f-4a48-8b48-c6ae1e092d5c",
+    "farmhand_farmer": "c8688da9-9f68-41eb-b40a-d336c8767c0e",
+    "farmhand_miner": "21e9fed8-5c73-441a-9dc9-26f7bcc3f61e",
+    "farmhand_woodcutter": "7f58b022-b92a-44b0-94aa-3f65e21764b1",
+    "npc_mayor_bramble": "0793f2cf-7c66-4eaa-8fc9-6b0b82647d10",
+    "npc_tock": "346d786e-636d-4790-86fa-a99becb49789",
+    "npc_hesper": "af34bd66-cdf6-4f7f-98eb-eaf95d604d08",
+    "npc_dorrit": "2bb75271-ba95-45d3-b332-3bfc282ba5fa",
+    "npc_wren": "5e2a0573-ffd4-4678-8c83-fd3e019cc56d",
+    "npc_sage_mallow": "439c970e-d862-43d3-a36a-fb2f8b992e00",
+    "npc_pim": "84644834-10ea-4942-9cca-b8d2f7580794",
+    "npc_lumen": "cde5ac7c-66ce-48a6-9b2d-4a2fc8bbda04",
+    "npc_juniper": "d2439c58-0b63-4d77-8eff-ba7da4197266",
+    "npc_quartermaster": "1e51ddd3-fd4d-4c33-876c-b25678095ae3",
+    "npc_hollis": "2d936bfc-9e9f-4622-98eb-521558d92386"
+  },
+  "tilesets": {
+    "grass_dirt": "30e5a576-fe1b-41fa-8052-73100fbb5f5b",
+    "grass_soil": "6903244c-e3b1-442b-b918-e257c5f7e0eb",
+    "grass_water": "e1866022-530d-4c81-8015-da9f1cd875c2",
+    "grass_quarry": "88e03e70-955b-4913-921c-5a696bfd5743",
+    "grass_forest": "fb146b64-afd2-49d1-8763-e811fae7ed10",
+    "grass_cobble": "f69c8c78-75ed-46b5-bf77-c272568e7463",
+    "grass_fallow": "68e88688-9bf5-4210-9758-c8fec409ce91",
+    "grass_highland": "1df96069-8881-4c7f-b705-6225cd011193"
+  },
+  "base_tiles": {
+    "grass": "f8b65025-27ee-4f0d-8fc3-70f26276500b"
+  },
+  "icon_batches": {
+    "p0": "ec487ba1-2c4e-4ffc-b01c-6d46244e36c4",
+    "p1": "9435dd3e-3b19-487e-b36b-2aed4ac10415",
+    "slots_crops_veins": "795b43fa-708d-49b2-8771-f34496182ad7",
+    "slots_stands": "7bfd28dc-5c5e-447a-82cf-29b2350bb33a",
+    "decor": "94473ff5-d9bd-480a-bfba-ae65c68ec3fd",
+    "props": "f7e246ac-b37b-4c0e-8edf-cbc53e7f95f1"
+  },
+  "map_objects_test": {
+    "notice_board": "b5fb6400-9f17-44a5-8a67-1902161bb9af",
+    "shed": "44f52314-283f-4a0e-8565-a09175f99789",
+    "oak_tree": "410e428a-3d25-44d7-88a9-6fb3ab23ba2b",
+    "bush": "d041ed86-631e-4240-8091-abb08d0ee0f5",
+    "fence": "dfb6bc1e-9e69-40e8-87cf-b0bdceccb496",
+    "wheat": "98def229-73fd-4592-9b6d-cbececa51316",
+    "rocks": "7ddd2f5a-802b-46dd-b0e6-039e40070da5",
+    "flowers": "64954b9f-9aab-4bbf-a6bb-92d74b1e3a84"
+  },
+  "palette": "assets/palette/farmhands.json",
+  "animation_groups": {
+    "farmer_idle": "436184d6-ef40-4fdd-9a55-834c3a730d62",
+    "farmer_work": "30b668b3-988c-4211-9732-89bfc0e9792f",
+    "miner_idle": "d7ceccfc-eb35-4120-a711-fdbec9c94e4d",
+    "miner_work": "1d50b586-a219-4c6e-b965-0ea9ed4cff03",
+    "woodcutter_idle": "b2f1febb-8813-446d-a340-a1c8de178a82",
+    "woodcutter_work": "2fe939c5-128b-4e0b-9c83-4d76e76c783f"
+  },
+  "buildings": {
+    "ledger_hall": "0975f649-5e76-4797-b9e9-9c4db240da21",
+    "workshop": "5ca745d8-22c7-4cc4-9613-118ab42baed6",
+    "waking_hall": "2778ef85-528a-4f86-abe7-8c30866607ea",
+    "grand_barn": "67c93730-958a-4045-aebc-d88dde548f5f",
+    "grand_barn_stage0": "48e9316b-36b1-4b5d-951d-f1869111b83d",
+    "grand_barn_stage1": "59f09fc7-80c2-40a3-80ec-cda7d6542060",
+    "grand_barn_stage2": "ae8984cb-1ffb-4153-805d-7bfcace95b41",
+    "grand_barn_stage3": "756fb197-712f-494a-b814-ac2ca85d5d94",
+    "market_stall": "4d946597-5855-4b68-bc13-4a759c4be4ae",
+    "bakery": "0c6df375-43ce-48bf-b911-0a75b8c63ab3",
+    "archive": "78081e7e-3b68-491c-9ee9-fabeed0a9040",
+    "pim_cart": "09adf8ff-50bc-4f15-828d-bd3f338a6a8c",
+    "storehouse": "e731b761-b166-4235-b724-6603974f79bf",
+    "old_mill": "31f88ca8-c585-4b19-9199-e2d369ee62ff",
+    "old_mill_stage0": "4d20b3ee-2a1a-4ee8-b809-d0581fa488b5",
+    "old_mill_stage1": "c145f0c6-25cc-4cad-b6d7-c16b500fc7a3",
+    "old_mill_stage2": "e1eb6fe2-f6e2-4a26-a030-790643e84b06",
+    "old_mill_stage3": "70c5f6a2-819a-4a2d-8455-d1cb7d64a719"
+  },
+  "ui": {
+    "panel_wood": "6681afd1-f9cf-4d4d-a292-ef6a11e36697",
+    "panel_paper": "43625ee2-49e3-426b-9691-273a20b10ee1",
+    "ui_kit": "6c33dfd3-c0c9-4a6b-9c77-309e09f71eb0"
+  },
+  "buildings_v1": {
+    "ledger_hall": "4b522769-c6aa-483b-9d6d-33b53a7c0994",
+    "workshop": "a73b342f-4bdf-40b9-91bd-0b185edb7176",
+    "waking_hall": "d81b9195-6daf-40f1-a509-3812d5be2da9",
+    "grand_barn": "b6612fe3-d8b6-45ca-9c35-b0229d725b96",
+    "grand_barn_stage0": "a6520e2d-1e0b-4eea-90b1-d47e649b7e07",
+    "grand_barn_stage1": "1624960e-2cfa-478d-a039-6a22b63cca38",
+    "grand_barn_stage2": "20b0e151-a4d4-4c32-b8b5-2a6e2315e961",
+    "grand_barn_stage3": "1b53f04d-bf41-4bab-b601-df7b35f8391d",
+    "market_stall": "4d946597-5855-4b68-bc13-4a759c4be4ae",
+    "bakery": "b8de387c-dee2-4929-9cb3-4c14a76556d8",
+    "archive": "ab8809b1-af60-4370-9e34-14ef95029341",
+    "pim_cart": "09adf8ff-50bc-4f15-828d-bd3f338a6a8c",
+    "storehouse": "24cc85c9-cc0c-4de2-aa98-2e87f66c9ef6"
+  },
+  "old_mill_extras": {
+    "portrait_hollis_job": "a357bb92-ae3f-4a10-bd2c-d71c0ed3c7f6 (index 7)",
+    "decor_garden_waterwheel": "edca742e-4c9a-4adc-9fd0-6e5dd18c6e57",
+    "decor_miniature_mill": "ff6042e7-23bd-4947-838c-61edc573c9c7",
+    "icon_batch": "de1d66aa-e7e3-41e0-bae9-61acb902a5a9 (frames 1,2); pumpkin_bread = recolor of bread.png"
+  },
+  "event_decor": {
+    "gem_brooch": "47a2ff27-a898-4476-9c44-401cd7ab6feb",
+    "rain_barrel": "7054b877-f99a-48a5-8aee-99e3b1c20307",
+    "bloom_arch": "e6a89a8e-cda2-4d63-8a92-c94a40c183b3",
+    "moon_lantern": "e51c36a1-4b1d-4f25-bcf1-cfd164a77cd7",
+    "geode_lamp": "42d6906d-9e5f-4215-9f1b-2d03f37f8236",
+    "firefly_jar": "c10cae04-56f3-4761-9abe-5628e7e74436",
+    "caravan_rug": "ff6ad578-ebf6-4a90-892f-f5a90dfc738f",
+    "founders_plaque": "0fbe8234-9974-49c5-8631-0ec114f36db0",
+    "snow_doll": "566600f8-706e-47cd-a28d-576995055f99",
+    "icon_batch": "9bec9d1c-0b96-4318-b36f-b8adb54baf67 (frames 0-17)"
+  }
+}
