@@ -194,4 +194,16 @@ contract HomesteadTest is GameFixture {
         vm.prank(alice);
         game.work(_op(0, 2, STONE)); // works as a Miner (bare-handed until a pickaxe is equipped)
     }
+
+    function test_noSwitchToAProfessionGameActionsCantPlayYet() public {
+        vm.prank(admin);
+        chars.enableProfessions(4); // the timelock opened it first, before the GameActions upgrade
+        _give(alice, MARKS, 500_000);
+        uint256 marks = items.balanceOf(alice, MARKS);
+        vm.prank(alice);
+        vm.expectRevert(Homestead.BadAmount.selector);
+        home.switchProfession(4);
+        assertEq(items.balanceOf(alice, MARKS), marks, "no Marks burned");
+        assertEq(chars.professionOf(a), FARMER);
+    }
 }

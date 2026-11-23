@@ -71,6 +71,7 @@ contract QuestBoard is Initializable, AccessControlUpgradeable, PausableUpgradea
         uint8 project; // the project open at accept, for CONTRIBUTE to "current"
         uint40 acceptedAt;
         uint32 doneDay; // errands: 1 + UTC day last finished (an errand can be done again on another day)
+        uint8 prof; // the profession the step baselines were taken for
     }
 
     mapping(uint32 => mapping(uint16 => Progress)) private _progress;
@@ -161,6 +162,7 @@ contract QuestBoard is Initializable, AccessControlUpgradeable, PausableUpgradea
         if (q.durationSec != 0 && block.timestamp > p.acceptedAt + q.durationSec) revert Expired(questId);
         QuestBook.Step[] memory s = book.steps(questId);
         uint8 prof = characters.professionOf(id);
+        if (prof != p.prof) _rebase(id, questId, p, s, prof);
         bool lifetime = q.kind == TUTORIAL;
         while (p.step < s.length && _stepDone(id, questId, p, s[p.step], prof, lifetime)) {
             emit StepCompleted(id, questId, p.step);
@@ -261,9 +263,19 @@ contract QuestBoard is Initializable, AccessControlUpgradeable, PausableUpgradea
         p.project = projects.activeProject();
         QuestBook.Step[] memory s = book.steps(questId);
         uint8 prof = characters.professionOf(id);
+        p.prof = prof;
         for (uint256 i; i < s.length; ++i) {
             _snaps[id][questId][i] = _counter(id, p, s[i], prof);
         }
+    }
+
+    /// @dev After a profession switch, the steps left whose target differs per profession (Wheat for a Farmer,
+    ///      Stone for a Miner) count from now for the new one. Steps done stay done; shared targets keep counting.
+    function _rebase(uint32 id, uint16 questId, Progress storage p, QuestBook.Step[] memory s, uint8 prof) private {
+        for (uint256 i = p.step; i < s.length; ++i) {
+            if (s[i].ref[p.prof - 1] != s[i].ref[prof - 1]) _snaps[id][questId][i] = _counter(id, p, s[i], prof);
+        }
+        p.prof = prof;
     }
 
     function _stepDone(uint32 id, uint16 questId, Progress storage p, QuestBook.Step memory s, uint8 prof, bool lifetime)

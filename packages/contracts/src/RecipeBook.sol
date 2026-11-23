@@ -2,7 +2,7 @@
 pragma solidity 0.8.30;
 
 import {AccessControl} from "@openzeppelin/contracts/access/AccessControl.sol";
-import {IItemRegistry} from "./interfaces/IItemRegistry.sol";
+import {IItemRegistry, MAX_PROFESSIONS} from "./interfaces/IItemRegistry.sol";
 
 /// @title RecipeBook
 /// @notice Append-only recipes (TECHSPEC §4). Every recipe's output E is recomputed from its inputs on add,
@@ -93,7 +93,7 @@ contract RecipeBook is AccessControl {
             oc == IItemRegistry.ItemClass.MARKS || oc == IItemRegistry.ItemClass.T0
                 || oc == IItemRegistry.ItemClass.SCROLL || oc == IItemRegistry.ItemClass.TICKET
         ) revert InvalidRecipe(id);
-        if (r.outQty == 0 || r.energy == 0 || r.profession > 6) revert InvalidRecipe(id); // CharacterRegistry.MAX_PROFESSIONS
+        if (r.outQty == 0 || r.energy == 0 || r.profession > MAX_PROFESSIONS) revert InvalidRecipe(id);
         bool levelGated = r.source == Source.RANK || r.source == Source.PROF_LEVEL;
         if (levelGated ? r.sourceValue == 0 : r.sourceValue != 0 && r.source != Source.PROJECT) revert InvalidRecipe(id);
         // processing stations and profession-level unlocks belong to one profession

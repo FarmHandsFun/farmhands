@@ -7,6 +7,7 @@ import {GameActions} from "../src/GameActions.sol";
 import {Drops} from "../src/Drops.sol";
 import {RandomnessRouter, IVRFV2PlusWrapper} from "../src/RandomnessRouter.sol";
 import {IItemRegistry} from "../src/interfaces/IItemRegistry.sol";
+import {ItemRegistry} from "../src/ItemRegistry.sol";
 
 contract DropsTest is GameFixture {
     uint256 internal constant FEE = 1.6e13; // MockWrapper price
@@ -103,37 +104,82 @@ contract DropsTest is GameFixture {
         assertTrue(found);
     }
 
-    /// @dev Worst settle the table cap allows: 16 Farmer drops, 4 queued batches. Drops from every later region share
-    ///      this cap, so settle (which runs inside the next work call) stays bounded however the valley grows.
-    function test_settleStaysBoundedAtTheFullDropTable() public {
+    /// @dev Fills the Farmer table to MAX_DROPS with entries at `ppm`.
+    function _fillTable(uint32 ppm) internal {
         uint16 first = reg.itemCount() + 1;
         uint256 extra = reg.MAX_DROPS() - reg.drops(FARMER).length;
         IItemRegistry.Item[] memory its = new IItemRegistry.Item[](extra);
         IItemRegistry.Details[] memory ds = new IItemRegistry.Details[](extra);
         for (uint256 i; i < extra; ++i) {
-            // forge-lint: disable-next-line(unsafe-typecast) 5E at a 0.1% chance
-            its[i] = IItemRegistry.Item(uint32(reg.RARE_ACTION_MILLI_E() * 1e6 / 1_000), 99, IItemRegistry.ItemClass.T1, 1, true, false);
+            // forge-lint: disable-next-line(unsafe-typecast) E matches the chance
+            its[i] = IItemRegistry.Item(uint32(reg.RARE_ACTION_MILLI_E() * 1e6 / ppm), 99, IItemRegistry.ItemClass.T1, 1, true, false);
         }
         vm.startPrank(owner);
         reg.addItems(first, its, ds);
         // forge-lint: disable-next-line(unsafe-typecast) test ids
-        for (uint256 i; i < extra; ++i) reg.addDrop(FARMER, first + uint16(i), 1_000);
-        vm.expectRevert();
-        reg.addDrop(FARMER, first, 1_000); // entry 17: refused
+        for (uint256 i; i < extra; ++i) reg.addDrop(FARMER, first + uint16(i), ppm);
         vm.stopPrank();
+    }
 
-        for (uint256 i; i < 4; ++i) {
-            _collect(FEE);
-            _fulfill(i + 1, uint256(keccak256(abi.encode(i))));
-            t += 4 hours;
+    /// @dev The heaviest work call: 24 slots (the cap) collected while 4 fulfilled batches of 24 settle first.
+    ///      Ember can replant ~16 Wheat a day, so the 24 are planted over two days and collected together.
+    function _workGasAtFullSlots(uint32 ppm) internal returns (uint256 used, uint256 found) {
+        _fillTable(ppm);
+        vm.prank(address(home));
+        game.setCapacity(a, 24, 0);
+        _collectAll(alice, 6); // the 6 setUp slots, unpaid: no roll
+        GameActions.WorkOp[] memory half = new GameActions.WorkOp[](12);
+        GameActions.WorkOp[] memory all = new GameActions.WorkOp[](24);
+        for (uint8 i; i < 24; ++i) all[i] = GameActions.WorkOp(i, 1, 0); // collect only
+        for (uint256 r; r < 5; ++r) {
+            for (uint8 h; h < 2; ++h) {
+                t += 1 days;
+                vm.warp(t);
+                for (uint8 i; i < 12; ++i) half[i] = GameActions.WorkOp(h * 12 + i, 2, WHEAT);
+                vm.prank(alice);
+                game.work(half);
+            }
+            t += 1 days;
             vm.warp(t);
+            uint256 wheat = items.balanceOf(alice, WHEAT); // empty the Pack so it never caps the harvest
+            vm.prank(admin);
+            items.burn(alice, WHEAT, wheat);
+            vm.recordLogs();
+            vm.prank(alice);
+            uint256 g = gasleft();
+            game.work{value: FEE}(all);
+            used = g - gasleft();
+            if (r == 3) {
+                for (uint256 k; k < 4; ++k) _fulfill(k + 1, uint256(keccak256(abi.encode(ppm, k)))); // all 4 wait, then land together
+            }
         }
-        uint256 g = gasleft();
-        drops.settle(a);
-        uint256 used = g - gasleft();
-        emit log_named_uint("settle gas: 4 batches x 6 collects x 16 drops", used);
-        // 24 work slots (the cap) is 4x the rolls of this test: ~4x the loop, still far below a block
-        assertLt(used, 600_000);
+        Vm.Log[] memory logs = vm.getRecordedLogs();
+        for (uint256 i; i < logs.length; ++i) if (logs[i].topics[0] == Drops.DropFound.selector) ++found;
+        Drops.Pending[4] memory p = drops.pending(a);
+        assertEq(p[0].requestId, 5, "the 4 old batches settled in this call, the new one queued");
+        assertEq(p[1].collects + p[2].collects + p[3].collects, 0);
+    }
+
+    function test_workGasAtFullSlotsCatalogChances() public {
+        (uint256 used, uint256 found) = _workGasAtFullSlots(1_000); // 0.1% each, like the catalog's rares
+        emit log_named_uint("work gas: 24 slots + settle 4x24x16, 0.1% drops", used);
+        emit log_named_uint("  finds", found);
+        assertLt(used, 2_500_000); // measured ~2.1M; with VRF on time only 1 batch waits (~1.05M)
+        IItemRegistry.Item[] memory one = new IItemRegistry.Item[](1);
+        one[0] = IItemRegistry.Item(5_000_000, 99, IItemRegistry.ItemClass.T1, 1, true, false); // valid at 0.1%
+        uint16 next = reg.itemCount() + 1;
+        vm.startPrank(owner);
+        reg.addItems(next, one, new IItemRegistry.Details[](1));
+        vm.expectRevert(abi.encodeWithSelector(ItemRegistry.InvalidDrop.selector, next));
+        reg.addDrop(FARMER, next, 1_000); // entry 17: the table is full
+        vm.stopPrank();
+    }
+
+    function test_workGasAtFullSlotsMaxChances() public {
+        (uint256 used, uint256 found) = _workGasAtFullSlots(reg.MAX_DROP_PPM()); // 10% each: the worst the fences allow
+        emit log_named_uint("work gas: 24 slots + settle 4x24x16, 10% drops", used);
+        emit log_named_uint("  finds", found);
+        assertLt(used, 6_000_000); // measured ~4.5M with ~150 mints: far below a BSC block
     }
 
     function test_unfulfilledWaitsAndQueueCapsAtFour() public {

@@ -3,7 +3,7 @@ pragma solidity 0.8.30;
 
 import {AccessControl} from "@openzeppelin/contracts/access/AccessControl.sol";
 import {IMarketConfig} from "./interfaces/IMarketConfig.sol";
-import {IItemRegistry} from "./interfaces/IItemRegistry.sol";
+import {IItemRegistry, MAX_PROFESSIONS} from "./interfaces/IItemRegistry.sol";
 
 /// @title EconomyConfig
 /// @notice Every tunable economy number, and the fences the Economy Guard (Mayor) must stay inside
@@ -65,8 +65,6 @@ contract EconomyConfig is AccessControl, IMarketConfig {
         SHADOW,
         LIVE
     }
-
-    uint8 public constant MAX_PROFESSIONS = 6; // matches CharacterRegistry: events cover professions added later
 
     struct EventDef {
         uint16[MAX_PROFESSIONS] growthBps; // per profession (Farmer, Miner, Woodcutter, ...): cycle time multiplier

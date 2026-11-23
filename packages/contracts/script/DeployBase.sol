@@ -2,6 +2,7 @@
 pragma solidity 0.8.30;
 
 import {CommonBase} from "forge-std/Base.sol";
+import {VmSafe} from "forge-std/Vm.sol";
 import {IAccessControl} from "@openzeppelin/contracts/access/IAccessControl.sol";
 import {TimelockController} from "@openzeppelin/contracts/governance/TimelockController.sol";
 import {ERC1967Proxy} from "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.sol";
@@ -295,6 +296,8 @@ abstract contract DeployBase is CommonBase {
 
     /// @dev deployments/<chainId>.json: every address plus the start block, read by the indexer, skill and web.
     function _record(Deployed memory d) internal {
+        // a dry run (no --broadcast) must never overwrite the real addresses; local anvil deploys always record
+        if (block.chainid != 31337 && !vm.isContext(VmSafe.ForgeContext.ScriptBroadcast)) return;
         string memory k = "deployment";
         vm.serializeUint(k, "chainId", block.chainid);
         vm.serializeUint(k, "startBlock", block.number);

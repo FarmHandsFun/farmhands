@@ -5,6 +5,7 @@ import {AccessControl} from "@openzeppelin/contracts/access/AccessControl.sol";
 import {LibBitmap} from "solady/utils/LibBitmap.sol";
 import {IAgentID} from "./interfaces/IAgentID.sol";
 import {ICharacterRegistry} from "./interfaces/ICharacterRegistry.sol";
+import {MAX_PROFESSIONS} from "./interfaces/IItemRegistry.sol";
 
 /// @title CharacterRegistry
 /// @notice One farmhand per Agent ID holder, and the progress that must outlive any game-logic upgrade
@@ -20,9 +21,6 @@ contract CharacterRegistry is ICharacterRegistry, AccessControl {
     uint8 public constant FARMER = 1;
     uint8 public constant MINER = 2;
     uint8 public constant WOODCUTTER = 3;
-    /// @notice Room for professions added later (PRD roadmap: a fourth profession). XP for all of them lives here,
-    ///         so this immutable contract never needs replacing to grow; only `activeProfessions` can be chosen.
-    uint8 public constant MAX_PROFESSIONS = 6;
     uint8 public constant MAX_LEVEL = 50;
 
     /// @dev Cumulative milli-XP needed for level L at byte offset (L-1)*8, L = 1..50.

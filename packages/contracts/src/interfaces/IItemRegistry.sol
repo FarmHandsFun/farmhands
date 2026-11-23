@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.30;
 
+/// @dev Room for professions added later (PRD roadmap: a fourth profession), shared by every immutable contract
+///      that stores per-profession data. Only CharacterRegistry.activeProfessions can be chosen.
+uint8 constant MAX_PROFESSIONS = 6;
+
 /// @notice Append-only item catalog (TECHSPEC §4). Definitions never change once added.
 interface IItemRegistry {
     enum ItemClass {

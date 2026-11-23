@@ -128,6 +128,38 @@ contract QuestBoardTest is GameFixture {
         assertEq(items.balanceOf(alice, LANTERN), 1);
     }
 
+    function test_switchingProfessionMidActOneCountsTheNewTarget() public {
+        _tutorial();
+        _marketDay();
+        vm.prank(alice);
+        quests.submit(ACT_1); // step 1 waits on 20 Wheat from now
+        _harvestWheat(1); // some Wheat, not 20 yet
+        _give(alice, MARKS, 500_000);
+        vm.prank(alice);
+        home.switchProfession(MINER);
+        vm.prank(alice);
+        quests.submit(ACT_1); // used to underflow: Stone (0) minus the Wheat baseline
+        assertEq(quests.progress(a, ACT_1).step, 1, "now waits on 20 Stone from the switch");
+
+        t += 12 hours;
+        vm.warp(t);
+        _collectAll(alice, 6);
+        GameActions.WorkOp[] memory ops = new GameActions.WorkOp[](6);
+        for (uint8 i; i < 6; ++i) ops[i] = GameActions.WorkOp(i, 2, STONE);
+        vm.prank(alice);
+        game.work(ops);
+        for (uint8 i; i < 6; ++i) ops[i] = GameActions.WorkOp(i, 3, STONE);
+        while (game.gatherCount(a, STONE) < 20) {
+            t += 12 hours;
+            vm.warp(t);
+            vm.prank(alice);
+            game.work(ops);
+        }
+        vm.prank(alice);
+        quests.submit(ACT_1);
+        assertEq(quests.progress(a, ACT_1).step, 2, "Stone cleared the step; the Grand Barn is next");
+    }
+
     /// @dev `rounds` of collect + replant on 6 slots, 12h apart so Ember refills between them.
     function _harvestWheat(uint256 rounds) internal {
         for (uint256 i; i < rounds; ++i) {

@@ -2,7 +2,7 @@
 pragma solidity 0.8.30;
 
 import {AccessControl} from "@openzeppelin/contracts/access/AccessControl.sol";
-import {IItemRegistry} from "./interfaces/IItemRegistry.sol";
+import {IItemRegistry, MAX_PROFESSIONS} from "./interfaces/IItemRegistry.sol";
 
 /// @title ItemRegistry
 /// @notice Append-only item catalog and rare drop tables. Items can be added, never edited or removed, so no
@@ -16,7 +16,6 @@ contract ItemRegistry is IItemRegistry, AccessControl {
     uint256 public constant RARE_ACTION_MILLI_E = 5_000;
     uint32 public constant MAX_DROP_PPM = 100_000; // 10% per entry
     uint256 public constant MAX_DROPS = 16; // per profession over all regions, keeps settle gas bounded
-    uint8 public constant MAX_PROFESSIONS = 6; // matches CharacterRegistry: room for professions added later
     uint8 public constant MAX_REGION = 15; // 0 Loamwick, 1 Silverfell, room for 14 more
 
     mapping(uint16 => Item) private _items;

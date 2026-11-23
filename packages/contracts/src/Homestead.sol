@@ -171,7 +171,10 @@ contract Homestead is Initializable, AccessControlUpgradeable, PausableUpgradeab
     /// @notice 500 Marks. Every profession keeps its XP; crops already growing still come in.
     function switchProfession(uint8 profession) external whenNotPaused {
         uint32 id = _charId();
-        if (characters.professionOf(id) == profession) revert BadAmount();
+        // GameActions, QuestBook, QuestBoard and Board are sized for 3 professions: a 4th waits for their upgrades
+        // even once the registry opens it. Remove this check only after all four, or a Keeper pays 500 Marks for a
+        // profession that can't work or quest.
+        if (profession == 0 || profession > 3 || characters.professionOf(id) == profession) revert BadAmount();
         gameItems.burn(msg.sender, MARKS_ID, SWITCH_FEE);
         characters.setProfession(id, profession);
     }
