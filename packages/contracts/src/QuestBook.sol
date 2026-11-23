@@ -97,6 +97,10 @@ contract QuestBook is Initializable, AccessControlUpgradeable, UUPSUpgradeable {
     ///         fallback quests). Reward items must be plain goods: no rare finds, tools or scrolls.
     function addCatalogQuest(Quest calldata q, Step[] calldata s) external onlyRole(CATALOG_ROLE) returns (uint16) {
         if (q.marksMilli > CATALOG_MAX_MARKS || q.xp > CATALOG_MAX_XP || q.factorBps > FACTOR_MAX_BPS) revert BadQuest();
+        // errands repeat daily: only the formula, which the weekly quest budget caps, may pay for them
+        if (q.kind == ERRAND && (q.factorBps == 0 || q.marksMilli != 0 || q.xp != 0 || q.rewardItems[0] != 0 || q.rewardItems[1] != 0)) {
+            revert BadQuest();
+        }
         uint256 e;
         for (uint256 k; k < 2; ++k) {
             if (q.rewardItems[k] != 0) e += itemRegistry.rewardE(q.rewardItems[k], q.rewardQty[k]);

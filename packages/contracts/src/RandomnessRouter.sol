@@ -23,7 +23,7 @@ contract RandomnessRouter {
     bytes private constant EXTRA_ARGS = abi.encodeWithSelector(bytes4(0x92fd1338), true);
 
     IVRFV2PlusWrapper public immutable wrapper;
-    address public immutable requester; // GameActions proxy
+    address public immutable requester; // Drops proxy
 
     /// @dev 0 = not fulfilled yet. A real word of 0 is stored as 1 (bias 2^-256).
     mapping(uint256 => uint256) public wordOf;

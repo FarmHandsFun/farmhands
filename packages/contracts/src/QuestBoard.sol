@@ -177,20 +177,24 @@ contract QuestBoard is Initializable, AccessControlUpgradeable, PausableUpgradea
         uint32 id = _charId();
         Progress storage p = _progress[id][questId];
         if (!p.active || items.length != qtys.length) revert NotActive(questId);
+        QuestBook.Quest memory q = book.quest(questId);
+        if (q.durationSec != 0 && block.timestamp > p.acceptedAt + q.durationSec) revert Expired(questId);
         QuestBook.Step[] memory s = book.steps(questId);
         uint8 prof = characters.professionOf(id);
         QuestBook.Step memory step = s[p.step];
         if (step.kind != CONTRIBUTE || projects.activeProject() <= _project(p, step, prof)) revert NotDeliverAny(questId);
         uint256 e;
         for (uint256 i; i < items.length; ++i) {
-            if (items[i] == MARKS_ID) revert NotDeliverAny(questId);
-            e += uint256(itemRegistry.item(items[i]).energyMilli) * qtys[i];
+            IItemRegistry.Item memory it = itemRegistry.item(items[i]);
+            // Festival Tickets lapse with their event: they buy nothing, here either
+            if (items[i] == MARKS_ID || it.class == IItemRegistry.ItemClass.TICKET) revert NotDeliverAny(questId);
+            e += uint256(it.energyMilli) * qtys[i];
         }
         if (e < uint256(step.qty[prof - 1]) * 1000) revert NotDeliverAny(questId);
         gameItems.burnBatch(msg.sender, items, qtys);
         emit StepCompleted(id, questId, p.step);
         ++p.step;
-        if (p.step == s.length) _finish(id, questId, book.quest(questId), s, p, prof);
+        if (p.step == s.length) _finish(id, questId, q, s, p, prof);
     }
 
     /// @notice Drops a quest from the log. Delivered items don't come back; a dropped chain waits 24h.

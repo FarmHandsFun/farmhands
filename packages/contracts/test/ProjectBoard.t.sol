@@ -198,6 +198,12 @@ contract ProjectBoardTest is GameFixture {
         assertEq(projects.live().requiredMilli[0], expect);
     }
 
+    function _bundleCount() internal view returns (uint256 n) {
+        uint256 last = projects.projectCount() - 1;
+        ProjectBoard.ProjectDef memory d = projects.projectDef(uint8(last));
+        n = uint256(d.firstBundle) + d.bundleCount;
+    }
+
     function test_onlyCatalogAddsProjectsAndGuardianStartsChapters() public {
         ProjectBoard.ProjectDef memory p;
         ProjectBoard.BundleDef[] memory none = new ProjectBoard.BundleDef[](0);
@@ -210,6 +216,20 @@ contract ProjectBoardTest is GameFixture {
         vm.prank(admin);
         vm.expectRevert(ProjectBoard.BadProject.selector);
         projects.addProject(p, none);
+
+        // a bonus kind GameActions doesn't know would make the last donation revert forever
+        ProjectBoard.BundleDef[] memory one = new ProjectBoard.BundleDef[](1);
+        one[0].items[0] = BRICK;
+        one[0].kappaMilli[0] = 1_000;
+        p.firstBundle = uint8(_bundleCount());
+        p.bundleCount = 1;
+        (p.bonusKind[0], p.bonusBps[0]) = (3, 500);
+        vm.prank(admin);
+        vm.expectRevert(ProjectBoard.BadProject.selector);
+        projects.addProject(p, one);
+        p.bonusKind[0] = 2;
+        vm.prank(admin);
+        projects.addProject(p, one);
         vm.prank(alice);
         vm.expectRevert();
         projects.startChapters();

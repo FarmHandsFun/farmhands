@@ -192,6 +192,13 @@ contract QuestBoardTest is GameFixture {
         vm.prank(alice);
         vm.expectRevert(abi.encodeWithSelector(QuestBoard.NotDeliverAny.selector, ACT_1));
         quests.submitDeliverAny(ACT_1, ids, qty);
+        uint16[] memory tix = new uint16[](1);
+        uint256[] memory tq = new uint256[](1);
+        (tix[0], tq[0]) = (99, 60); // 60 lapsed Rainy Week tickets: worth nothing here
+        _give(alice, 99, 60);
+        vm.prank(alice);
+        vm.expectRevert(abi.encodeWithSelector(QuestBoard.NotDeliverAny.selector, ACT_1));
+        quests.submitDeliverAny(ACT_1, tix, tq);
         qty[0] = 20; // 60E of wheat for the Mayor
         _give(alice, WHEAT, 20);
         vm.prank(alice);
@@ -291,6 +298,44 @@ contract QuestBoardTest is GameFixture {
         s[0].kind = 2; // DELIVER
         s[0].ref = [item, item, item];
         s[0].qty = [qty, qty, qty];
+    }
+
+    function test_deliverAnyRespectsTheQuestDeadline() public {
+        (QuestBook.Quest memory q, QuestBook.Step[] memory s) = _errand(BREAD, 2);
+        q.kind = 4; // a Mayor chain whose step is the Grand Barn
+        s[0].kind = 3; // CONTRIBUTE 6E
+        s[0].ref = [uint16(0), 0, 0];
+        s[0].qty = [uint32(6), 6, 6];
+        vm.prank(mayor);
+        uint16 chain = questBook.createQuest(q, s);
+        vm.prank(alice);
+        quests.accept(chain);
+        _fillGrandBarn(bob); // finished before alice gave anything: DELIVER_ANY applies
+        uint16[] memory ids = new uint16[](1);
+        uint256[] memory qty = new uint256[](1);
+        (ids[0], qty[0]) = (WHEAT, 2);
+        _give(alice, WHEAT, 2);
+        vm.warp(block.timestamp + 48 hours + 1);
+        vm.prank(alice);
+        vm.expectRevert(abi.encodeWithSelector(QuestBoard.Expired.selector, chain));
+        quests.submitDeliverAny(chain, ids, qty);
+    }
+
+    function test_catalogErrandsArePaidByTheFormulaOnly() public {
+        (QuestBook.Quest memory q, QuestBook.Step[] memory s) = _errand(BREAD, 2);
+        q.factorBps = 0;
+        q.marksMilli = 200_000; // fixed Marks would repeat every day, outside the weekly budget
+        vm.startPrank(admin);
+        vm.expectRevert(QuestBook.BadQuest.selector);
+        questBook.addCatalogQuest(q, s);
+        (q, s) = _errand(BREAD, 2);
+        q.rewardItems[0] = BREAD;
+        q.rewardQty[0] = 1;
+        vm.expectRevert(QuestBook.BadQuest.selector);
+        questBook.addCatalogQuest(q, s);
+        (q, s) = _errand(BREAD, 2);
+        questBook.addCatalogQuest(q, s); // the formula is fine
+        vm.stopPrank();
     }
 
     function test_mayorContentStaysInsideTheFences() public {

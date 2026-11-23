@@ -75,6 +75,7 @@ contract ProjectBoard is Initializable, AccessControlUpgradeable, PausableUpgrad
 
     ProjectDef[] private _projects;
     BundleDef[] private _bundles;
+    // shortcut: uint8 indexes allow 255 bundles over the game's life (~60 projects of 4); widen in an upgrade before then
     uint8 public activeProject; // index; == projectCount() once everything is built
     uint8 public activeBundle; // index into _bundles
     Live private _live;
@@ -149,6 +150,9 @@ contract ProjectBoard is Initializable, AccessControlUpgradeable, PausableUpgrad
             }
             if (e > BUNDLE_MAX_REWARD_E) revert BadProject();
             _bundles.push(b);
+        }
+        for (uint256 k; k < 2; ++k) {
+            if (p.bonusBps[k] != 0 && p.bonusKind[k] > 2) revert BadProject(); // GameActions.addGatherBonus kinds 0-2
         }
         if (p.goldDecor != 0) {
             if (itemRegistry.details(p.goldDecor).charm == 0 || itemRegistry.item(p.goldDecor).energyMilli > GOLD_DECOR_MAX_E) {
