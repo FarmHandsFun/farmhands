@@ -31,6 +31,7 @@ contract EconomyConfig is AccessControl, IMarketConfig {
     uint32 public constant EPOCH = 1 days;
     uint32 public constant WEIGHT_MIN = 2_500; // NPC Director order weights, ×0.25 … ×4
     uint32 public constant WEIGHT_MAX = 40_000;
+    uint32 public constant MAX_EVENT_LEAD = 14 days; // an event can't be parked far ahead to block the slot
 
     // Event effect fences: catalog events may speed up or slow down growth, yield and drops, and boost food,
     // but food never restores ≥ 1× the energy that made it (0.7 × foodBps < 1).
@@ -222,7 +223,7 @@ contract EconomyConfig is AccessControl, IMarketConfig {
     function scheduleEvent(uint16 id, uint40 startsAt, bytes32 narrativeHash) external onlyRole(ECONOMY_ROLE) {
         if (aiFrozen) revert Frozen();
         if (id == 0 || id > _events.length) revert UnknownEvent();
-        if (startsAt < block.timestamp) revert BadEvent();
+        if (startsAt < block.timestamp || startsAt > block.timestamp + MAX_EVENT_LEAD) revert BadEvent();
         if (scheduled.id != 0 && block.timestamp < scheduled.endsAt) revert EventBusy();
         uint40 endsAt = startsAt + eventLength;
         scheduled = ScheduledEvent(id, startsAt, endsAt);
@@ -269,6 +270,7 @@ contract EconomyConfig is AccessControl, IMarketConfig {
         b.max = max;
         if (b.value < min) b.value = min;
         if (b.value > max) b.value = max;
+        b.prev = b.value; // a later veto must not restore a value outside the new bounds
         emit BoundsChanged(p, min, max);
     }
 

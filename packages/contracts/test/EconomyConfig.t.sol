@@ -191,6 +191,19 @@ contract EconomyConfigTest is Test {
         cfg.setBounds(EconomyConfig.Param.TAU_SCALE, 1, 100_000);
     }
 
+    function test_vetoAfterBoundsChangeStaysInBounds() public {
+        _live();
+        _one(EconomyConfig.Param.TAU_SCALE, 9_500);
+        vm.prank(admin);
+        cfg.setBounds(EconomyConfig.Param.TAU_SCALE, 10_000, 15_000);
+        vm.prank(guardian);
+        cfg.freezeAI(true);
+        vm.prank(guardian);
+        vm.expectRevert(EconomyConfig.NothingToVeto.selector);
+        cfg.veto(EconomyConfig.Param.TAU_SCALE);
+        assertEq(cfg.param(EconomyConfig.Param.TAU_SCALE), 10_000);
+    }
+
     // ------------------------------------------------------------------ order weights
 
     function test_orderWeights() public {
@@ -279,6 +292,8 @@ contract EconomyConfigTest is Test {
         cfg.scheduleEvent(2, uint40(block.timestamp), bytes32(0));
         vm.expectRevert(EconomyConfig.BadEvent.selector);
         cfg.scheduleEvent(1, uint40(block.timestamp - 1), bytes32(0));
+        vm.expectRevert(EconomyConfig.BadEvent.selector);
+        cfg.scheduleEvent(1, uint40(block.timestamp + 15 days), bytes32(0));
         vm.stopPrank();
         vm.prank(guardian);
         cfg.freezeAI(true);

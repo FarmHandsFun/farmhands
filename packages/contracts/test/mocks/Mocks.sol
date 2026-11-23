@@ -14,10 +14,6 @@ contract MockCharacters is ICharacterRegistry {
         charOf[owner] = id;
         farmRank[id] = rank;
     }
-
-    function setRank(address owner, uint8 rank) external {
-        farmRank[charOf[owner]] = rank;
-    }
 }
 
 contract MockMarketConfig is IMarketConfig {
