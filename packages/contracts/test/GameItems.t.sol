@@ -90,6 +90,19 @@ contract GameItemsMarketTest is GameItemsBase {
         _assertSolvent();
     }
 
+    function test_fillCountersPerSide() public {
+        _ask(alice, ORE, 2 * P, 10);
+        _ask(carol, ORE, 2 * P, 10);
+        _bid(bob, ORE, 2 * P, 15); // two fills: alice full, carol partial
+        assertEq(gi.buyFills(bob), 2);
+        assertEq(gi.sellFills(alice), 1);
+        assertEq(gi.sellFills(carol), 1);
+        assertEq(gi.buyFills(alice), 0);
+        vm.prank(alice);
+        gi.marketSell(ORE, 1, P); // nothing to hit: no fill, no count
+        assertEq(gi.sellFills(alice), 1);
+    }
+
     function test_priceThenTimePriority() public {
         (uint64 a1,) = _ask(alice, ORE, 3 * P, 10);
         (uint64 b1,) = _ask(bob, ORE, 2 * P, 10);

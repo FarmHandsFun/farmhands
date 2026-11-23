@@ -78,6 +78,11 @@ contract GameItems is AccessControl, ReentrancyGuard, IERC1155, IERC1155Metadata
     uint64 public nextOrderId = 1;
     mapping(address => mapping(uint16 => uint8)) public openOrders;
 
+    /// @notice Completed fills per address, as buyer and as seller. Read by quests ("Market Day") and
+    ///         reputation (PRD SOC-2).
+    mapping(address => uint32) public buyFills;
+    mapping(address => uint32) public sellFills;
+
     mapping(address => uint256) public claimable;
     uint256 public claimableTotal;
     uint256 public bidEscrowTotal;
@@ -476,6 +481,8 @@ contract GameItems is AccessControl, ReentrancyGuard, IERC1155, IERC1155Metadata
             _credit(seller, value - fee);
             feeAccrued += fee;
 
+            ++buyFills[buyer];
+            ++sellFills[seller];
             emit OrderFilled(oid, item, maker, msg.sender, takerIsBid, p, q, fee);
             filled += q;
             m.qty -= q;
