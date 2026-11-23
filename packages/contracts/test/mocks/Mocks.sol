@@ -31,3 +31,32 @@ contract MockMarketConfig is IMarketConfig {
         minOrderValue = minValue;
     }
 }
+
+import {IAgentID} from "../../src/interfaces/IAgentID.sol";
+
+contract MockAgentID is IAgentID {
+    mapping(address => string) private _handles;
+
+    function set(address owner, string calldata handle) external {
+        _handles[owner] = handle;
+    }
+
+    function balanceOf(address owner) external view returns (uint256) {
+        return bytes(_handles[owner]).length == 0 ? 0 : 1;
+    }
+
+    function handleOf(address owner) external view returns (string memory) {
+        return _handles[owner];
+    }
+}
+
+/// @dev Holds an Agent ID but returns no handle, to prove registration refuses nameless characters.
+contract NamelessAgentID is IAgentID {
+    function balanceOf(address) external pure returns (uint256) {
+        return 1;
+    }
+
+    function handleOf(address) external pure returns (string memory) {
+        return "";
+    }
+}
