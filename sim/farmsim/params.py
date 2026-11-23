@@ -86,6 +86,10 @@ class Params:
     # Time
     first_cycle_h: float = 2 / 60
     chapter_days: int = 30
+
+    # Leaderboard (ECONOMY §12): E credited from orders, quests and donations over 7 days
+    # ≤ lb_work_cap × E the character produced itself in those days (None = uncapped)
+    lb_work_cap: float | None = 1.0
     event_days: int = 7
 
     def to_dict(self) -> dict:

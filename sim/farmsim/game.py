@@ -2,7 +2,7 @@
 minted or burned into a ledger, so faucets and sinks can be audited against the total supply."""
 import math
 import random
-from collections import defaultdict
+from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 
 from . import rules
@@ -139,6 +139,15 @@ class Char:
     gather_count: dict = field(default_factory=lambda: defaultdict(int))
     craft_count: dict = field(default_factory=lambda: defaultdict(int))
     produced_by_day: dict = field(default_factory=lambda: defaultdict(float))   # E gathered + crafting energy
+    orders_done: int = 0               # GameActions counters read by ORDER_DELIVER / EAT quest steps
+    eat_count: dict = field(default_factory=lambda: defaultdict(int))
+    tutorial_done_t: float = -1.0
+    lb: dict = field(default_factory=lambda: defaultdict(float))       # Chapter -> leaderboard points (ECONOMY §12)
+    lb_src: dict = field(default_factory=lambda: defaultdict(float))   # lifetime points by source
+    lb_credit_by_day: dict = field(default_factory=lambda: defaultdict(float))   # E credited per day
+    first_session_t: float = -1.0
+    event_pts: float = 0.0
+    whale: bool = False
 
 
 class Game:
@@ -173,6 +182,7 @@ class Game:
         self.kappa: dict[tuple[str, str, str], float] = {}
         self.donation_rate_log: list[dict] = []
         self.chapter_start_t = 0.0
+        self.event_boards: list[dict] = []
         self.violations: list[str] = []
         self.median_rank = 1
         self.ember_routes: set[str] = set()   # Marks-positive only when Ember is spent (not a loop)
@@ -194,6 +204,8 @@ class Game:
 
     def touch(self, ch: Char) -> None:
         ch.last_session_t = self.t
+        if ch.first_session_t < 0:
+            ch.first_session_t = self.t
         self.active_today.add(ch.id)
 
     def end_day(self) -> None:
@@ -295,6 +307,25 @@ class Game:
         if category:
             self.item_sink[category] += self.E(item) * qty
 
+    @property
+    def chapter(self) -> int:
+        return int(self.t // 24 // self.p.chapter_days)
+
+    LB_WEIGHT = {"orders": 1.0, "quests": 1.0, "donations": 1.0, "craft": 0.2}   # donations' 1.5× lives in XP, not here
+
+    def lb_add(self, ch: Char, e: float, src: str) -> None:
+        """Leaderboard points are indexer-side (TECHSPEC §11): counted from events, never stored on-chain."""
+        if src != "craft" and self.p.lb_work_cap is not None:
+            # goods bought on Market Row still pay and count for projects, but board credit is capped by own work
+            week = range(self.day - 6, self.day + 1)
+            room = (self.p.lb_work_cap * sum(ch.produced_by_day.get(d, 0) for d in week)
+                    - sum(ch.lb_credit_by_day.get(d, 0) for d in week))
+            e = max(0.0, min(e, room))
+            ch.lb_credit_by_day[self.day] += e
+        pts = self.LB_WEIGHT[src] * e
+        ch.lb[self.chapter] += pts
+        ch.lb_src[src] += pts
+
     def add_xp(self, ch: Char, farm: float = 0.0, prof: float = 0.0, prof_name: str | None = None) -> None:
         if ch.hearth_batch:
             farm *= 1.1
@@ -336,7 +367,11 @@ class Game:
         ch.known = {r.key for r in self.cat.recipes.values() if r.source == "start"}
         self.learn_unlocked(ch)
         ch.board_refill_t = self.t
+        tut = next(q for q in self.cat.quests["quests"] if q["key"] == "tut_notice_board")
+        item, qty = tut["firstOrder"][prof]
+        ch.board.append(NpcOrder(item, qty, 1.0, self.t))
         self.chars.append(ch)
+        self.advance_quest(ch)   # Tock's tutorial starts at claim
         return ch
 
     def recipe_unlocked(self, ch: Char, r) -> bool:
@@ -480,6 +515,8 @@ class Game:
             ch.produced_by_day[self.day] += r.energy
             ch.craft_count[key] += 1
             out = self.cat.items[r.out]
+            if out.cls in ("T2", "T3"):
+                self.lb_add(ch, out.E * r.out_qty, "craft")
             if r.station == "processing":
                 self.add_xp(ch, prof=r.energy)
             else:
@@ -514,6 +551,7 @@ class Game:
         if gain <= 0.5:
             return False
         ch.take(item, 1)
+        ch.eat_count[item] += 1
         self.item_sink["food"] += it.E
         ch.ember += gain
         ch.food_today += gain
@@ -615,8 +653,11 @@ class Game:
             return 0.0
         self.burn_items(ch, o.item, o.qty, "event_orders" if o.event else "orders")
         e = o.qty * self.E(o.item)
+        ch.orders_done += 1
+        self.lb_add(ch, e, "orders")
         if o.event:
             ch.tickets += e
+            ch.event_pts += e
             ch.board.pop(idx)
             self.add_xp(ch, farm=0.5 * e)
             return 0.0
@@ -780,6 +821,7 @@ class Game:
         ch.quest_marks_week += pay
         self.mint_marks(ch, pay, "quests")
         self.add_xp(ch, farm=er.xp)
+        self.lb_add(ch, er.xp, "quests")
         ch.errands.pop(idx)
         return True
 
@@ -858,6 +900,7 @@ class Game:
         ch.contributed[self.project["key"]] += e
         ch.bundle_contrib[b["key"]] += e
         self.mint_marks(ch, self.p.donate_marks_per_e * e, "donations")
+        self.lb_add(ch, e, "donations")
         self.add_xp(ch, farm=self.p.donate_xp_per_e * e)
         if all(self.bundle_donated[k] >= self.bundle_required[k] - 1e-9 for k in b["items"]):
             self._complete_bundle()
@@ -906,7 +949,13 @@ class Game:
         self.event_end_t = self.t + self.p.event_days * 24
 
     def _end_event(self) -> None:
+        board = sorted((c for c in self.chars if c.event_pts > 0), key=lambda c: -c.event_pts)
+        self.event_boards.append({"event": self.event["key"], "players": len(board),
+                                  "top10_kinds": dict(Counter(c.kind for c in board[:10])),
+                                  "top_pts": round(board[0].event_pts) if board else 0,
+                                  "median_pts": round(board[len(board) // 2].event_pts) if board else 0})
         for c in self.chars:
+            c.event_pts = 0.0
             c.tickets = 0.0
             c.board = [o for o in c.board if not o.event]
         self.event = None
@@ -946,8 +995,10 @@ class Game:
 
     # ---------- Founders' Path (MAIN acts) + week-1 bounty ----------
     def main_quests(self) -> list[dict]:
+        """Tock's tutorial chain, the week-1 bounty, then the Founders' Path. Market Day runs on its own (market_day)."""
         qs = self.cat.quests["quests"]
-        return [q for q in qs if q["kind"] == "BOUNTY"] + [q for q in qs if q["kind"] == "MAIN"]
+        tut = [q for q in qs if q["kind"] == "TUTORIAL" and q["key"] != "market_day"]
+        return tut + [q for q in qs if q["kind"] == "BOUNTY"] + [q for q in qs if q["kind"] == "MAIN"]
 
     def _project_index(self, key: str) -> int:
         return next(i for i, p in enumerate(self.cat.projects["projects"]) if p["key"] == key)
@@ -957,6 +1008,8 @@ class Game:
             return False
         if q["kind"] == "BOUNTY":
             return self.day < 7 * q.get("week", 1)
+        if q["kind"] == "TUTORIAL":
+            return True
         return self.proj_idx >= self._project_index(q["project"])
 
     def step_spec(self, ch: Char, step: dict) -> dict:
@@ -977,13 +1030,21 @@ class Game:
             return ch.contributed.get(step["project"], 0) - snap.get("contrib", 0) >= step["e"]
         if kind == "DELIVER":
             return ch.has(step["item"], step["qty"])
-        return True
+        if kind == "ORDER_DELIVER":
+            return ch.orders_done - snap.get("orders", 0) >= step["qty"]
+        if kind == "EAT":
+            return ch.eat_count.get(step["item"], 0) - snap.get("eat", 0) >= step["qty"]
+        raise ValueError(f"step kind {kind} not simulated")
 
     def start_step(self, ch: Char, q: dict) -> None:
+        if q["kind"] == "TUTORIAL":
+            ch.quest_snap = {"tutorial": True}   # tutorial steps read lifetime counters, so order of play never matters
+            return
         step = self.step_spec(ch, q["steps"][ch.quest_step])
         ch.quest_snap = {"gather": ch.gather_count.get(step.get("item"), 0),
                          "craft": ch.craft_count.get(step.get("recipe"), 0),
-                         "contrib": ch.contributed.get(step.get("project"), 0)}
+                         "contrib": ch.contributed.get(step.get("project"), 0),
+                         "orders": ch.orders_done, "eat": ch.eat_count.get(step.get("item"), 0)}
 
     def advance_quest(self, ch: Char) -> None:
         qs = self.main_quests()
@@ -1011,17 +1072,24 @@ class Game:
                     left -= take * self.E(k)
                     if left <= 0:
                         break
+                self.lb_add(ch, step["e"], "quests")
             elif raw["kind"] == "DELIVER":
                 if not ch.has(step["item"], step["qty"]):
                     return
                 self.burn_items(ch, step["item"], step["qty"], "quests")
+                self.lb_add(ch, step["qty"] * self.E(step["item"]), "quests")
             elif not self.quest_step_done(ch, q):
                 return
+            elif raw["kind"] == "GATHER":
+                self.lb_add(ch, step["qty"] * self.E(step["item"]), "quests")
+            elif raw["kind"] == "CRAFT":
+                r = self.cat.recipes[step["recipe"]]
+                self.lb_add(ch, step["qty"] * r.out_qty * self.E(r.out), "quests")
             ch.quest_step += 1
             ch.quest_snap = {}
             if ch.quest_step >= len(q["steps"]):
                 rw = q["reward"]
-                self.mint_marks(ch, rw.get("marks", 0), "main_path" if q["kind"] == "MAIN" else "quests")
+                self.mint_marks(ch, rw.get("marks", 0), {"MAIN": "main_path", "TUTORIAL": "tutorial"}.get(q["kind"], "quests"))
                 self.add_xp(ch, farm=rw.get("xp", 0))
                 for k, n in rw.get("items", []):
                     ch.give(k, n)
@@ -1029,6 +1097,8 @@ class Game:
                     ch.known.add(rw["recipe"])
                 if q["kind"] == "MAIN":
                     ch.acts_done += 1
+                if q["key"] == "tut_market_tour":
+                    ch.tutorial_done_t = self.t
                 ch.quest_idx, ch.quest_step = ch.quest_idx + 1, 0
             else:
                 self.start_step(ch, q)

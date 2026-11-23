@@ -55,6 +55,8 @@ class Agent:
         self._process(needs)
         self._deliver()
         self._quest_work()
+        if ch.whale:
+            self._buy_for_board()
         self._donate()
         self._upgrades()
         self._decorate()
@@ -75,7 +77,26 @@ class Agent:
         if self.pol.optimize:
             self._reroll()
         self._plant(needs)
+        if ch.tutorial_done_t < 0:
+            self._wait_first_harvest()
         ch.hearth_batch = False
+
+    def _wait_first_harvest(self) -> None:
+        """Tock's Session Plan waits out the 2-minute first cycle, then finishes the tutorial in the same session."""
+        g, ch = self.g, self.ch
+        now = g.t
+        g.t += g.p.first_cycle_h
+        for i, s in enumerate(ch.slots):
+            if s.item and s.ready_t <= g.t:
+                g.collect(ch, i)
+        self._deliver()
+        self._quest_work()
+        self._process(self._needs())
+        self._quest_work()
+        self._eat()
+        self._quest_work()
+        g.t = now
+        self._plant(self._needs())
 
     # ------------------------------------------------------------------ needs
     def _needs(self) -> dict[str, int]:
@@ -253,7 +274,7 @@ class Agent:
         if raw["kind"] == "CRAFT":
             r = g.cat.recipes[step["recipe"]]
             return {k: q * step["qty"] for k, q in r.inputs}
-        if raw["kind"] == "DELIVER":
+        if raw["kind"] in ("DELIVER", "EAT", "GATHER"):
             return {step["item"]: step["qty"]}
         if raw["kind"] == "CONTRIBUTE" and g.bundle:
             k = min(g.bundle["items"], key=g.E)
@@ -268,6 +289,8 @@ class Agent:
             step = g.step_spec(ch, raw)
             if raw["kind"] == "CRAFT":
                 g.craft(ch, step["recipe"], step["qty"])
+            elif raw["kind"] == "EAT":
+                g.eat(ch, step["item"])   # refused while Ember is full; the Keeper eats next session
             elif raw["kind"] == "CONTRIBUTE" and g.bundle and g.project and g.project["key"] == step["project"]:
                 left = step["e"] - (ch.contributed.get(step["project"], 0) - ch.quest_snap.get("contrib", 0))
                 for k in g.bundle["items"]:
@@ -275,6 +298,21 @@ class Agent:
                         break
                     left -= g.donate(ch, k, min(ch.pack.get(k, 0), max(1, round(left / g.E(k))))) * g.E(k)
         g.advance_quest(ch)
+
+    def _buy_for_board(self) -> None:
+        """Leaderboard whale: buys bundle goods on Market Row with BNB and donates all of them."""
+        g, ch = self.g, self.ch
+        b = g.bundle
+        if not b:
+            return
+        for k in b["items"]:
+            if g.bundle is not b:
+                return   # the last donation completed the bundle
+            room = math.ceil(g.bundle_required[k] - g.bundle_donated[k])
+            ask, limit = g.market.book(k).best_ask(), ch.v * g.E(k) * 4.0
+            if room > 0 and ask is not None and ask <= limit:
+                g.market.place(ch, k, True, min(limit, ask * 1.02), min(room, 50), g.t, ioc=True)
+            g.donate(ch, k, ch.pack.get(k, 0))
 
     def _decorate(self) -> None:
         g, ch = self.g, self.ch
@@ -475,6 +513,10 @@ class Agent:
                 if s.item is None and g.plant_golden_seed(ch, i):
                     break
         options = [it.key for it in g.cat.raw_items(ch.prof) if g.gather_unlocked(ch, it.key)]
+        if ch.tutorial_done_t < 0:
+            # Tock's first Session Plan sows every slot with the starter crop: harvest, first order and workshop need it
+            tut = next(q for q in g.cat.quests["quests"] if q["key"] == "tut_notice_board")
+            options = [tut["firstOrder"][ch.prof][0]]
         if not options:
             return
         deficit = {k: needs.get(k, 0) - ch.pack.get(k, 0) for k in options}

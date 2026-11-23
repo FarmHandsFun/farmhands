@@ -34,6 +34,7 @@ class Scenario:
     v_median: float = 2e-5           # BNB a Keeper would pay to save 1 Ember of work
     v_sigma: float = 0.8
     bnb_median: float = 0.02
+    whales: int = 0                  # leaderboard whales: buy bundle goods with BNB and donate them
 
 
 class Metrics:
@@ -196,6 +197,9 @@ class Sim:
         sc, g = self.sc, self.g
         t0 = time.time()
         events = list(self.cat.events)
+        for _ in range(sc.whales):
+            w = self._join("collector").ch
+            w.whale, w.v, w.bnb = True, sc.v_median * 10, 10.0
         for day in range(sc.days):
             for kind in self._arrivals.get(day, []):
                 g.t = day * 24
@@ -246,6 +250,79 @@ class Sim:
             whale.ch.scripted = True
             whale.ch.give(item, qty)
             whale.dump[item] = 0.3
+
+    def _leaderboard_checks(self) -> dict:
+        """Tutorial funnel plus who ends up on each leaderboard (ECONOMY §12)."""
+        g = self.g
+        out = {}
+        players = [c for c in g.chars if not c.scripted and not c.whale]
+        due = [c for c in players if 0 <= c.first_session_t <= g.t - 48]
+        done48 = [c for c in due if 0 <= c.tutorial_done_t <= c.first_session_t + 48]
+        hours = sorted(c.tutorial_done_t - c.first_session_t for c in due if c.tutorial_done_t >= 0)
+        tut = [q["key"] for q in g.main_quests() if q["kind"] == "TUTORIAL"]
+        stuck_at = Counter(tut[c.quest_idx] for c in due if c.tutorial_done_t < 0 and c.quest_idx < len(tut))
+        out["tutorial_done_within_48h_95pct"] = {
+            "pass": bool(due) and len(done48) / len(due) >= 0.95,
+            "detail": {"share": round(len(done48) / len(due), 3) if due else None,
+                       "in_first_session": round(sum(h < 1 for h in hours) / len(due), 3) if due else None,
+                       "median_hours": round(statistics.median(hours), 2) if hours else None,
+                       "p95_hours": round(hours[int(len(hours) * 0.95) - 1], 2) if hours else None,
+                       "stuck_at": dict(stuck_at)}}
+
+        def top(chars, key, frac=0.1):
+            ranked = sorted((c for c in chars if key(c) > 0), key=lambda c: -key(c))
+            return ranked[:max(1, int(len(ranked) * frac))] if ranked else []
+
+        everyone = [c for c in g.chars if not c.scripted]
+        chapters = {}
+        for n in range(g.chapter + 1):
+            start = n * g.p.chapter_days * 24
+            pool = [c for c in everyone if c.joined_t < start + g.p.chapter_days * 24]
+            t10 = top(pool, lambda c: c.lb[n])
+            if not t10:
+                continue
+            late = [c for c in pool if c.joined_t >= 24]      # joined after launch day
+            chapters[f"chapter_{n + 1}"] = {
+                "top10pct_kinds": dict(Counter(c.kind for c in t10)),
+                "late_share_of_top10pct": round(sum(c.joined_t >= 24 for c in t10) / len(t10), 3),
+                "late_share_of_pool": round(len(late) / len(pool), 3),
+                "whales_in_top10": sum(c.whale for c in sorted(t10, key=lambda c: -c.lb[n])[:10]),
+                "first_place_kind": max(pool, key=lambda c: c.lb[n]).kind + (" (whale)" if max(pool, key=lambda c: c.lb[n]).whale else ""),
+            }
+        alltime = top(everyone, lambda c: sum(c.lb.values()))
+        src = Counter()
+        for c in everyone:
+            src.update(c.lb_src)
+        out["leaderboard_chapter"] = {"pass": True, "advisory": True, "detail": chapters}
+        out["leaderboard_all_time"] = {"pass": True, "advisory": True, "detail": {
+            "late_share_of_top10pct": round(sum(c.joined_t >= 24 for c in alltime) / len(alltime), 3) if alltime else None,
+            "points_by_source": {k: round(v) for k, v in src.most_common()}}}
+        whales = [c for c in g.chars if c.whale]
+        if whales:
+            ranked = sorted(everyone, key=lambda c: -c.lb[0])
+            honest_top = next(c for c in ranked if not c.whale).lb[0]
+            lead = max(w.lb[0] for w in whales) / max(1.0, honest_top)
+            # BNB can't buy points beyond own work: a whale may top the board only as a heavy player, by a bounded margin
+            out["whale_lead_le_25pct"] = {
+                "pass": lead <= 1.25,
+                "detail": {"lead": round(lead, 3), "whale_best_rank_ch1": min(ranked.index(w) + 1 for w in whales),
+                           "whale_bnb_spent": round(sum(w.bnb_spent for w in whales), 4),
+                           "whale_points_ch1": [round(w.lb[0]) for w in whales]}}
+        projects = {}
+        tiers = self.cat.projects["tiers"]
+        for p in self.cat.projects["projects"][:g.proj_idx + 1]:
+            k = p["key"]
+            contrib = sorted((c.contributed.get(k, 0) for c in everyone if c.contributed.get(k, 0) > 0), reverse=True)
+            if not contrib:
+                continue
+            projects[k] = {"contributors": len(contrib),
+                           "top10_share_of_E": round(sum(contrib[:10]) / sum(contrib), 3),
+                           "bronze": sum(e >= tiers["bronze"] for e in contrib),
+                           "silver": sum(e >= tiers["silver"] for e in contrib),
+                           "gold": sum(e >= tiers["gold"] for e in contrib)}
+        out["leaderboard_restoration"] = {"pass": True, "advisory": True, "detail": projects}
+        out["leaderboard_event"] = {"pass": True, "advisory": True, "detail": g.event_boards[-3:]}
+        return out
 
     def _invariants(self) -> None:
         g = self.g
@@ -352,6 +429,8 @@ class Sim:
             "share_done_within_7d": round(len(done7) / len(reached), 3) if reached else None,
             "median_hours": round(statistics.median(hours), 1) if hours else None, "players": len(reached)}}
 
+        checks.update(self._leaderboard_checks())
+
         bundles = [{k: (round(v, 1) if isinstance(v, float) else v) for k, v in b.items() if k != "required"}
                    for b in g.bundle_log]
         foundation = next((b for b in g.bundle_log if b["bundle"] == "foundation"), None)
@@ -394,6 +473,7 @@ SCENARIOS = {
     "ai_adversarial": Scenario("ai_adversarial", guard="adversarial"),
     "no_events": Scenario("no_events", events=False),
     "casual_heavy": Scenario("casual_heavy", mix={"optimizer": 0.05, "casual": 0.85, "collector": 0.05, "contributor": 0.05}),
+    "whale_board": Scenario("whale_board", whales=5),
     "optimizer_heavy": Scenario("optimizer_heavy", mix={"optimizer": 0.6, "casual": 0.2, "exploiter": 0.2}),
 }
 

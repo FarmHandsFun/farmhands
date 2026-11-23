@@ -13,7 +13,9 @@
  "rules": {
   "mainPathLateJoin": "if the act's project is already complete when a CONTRIBUTE step is reached, the step becomes DELIVER_ANY: hand Mayor Bramble any items worth the same E (never Marks). Nobody is blocked by another profession's goods.",
   "mainPathOutsideQuestLog": "tutorial, MAIN and Restoration quests do not count toward the 5-quest log limit and never expire",
-  "mainPathMarks": "MAIN and TUTORIAL rewards are fixed per character and outside the weekly quest cap; they can be earned once"
+  "mainPathMarks": "MAIN and TUTORIAL rewards are fixed per character and outside the weekly quest cap; they can be earned once",
+  "tutorialStart": "Tock's chain starts at claim, so the first session's work counts",
+  "firstOrder": "a new character's first Notice Board order is fixed: 2 of their profession's starter T0 at b = 1.0, so the Notice Board step never waits on goods the character cannot make yet"
  },
  "quests": [
   {
@@ -67,7 +69,21 @@
     "xp": 30,
     "marks": 15
    },
-   "after": "tut_first_harvest"
+   "after": "tut_first_harvest",
+   "firstOrder": {
+    "farmer": [
+     "wheat",
+     2
+    ],
+    "miner": [
+     "stone",
+     2
+    ],
+    "woodcutter": [
+     "wood",
+     2
+    ]
+   }
   },
   {
    "key": "tut_workshop",

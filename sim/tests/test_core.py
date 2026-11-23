@@ -126,3 +126,31 @@ def test_farmer_with_zero_marks_can_still_plant_wheat(cat):
     ch.marks = 0
     g.ledger.clear()
     assert g.start(ch, 0, "wheat")
+
+
+@pytest.mark.parametrize("prof,base,recipe", [("farmer", "wheat", "flour"), ("miner", "stone", "cut_stone"),
+                                              ("woodcutter", "wood", "plank")])
+def test_tutorial_fits_in_the_first_session(cat, prof, base, recipe):
+    """Tock's chain: harvest, first order, craft, eat, visit — all inside session 1 (first cycle is 2 minutes)."""
+    g = Game(cat, Params(), 1)
+    ch = g.claim("casual", prof, 2e-5, 0.02, 1)
+    for i in range(len(ch.slots)):
+        g.start(ch, i, base)
+    g.t += g.p.first_cycle_h
+    for i in range(len(ch.slots)):
+        g.collect(ch, i)
+    g.deliver(ch, 0)                    # Tock's fixed first order: 2 of the starter T0
+    g.craft(ch, recipe)
+    g.eat(ch, "bread")
+    g.advance_quest(ch)
+    assert ch.tutorial_done_t == g.t
+
+
+def test_bought_goods_never_score_beyond_own_work(cat):
+    g = Game(cat, Params(), 1)
+    ch = g.claim("collector", "farmer", 2e-5, 10, 1)
+    g.lb_add(ch, 500, "donations")      # nothing produced yet: goods bought on Market Row earn no board credit
+    assert ch.lb[0] == 0
+    ch.produced_by_day[0] = 100
+    g.lb_add(ch, 500, "orders")
+    assert ch.lb[0] == pytest.approx(100)
