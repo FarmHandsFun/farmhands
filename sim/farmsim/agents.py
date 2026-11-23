@@ -292,7 +292,7 @@ class Agent:
             elif raw["kind"] == "EAT":
                 g.eat(ch, step["item"])   # refused while Ember is full; the Keeper eats next session
             elif raw["kind"] == "CONTRIBUTE" and g.bundle and g.project and g.project["key"] == step["project"]:
-                left = step["e"] - (ch.contributed.get(step["project"], 0) - ch.quest_snap.get("contrib", 0))
+                left = step["e"] - (ch.contributed.get(step["project"], 0) - g.step_snap(ch).get("contrib", 0))
                 for k in g.bundle["items"]:
                     if left <= 0:
                         break

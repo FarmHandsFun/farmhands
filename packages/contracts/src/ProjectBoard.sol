@@ -270,7 +270,7 @@ contract ProjectBoard is Initializable, AccessControlUpgradeable, PausableUpgrad
         return _projects.length;
     }
 
-    function project(uint8 i) external view returns (ProjectDef memory) {
+    function projectDef(uint8 i) external view returns (ProjectDef memory) {
         return _projects[i];
     }
 

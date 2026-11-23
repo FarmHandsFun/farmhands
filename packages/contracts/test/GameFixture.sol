@@ -15,6 +15,8 @@ import {Homestead} from "../src/Homestead.sol";
 import {Shop} from "../src/Shop.sol";
 import {Drops} from "../src/Drops.sol";
 import {ProjectBoard} from "../src/ProjectBoard.sol";
+import {QuestBook} from "../src/QuestBook.sol";
+import {QuestBoard} from "../src/QuestBoard.sol";
 import {RandomnessRouter, IVRFV2PlusWrapper} from "../src/RandomnessRouter.sol";
 import {MockAgentID, MockWrapper} from "./mocks/Mocks.sol";
 
@@ -60,6 +62,8 @@ abstract contract GameFixture is Test, DeployBase {
     Shop internal shop;
     Drops internal drops;
     ProjectBoard internal projects;
+    QuestBook internal questBook;
+    QuestBoard internal quests;
     RandomnessRouter internal router;
     MockWrapper internal vrf;
     MockAgentID internal agentId;
@@ -100,6 +104,8 @@ abstract contract GameFixture is Test, DeployBase {
         shop = d.shop;
         home = d.home;
         projects = d.projects;
+        questBook = d.questBook;
+        quests = d.quests;
         admin = address(d.timelock);
 
         // test-only powers, granted the way the timelock will grant ProjectBoard its roles later

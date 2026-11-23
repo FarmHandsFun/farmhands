@@ -1017,7 +1017,7 @@ class Game:
 
     def quest_step_done(self, ch: Char, q: dict) -> bool:
         step = self.step_spec(ch, q["steps"][ch.quest_step])
-        kind, snap = q["steps"][ch.quest_step]["kind"], ch.quest_snap
+        kind, snap = q["steps"][ch.quest_step]["kind"], self.step_snap(ch)
         if kind == "VISIT":
             return True
         if kind == "GATHER":
@@ -1037,21 +1037,26 @@ class Game:
         raise ValueError(f"step kind {kind} not simulated")
 
     def start_step(self, ch: Char, q: dict) -> None:
+        """Called when a quest starts: every step's baseline is taken now (QuestBoard._snaps), so work done after
+        starting counts whatever the order. Tutorial steps read lifetime counters instead."""
         if q["kind"] == "TUTORIAL":
-            ch.quest_snap = {"tutorial": True}   # tutorial steps read lifetime counters, so order of play never matters
+            ch.quest_snap = {"tutorial": True}
             return
-        step = self.step_spec(ch, q["steps"][ch.quest_step])
-        ch.quest_snap = {"gather": ch.gather_count.get(step.get("item"), 0),
-                         "craft": ch.craft_count.get(step.get("recipe"), 0),
-                         "contrib": ch.contributed.get(step.get("project"), 0),
-                         "orders": ch.orders_done, "eat": ch.eat_count.get(step.get("item"), 0)}
+        steps = [self.step_spec(ch, raw) for raw in q["steps"]]
+        ch.quest_snap = {"steps": [{"gather": ch.gather_count.get(st.get("item"), 0),
+                                    "craft": ch.craft_count.get(st.get("recipe"), 0),
+                                    "contrib": ch.contributed.get(st.get("project"), 0),
+                                    "orders": ch.orders_done, "eat": ch.eat_count.get(st.get("item"), 0)} for st in steps]}
+
+    def step_snap(self, ch: Char) -> dict:
+        return ch.quest_snap["steps"][ch.quest_step] if "steps" in ch.quest_snap else {}
 
     def advance_quest(self, ch: Char) -> None:
         qs = self.main_quests()
         while ch.quest_idx < len(qs):
             q = qs[ch.quest_idx]
             if q["kind"] == "BOUNTY" and not self.quest_available(ch, q):
-                ch.quest_idx, ch.quest_step = ch.quest_idx + 1, 0
+                ch.quest_idx, ch.quest_step, ch.quest_snap = ch.quest_idx + 1, 0, {}
                 continue
             if not self.quest_available(ch, q):
                 return
@@ -1086,8 +1091,8 @@ class Game:
                 r = self.cat.recipes[step["recipe"]]
                 self.lb_add(ch, step["qty"] * r.out_qty * self.E(r.out), "quests")
             ch.quest_step += 1
-            ch.quest_snap = {}
             if ch.quest_step >= len(q["steps"]):
+                ch.quest_snap = {}
                 rw = q["reward"]
                 self.mint_marks(ch, rw.get("marks", 0), {"MAIN": "main_path", "TUTORIAL": "tutorial"}.get(q["kind"], "quests"))
                 self.add_xp(ch, farm=rw.get("xp", 0))
@@ -1100,8 +1105,6 @@ class Game:
                 if q["key"] == "tut_market_tour":
                     ch.tutorial_done_t = self.t
                 ch.quest_idx, ch.quest_step = ch.quest_idx + 1, 0
-            else:
-                self.start_step(ch, q)
 
     def ticket_shop(self, ch: Char) -> bool:
         """Event shop: limited decor for Festival Tickets (catalog price ~60E of tickets)."""

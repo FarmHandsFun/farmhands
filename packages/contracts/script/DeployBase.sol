@@ -13,6 +13,8 @@ import {GameItems} from "../src/GameItems.sol";
 import {GameActions, IDrops} from "../src/GameActions.sol";
 import {Workshop, IProjects} from "../src/Workshop.sol";
 import {ProjectBoard, IBoardSilver, IHomesteadGold} from "../src/ProjectBoard.sol";
+import {QuestBook} from "../src/QuestBook.sol";
+import {QuestBoard, IQuestSources} from "../src/QuestBoard.sol";
 import {Board} from "../src/Board.sol";
 import {Shop} from "../src/Shop.sol";
 import {Homestead} from "../src/Homestead.sol";
@@ -67,6 +69,8 @@ abstract contract DeployBase is CommonBase {
         Shop shop;
         Homestead home;
         ProjectBoard projects;
+        QuestBook questBook;
+        QuestBoard quests;
     }
 
     function _deploy(Params memory p, string memory json) internal returns (Deployed memory d) {
@@ -74,6 +78,7 @@ abstract contract DeployBase is CommonBase {
         IGameItems gi = IGameItems(address(d.items));
         _drops(d, p, gi, json);
         _modules(d, p, gi, json);
+        _quests(d, p, gi, json);
         _wire(d);
         _handOver(d, p.owner);
     }
@@ -186,6 +191,32 @@ abstract contract DeployBase is CommonBase {
         d.book.addRecipes(1, abi.decode(vm.parseJsonBytes(json, ".recipesAbi"), (RecipeBook.Recipe[])));
     }
 
+    /// @dev QuestBook (content) and QuestBoard (progress), loaded with the catalog quests and fallback errands.
+    function _quests(Deployed memory d, Params memory p, IGameItems gi, string memory json) private {
+        d.questBook = QuestBook(_proxy(
+            address(new QuestBook(d.reg, d.book)), abi.encodeCall(QuestBook.initialize, (p.owner, p.owner, p.mayor))
+        ));
+        (QuestBook.Quest[] memory qs, QuestBook.Step[] memory steps, uint8[] memory counts) =
+            abi.decode(vm.parseJsonBytes(json, ".questsAbi"), (QuestBook.Quest[], QuestBook.Step[], uint8[]));
+        uint256 next;
+        for (uint256 i; i < qs.length; ++i) {
+            QuestBook.Step[] memory mine = new QuestBook.Step[](counts[i]);
+            for (uint256 k; k < mine.length; ++k) {
+                mine[k] = steps[next++];
+            }
+            d.questBook.addCatalogQuest(qs[i], mine);
+        }
+        d.questBook.addFallbackErrands(_u16(vm.parseJsonUintArray(json, ".fallbackErrands")));
+        IQuestSources[4] memory sources = [
+            IQuestSources(address(d.game)), IQuestSources(address(d.workshop)), IQuestSources(address(d.board)),
+            IQuestSources(address(d.projects))
+        ];
+        d.quests = QuestBoard(_proxy(
+            address(new QuestBoard(d.chars, gi, d.reg, d.book, d.cfg, d.questBook, sources)),
+            abi.encodeCall(QuestBoard.initialize, (p.owner, p.owner))
+        ));
+    }
+
     function _loadProjects(ProjectBoard pb, string memory json) private {
         (ProjectBoard.ProjectDef[] memory ps, ProjectBoard.BundleDef[] memory bs) =
             abi.decode(vm.parseJsonBytes(json, ".projectsAbi"), (ProjectBoard.ProjectDef[], ProjectBoard.BundleDef[]));
@@ -201,14 +232,16 @@ abstract contract DeployBase is CommonBase {
     /// @dev Who may call whom (TECHSPEC §2).
     function _wire(Deployed memory d) private {
         d.chars.grantRole(d.chars.REGISTRAR_ROLE(), address(d.game));
-        address[6] memory writers =
-            [address(d.game), address(d.workshop), address(d.board), address(d.home), address(d.drops), address(d.projects)];
+        address[7] memory writers = [
+            address(d.game), address(d.workshop), address(d.board), address(d.home), address(d.drops), address(d.projects),
+            address(d.quests)
+        ];
         for (uint256 i; i < writers.length; ++i) {
             d.chars.grantRole(d.chars.WRITER_ROLE(), writers[i]);
         }
-        address[7] memory minters = [
+        address[8] memory minters = [
             address(d.game), address(d.workshop), address(d.board), address(d.shop), address(d.home), address(d.drops),
-            address(d.projects)
+            address(d.projects), address(d.quests)
         ];
         for (uint256 i; i < minters.length; ++i) {
             d.items.grantRole(d.items.MINTER_ROLE(), minters[i]);
@@ -225,11 +258,12 @@ abstract contract DeployBase is CommonBase {
     /// @dev Every admin power moves to the timelock; the deployer keeps GUARDIAN and CATALOG roles only.
     function _handOver(Deployed memory d, address owner) private {
         address tl = address(d.timelock);
-        IAccessControl[12] memory all = [
+        IAccessControl[14] memory all = [
             IAccessControl(address(d.reg)), IAccessControl(address(d.book)), IAccessControl(address(d.chars)),
             IAccessControl(address(d.cfg)), IAccessControl(address(d.items)), IAccessControl(address(d.drops)),
             IAccessControl(address(d.game)), IAccessControl(address(d.workshop)), IAccessControl(address(d.board)),
-            IAccessControl(address(d.shop)), IAccessControl(address(d.home)), IAccessControl(address(d.projects))
+            IAccessControl(address(d.shop)), IAccessControl(address(d.home)), IAccessControl(address(d.projects)),
+            IAccessControl(address(d.questBook)), IAccessControl(address(d.quests))
         ];
         bytes32 bounds = d.cfg.BOUNDS_ADMIN_ROLE();
         d.cfg.grantRole(bounds, tl);

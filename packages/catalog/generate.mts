@@ -207,6 +207,47 @@ const outProjects = projectsJson.projects.map((p: any) => {
   ];
 });
 
+// ---- quests in QuestBook encoding: catalog quests first, then fallback content; ids are 1-based in that order
+const questsJson = read("quests.json");
+const allQuests = [...questsJson.quests, ...questsJson.fallback];
+const questId = new Map(allQuests.map((q: any, i: number) => [q.key, i + 1]));
+const QKIND: Record<string, number> = { TUTORIAL: 0, MAIN: 1, BOUNTY: 2, ERRAND: 3, CHAIN: 4 };
+const SKIND: Record<string, number> = {
+  GATHER: 0, CRAFT: 1, DELIVER: 2, CONTRIBUTE: 3, VISIT: 4, EAT: 5, ORDER_DELIVER: 6, MARKET_SELL: 7, MARKET_BUY: 8,
+};
+const npcId = new Map((read("npcs.json") as any[]).map((n) => [n.key, n.id]));
+const projectIndex = new Map(projectsJson.projects.map((p: any, i: number) => [p.key, i]));
+const recipeId = (k: string) => recipes.find((r) => r.key === k)?.id ?? (() => { throw new Error(`unknown recipe ${k}`); })();
+const stepRef = (kind: string, v: any): [number, number] => {
+  switch (kind) {
+    case "GATHER": case "DELIVER": case "EAT": return [id(v.item), v.qty];
+    case "CRAFT": return [recipeId(v.recipe), v.qty];
+    case "CONTRIBUTE": return [v.project === "current" ? 255 : projectIndex.get(v.project), v.e];
+    case "VISIT": return [npcId.get(v.npc) ?? (() => { throw new Error(`unknown npc ${v.npc}`); })(), 1];
+    default: return [0, v.qty]; // ORDER_DELIVER, MARKET_SELL, MARKET_BUY: counters only
+  }
+};
+const outSteps: any[][] = [];
+const stepCounts: number[] = [];
+const outQuests = allQuests.map((q: any) => {
+  if (q.steps.length > 5) throw new Error(`${q.key}: more than 5 steps`);
+  for (const st of q.steps) {
+    const vs = ["farmer", "miner", "woodcutter"].map((p) => stepRef(st.kind, st.variants ? st.variants[p] : st));
+    outSteps.push([SKIND[st.kind], ...vs.map((v) => v[0]), ...vs.map((v) => v[1])]);
+  }
+  stepCounts.push(q.steps.length);
+  const rw = q.reward ?? {};
+  const pad = (xs: number[], n: number) => [...xs, ...Array(n - xs.length).fill(0)];
+  return [
+    QKIND[q.kind], q.minRank ?? 0, q.week ?? 0, q.after ? questId.get(q.after) : 0, rw.factorBps ?? 0,
+    rw.xp ?? 0, BigInt(rw.marks ?? 0) * 1000n,
+    ...pad((rw.items ?? []).map(([k]: [string]) => id(k)), 2), ...pad((rw.items ?? []).map(([, n]: [string, number]) => n), 2),
+    rw.recipe ? recipeId(rw.recipe) : 0, rw.badge ? badgeId.get(rw.badge) : 0,
+    q.kind === "ERRAND" ? 48 * 3600 : 0, 0, 0n,
+  ];
+});
+const fallbackErrands = questsJson.fallback.filter((q: any) => q.kind === "ERRAND").map((q: any) => questId.get(q.key));
+
 // ---- ABI encoding (every field is static, so an array is: offset, length, then one word per field)
 const word = (v: bigint | number | boolean) => BigInt(v as any).toString(16).padStart(64, "0");
 const staticArray = (rows: (bigint | number | boolean)[][]) => word(rows.length) + rows.map((r) => r.map(word).join("")).join("");
@@ -230,6 +271,7 @@ const recipesAbi = encode(
 const poolAbi = encode(pool.map((p: any) => [p.item]), pool.map((p: any) => [p.weightBps]), pool.map((p: any) => [p.minRank]));
 const eventsAbi = encode(events);
 const projectsAbi = encode(outProjects, outBundles);
+const questsAbi = encode(outQuests, outSteps, stepCounts.map((n) => [n]));
 const upgradesAbi = encode(upgradeRows(unlocks.workSlots, true), upgradeRows(unlocks.pack, false));
 const dropsAbi = encode(outDrops.map((d) => [d.profession]), outDrops.map((d) => [d.item]), outDrops.map((d) => [d.ppm]));
 
@@ -238,7 +280,7 @@ writeFileSync(
   join(dir, "out", "deploy-catalog.json"),
   JSON.stringify(
     {
-      itemsAbi, recipesAbi, dropsAbi, poolAbi, upgradesAbi, eventsAbi, projectsAbi,
+      itemsAbi, recipesAbi, dropsAbi, poolAbi, upgradesAbi, eventsAbi, projectsAbi, questsAbi, fallbackErrands,
       firstOrderItems, pimStock, pimPriceBps: pim.priceBps, scrollItems,
       items: outItems, recipes: outRecipes, drops: outDrops, pool,
     },

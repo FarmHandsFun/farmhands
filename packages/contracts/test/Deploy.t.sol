@@ -7,17 +7,18 @@ import {Board} from "../src/Board.sol";
 
 /// @dev What the deployment hands over: admin powers to the 48h timelock, nothing left with the deployer.
 contract DeployTest is GameFixture {
-    function _all() internal view returns (IAccessControl[12] memory) {
+    function _all() internal view returns (IAccessControl[14] memory) {
         return [
             IAccessControl(address(reg)), IAccessControl(address(book)), IAccessControl(address(chars)),
             IAccessControl(address(cfg)), IAccessControl(address(items)), IAccessControl(address(drops)),
             IAccessControl(address(game)), IAccessControl(address(workshop)), IAccessControl(address(board)),
-            IAccessControl(address(shop)), IAccessControl(address(home)), IAccessControl(address(projects))
+            IAccessControl(address(shop)), IAccessControl(address(home)), IAccessControl(address(projects)),
+            IAccessControl(address(questBook)), IAccessControl(address(quests))
         ];
     }
 
     function test_ownerKeepsNoAdminPower() public view {
-        IAccessControl[12] memory all = _all();
+        IAccessControl[14] memory all = _all();
         for (uint256 i; i < all.length; ++i) {
             assertTrue(all[i].hasRole(bytes32(0), admin), "timelock is admin");
             assertFalse(all[i].hasRole(bytes32(0), owner), "deployer renounced admin");
@@ -50,6 +51,8 @@ contract DeployTest is GameFixture {
         assertTrue(drops.hasRole(drops.COLLECTOR_ROLE(), address(game)));
         assertEq(shop.pimOffer()[0] != 0, true);
         assertEq(projects.projectCount(), 3);
+        assertEq(questBook.questCount(), 23);
+        assertTrue(questBook.hasRole(questBook.QUEST_ROLE(), mayor));
         assertTrue(game.hasRole(game.PROJECT_ROLE(), address(projects)));
     }
 
