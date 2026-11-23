@@ -48,6 +48,8 @@ class Catalog:
     events: list[dict]
     unlocks: dict
     recipe_for: dict[str, Recipe] = field(default_factory=dict)
+    quests: dict = field(default_factory=dict)
+    teaches: dict = field(default_factory=dict)
 
     def raw_items(self, profession: str) -> list[Item]:
         return [i for i in self.items.values() if i.cls == "T0" and i.profession == profession]
@@ -77,6 +79,8 @@ def load(directory: Path = CATALOG_DIR) -> Catalog:
         )
     cat = Catalog(items, recipes, _read("drops.json", directory), _read("projects.json", directory),
                   _read("events.json", directory), _read("unlocks.json", directory))
+    cat.quests = _read("quests.json", directory)
+    cat.teaches = {d["key"]: d["teaches"] for d in _read("items.json", directory) if d.get("teaches")}
     cat.recipe_for = {r.out: r for r in recipes.values()}
     _derive_energy(cat)
     validate(cat)
@@ -89,6 +93,9 @@ def _derive_energy(cat: Catalog) -> None:
         for key, chance in table:
             cat.items[key].E = RARE_ACTION_E / chance
     cat.items["recipe_scroll"].E = RARE_ACTION_E / cat.drops["recipeScrollPerCollect"]
+    for it in cat.items.values():
+        if it.cls == "SCROLL":
+            it.E = cat.items["recipe_scroll"].E
 
     visiting: set[str] = set()
 
@@ -110,7 +117,7 @@ def _derive_energy(cat: Catalog) -> None:
     cat.items["golden_pumpkin"].E = cat.items["golden_seed"].E + 2 * RARE_ACTION_E
 
 
-STACK_BY_CLASS = {"T0": 99, "T1": 50, "COMPONENT": 50, "FOOD": 20, "DECOR": 10, "TOOL": 5, "T3": 10, "SCROLL": 10, "KIT": 20}
+STACK_BY_CLASS = {"T0": 99, "T1": 50, "COMPONENT": 50, "FOOD": 20, "DECOR": 10, "TOOL": 5, "T3": 10, "SCROLL": 10, "KIT": 20, "TICKET": 0}
 
 
 def validate(cat: Catalog) -> None:

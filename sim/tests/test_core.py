@@ -66,6 +66,7 @@ class _Ch:
         self.bnb, self.pack, self.v = bnb, {}, 1e-5
         self.bnb_earned = self.bnb_spent = 0.0
         self.sold = {}
+        self.buy_fills = self.sell_fills = 0
 
     def give(self, k, q):
         self.pack[k] = self.pack.get(k, 0) + q

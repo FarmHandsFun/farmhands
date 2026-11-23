@@ -104,6 +104,8 @@ class Market:
             seller.bnb += proceeds - fee
             seller.bnb_earned += proceeds - fee
             seller.sold[o.item] = seller.sold.get(o.item, 0) + q
+            seller.sell_fills += 1
+            buyer.buy_fills += 1
             self.fees_collected += fee
             buyer.give(o.item, q)
             buyer.sold[o.item] = buyer.sold.get(o.item, 0) - q   # net: flips don't count as income

@@ -39,6 +39,7 @@ class NpcOrder:
     b: float
     posted_t: float
     event: bool = False
+    bulk: bool = False
 
 
 @dataclass
@@ -119,9 +120,24 @@ class Char:
     _charm: float = 0.0
     hearth_batch: bool = False
     blocked: str = ""
+    bulk_refill_t: float = 0.0
+    pim_week: int = -1
+    pim_bought: set = field(default_factory=set)
+    quest_idx: int = 0                 # position in the main path (Founders' Path + week-1 bounty)
+    quest_step: int = 0
+    quest_snap: dict = field(default_factory=dict)
+    acts_done: int = 0
     marks_week_ago: float = 0.0
     scripted: bool = False
     sold: dict = field(default_factory=dict)      # units sold on Market Row, for income in E
+    buy_fills: int = 0                 # GameItems.buyFills / sellFills
+    sell_fills: int = 0
+    market_day: int = 0                # 0 not offered, 1 accepted, 2 done (GDD §4.3)
+    market_day_snap: tuple = (0, 0)
+    market_day_rank5_t: float = -1.0
+    market_day_done_t: float = -1.0
+    gather_count: dict = field(default_factory=lambda: defaultdict(int))
+    craft_count: dict = field(default_factory=lambda: defaultdict(int))
     produced_by_day: dict = field(default_factory=lambda: defaultdict(float))   # E gathered + crafting energy
 
 
@@ -366,6 +382,8 @@ class Game:
 
     def cycle_hours(self, ch: Char, item: str) -> float:
         h = self.cat.items[item].gather["cycleSec"] / 3600
+        if "HIGHLAND_ROAD" in self.unlocks and self.cat.items[item].gather["region"] == "silverfell":
+            h *= 1 - self.p.highland_road
         if ch.prof == "farmer":
             h *= self.event_mod("growthTimeBps", "farmer")
             if "GROWTH_5" in self.unlocks:
@@ -414,6 +432,7 @@ class Game:
         ch.carry[s.item] = total - whole
         ch.give(s.item, whole)
         ch.produced_by_day[self.day] += whole * self.E(s.item)
+        ch.gather_count[s.item] += whole
         self._roll_drops(ch)
         s.item = None
         return True
@@ -424,7 +443,7 @@ class Game:
             if self.rng.random() < chance * mult:
                 ch.give(key, 1)
         if self.rng.random() < self.cat.drops["recipeScrollPerCollect"] * self.p.drop_scale.value:
-            ch.give("recipe_scroll", 1)
+            ch.give(self.rng.choice(sorted(self.cat.teaches)), 1)
 
     def plant_golden_seed(self, ch: Char, i: int) -> bool:
         s = ch.slots[i]
@@ -459,6 +478,7 @@ class Game:
                 ch.carry[r.out] = total - qty
             ch.give(r.out, qty)
             ch.produced_by_day[self.day] += r.energy
+            ch.craft_count[key] += 1
             out = self.cat.items[r.out]
             if r.station == "processing":
                 self.add_xp(ch, prof=r.energy)
@@ -469,13 +489,12 @@ class Game:
             self.learn_unlocked(ch)
         return done
 
-    def read_scroll(self, ch: Char) -> bool:
-        if not ch.has("recipe_scroll"):
+    def read_scroll(self, ch: Char, scroll: str) -> bool:
+        recipe = self.cat.teaches.get(scroll)
+        if not recipe or not ch.has(scroll) or recipe in ch.known:
             return False
-        options = [r.key for r in self.cat.recipes.values() if r.scroll and r.key not in ch.known]
-        ch.take("recipe_scroll", 1)
-        if options:
-            ch.known.add(self.rng.choice(options))
+        self.burn_items(ch, scroll, 1, "scrolls")
+        ch.known.add(recipe)
         return True
 
     # ---------- food ----------
@@ -532,8 +551,20 @@ class Game:
         base = next(n for lvl, n in ORDER_SLOTS_BY_RANK if r >= lvl)
         return base + ch.order_bonus_slots
 
+    def refill_bulk(self, ch: Char) -> None:
+        """Quartermaster (Grand Barn reward): one bulk order, 60–120E, refilled every 24h, same pay formula."""
+        if "QUARTERMASTER" not in self.unlocks or any(o.bulk for o in ch.board) or self.t < ch.bulk_refill_t:
+            return
+        pool = [k for k in self.order_items if self._eligible_for_orders(ch, k)]
+        weights = [self.order_items[k] * self.m(k) for k in pool]
+        item = self.rng.choices(pool, weights)[0]
+        qty = max(1, round(self.rng.uniform(60, 120) / self.E(item)))
+        ch.board.append(NpcOrder(item, qty, self.rng.uniform(self.p.b_min, self.p.b_max), self.t, bulk=True))
+        ch.bulk_refill_t = self.t + 24
+
     def refill_board(self, ch: Char) -> None:
-        regular = [o for o in ch.board if not o.event]
+        regular = [o for o in ch.board if not o.event and not o.bulk]
+        bulk = [o for o in ch.board if o.bulk]
         while self.t >= ch.board_refill_t and len(regular) < self.order_slots(ch):
             regular.append(self._new_order(ch, regular))
             ch.board_refill_t += self.p.order_refill_h
@@ -545,7 +576,7 @@ class Game:
             while len(events) < 2:
                 k = self.rng.choice(pool)
                 events.append(NpcOrder(k, max(1, round(20 / self.E(k))), 1.0, self.t, True))
-        ch.board = regular + (events if self.event else [])
+        ch.board = regular + bulk + (events if self.event else [])
 
     def _eligible_for_orders(self, ch: Char, item: str) -> bool:
         it = self.cat.items[item]
@@ -597,9 +628,9 @@ class Game:
         return pay
 
     def reroll(self, ch: Char, idx: int) -> bool:
-        if not self.burn_marks(ch, self.p.reroll, "reroll"):
+        if ch.board[idx].bulk or not self.burn_marks(ch, self.p.reroll, "reroll"):
             return False
-        ch.board[idx] = self._new_order(ch, [o for j, o in enumerate(ch.board) if j != idx and not o.event])
+        ch.board[idx] = self._new_order(ch, [o for j, o in enumerate(ch.board) if j != idx and not o.event and not o.bulk])
         return True
 
     # ---------- NPC shop & collector ----------
@@ -879,6 +910,128 @@ class Game:
             c.tickets = 0.0
             c.board = [o for o in c.board if not o.event]
         self.event = None
+
+    # ---------- Market Day onboarding quest (Pim, Rank 5): one sell fill + one buy fill ----------
+    MARKET_DAY_MARKS = 30
+    MARKET_DAY_XP = 50
+
+    def market_day(self, ch: Char) -> None:
+        if ch.market_day == 0 and ch.rank >= self.p.market_rank:
+            ch.market_day, ch.market_day_snap, ch.market_day_rank5_t = 1, (ch.buy_fills, ch.sell_fills), self.t
+        elif ch.market_day == 1 and ch.buy_fills > ch.market_day_snap[0] and ch.sell_fills > ch.market_day_snap[1]:
+            ch.market_day, ch.market_day_done_t = 2, self.t
+            self.mint_marks(ch, self.MARKET_DAY_MARKS, "quests")
+            self.add_xp(ch, farm=self.MARKET_DAY_XP)
+            ch.give("bread", 2)
+
+    # ---------- Pim's weekly decor cart (Marks sink, OR-7) ----------
+    PIM_STOCK = ("fence", "brick_path", "chair", "flower_pot", "lantern", "table")
+    PIM_PRICE = 2.5
+
+    def pim_offer(self) -> list[str]:
+        r = random.Random(self.day // 7 * 7919)
+        return r.sample(self.PIM_STOCK, 3)
+
+    def pim_buy(self, ch: Char, item: str) -> bool:
+        week = self.day // 7
+        if ch.pim_week != week:
+            ch.pim_week, ch.pim_bought = week, set()
+        if item not in self.pim_offer() or item in ch.pim_bought:
+            return False
+        if not self.burn_marks(ch, self.PIM_PRICE * self.E(item), "pim_cart"):
+            return False
+        ch.pim_bought.add(item)
+        ch.give(item, 1)
+        return True
+
+    # ---------- Founders' Path (MAIN acts) + week-1 bounty ----------
+    def main_quests(self) -> list[dict]:
+        qs = self.cat.quests["quests"]
+        return [q for q in qs if q["kind"] == "BOUNTY"] + [q for q in qs if q["kind"] == "MAIN"]
+
+    def _project_index(self, key: str) -> int:
+        return next(i for i, p in enumerate(self.cat.projects["projects"]) if p["key"] == key)
+
+    def quest_available(self, ch: Char, q: dict) -> bool:
+        if ch.rank < q["minRank"]:
+            return False
+        if q["kind"] == "BOUNTY":
+            return self.day < 7 * q.get("week", 1)
+        return self.proj_idx >= self._project_index(q["project"])
+
+    def step_spec(self, ch: Char, step: dict) -> dict:
+        return step["variants"][ch.prof] if "variants" in step else step
+
+    def quest_step_done(self, ch: Char, q: dict) -> bool:
+        step = self.step_spec(ch, q["steps"][ch.quest_step])
+        kind, snap = q["steps"][ch.quest_step]["kind"], ch.quest_snap
+        if kind == "VISIT":
+            return True
+        if kind == "GATHER":
+            return ch.gather_count.get(step["item"], 0) - snap.get("gather", 0) >= step["qty"]
+        if kind == "CRAFT":
+            return ch.craft_count.get(step["recipe"], 0) - snap.get("craft", 0) >= step["qty"]
+        if kind == "CONTRIBUTE":
+            if self.proj_idx > self._project_index(step["project"]) and not snap.get("contributed_all"):
+                return False  # handled as DELIVER by the late-join rule in advance_quest
+            return ch.contributed.get(step["project"], 0) - snap.get("contrib", 0) >= step["e"]
+        if kind == "DELIVER":
+            return ch.has(step["item"], step["qty"])
+        return True
+
+    def start_step(self, ch: Char, q: dict) -> None:
+        step = self.step_spec(ch, q["steps"][ch.quest_step])
+        ch.quest_snap = {"gather": ch.gather_count.get(step.get("item"), 0),
+                         "craft": ch.craft_count.get(step.get("recipe"), 0),
+                         "contrib": ch.contributed.get(step.get("project"), 0)}
+
+    def advance_quest(self, ch: Char) -> None:
+        qs = self.main_quests()
+        while ch.quest_idx < len(qs):
+            q = qs[ch.quest_idx]
+            if q["kind"] == "BOUNTY" and not self.quest_available(ch, q):
+                ch.quest_idx, ch.quest_step = ch.quest_idx + 1, 0
+                continue
+            if not self.quest_available(ch, q):
+                return
+            if ch.quest_step == 0 and not ch.quest_snap:
+                self.start_step(ch, q)
+            raw = q["steps"][ch.quest_step]
+            step = self.step_spec(ch, raw)
+            if raw["kind"] == "CONTRIBUTE" and self.proj_idx > self._project_index(step["project"]):
+                # late joiner: the project is finished, so hand the Mayor any goods worth the same E
+                left = step["e"]
+                goods = sorted(((k, n) for k, n in ch.pack.items() if n > 0 and self.cat.items[k].cls in ("T0", "T1", "COMPONENT", "FOOD")),
+                               key=lambda kv: self.E(kv[0]))
+                if sum(self.E(k) * n for k, n in goods) < left:
+                    return
+                for k, n in goods:
+                    take = min(n, max(1, round(left / self.E(k))))
+                    self.burn_items(ch, k, take, "quests")
+                    left -= take * self.E(k)
+                    if left <= 0:
+                        break
+            elif raw["kind"] == "DELIVER":
+                if not ch.has(step["item"], step["qty"]):
+                    return
+                self.burn_items(ch, step["item"], step["qty"], "quests")
+            elif not self.quest_step_done(ch, q):
+                return
+            ch.quest_step += 1
+            ch.quest_snap = {}
+            if ch.quest_step >= len(q["steps"]):
+                rw = q["reward"]
+                self.mint_marks(ch, rw.get("marks", 0), "main_path" if q["kind"] == "MAIN" else "quests")
+                self.add_xp(ch, farm=rw.get("xp", 0))
+                for k, n in rw.get("items", []):
+                    ch.give(k, n)
+                if rw.get("recipe"):
+                    ch.known.add(rw["recipe"])
+                if q["kind"] == "MAIN":
+                    ch.acts_done += 1
+                ch.quest_idx, ch.quest_step = ch.quest_idx + 1, 0
+            else:
+                self.start_step(ch, q)
 
     def ticket_shop(self, ch: Char) -> bool:
         """Event shop: limited decor for Festival Tickets (catalog price ~60E of tickets)."""

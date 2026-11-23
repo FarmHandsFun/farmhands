@@ -1,0 +1,90 @@
+[
+ {
+  "id": 1,
+  "key": "mayor_bramble",
+  "name": "Mayor Bramble",
+  "role": "Keeper of the Ledger, voice of the Economy Guard, leads Restoration",
+  "location": "town_square",
+  "pronouns": "she/her"
+ },
+ {
+  "id": 2,
+  "key": "tock",
+  "name": "Tock",
+  "role": "First farmhand to wake; tutorial guide",
+  "location": "waking_hall",
+  "pronouns": "they/them"
+ },
+ {
+  "id": 3,
+  "key": "hesper",
+  "name": "Hesper",
+  "role": "Baker; food orders and quests",
+  "location": "town_square",
+  "pronouns": "she/her"
+ },
+ {
+  "id": 4,
+  "key": "dorrit",
+  "name": "Dorrit Coalhand",
+  "role": "Blacksmith; metal and tool orders",
+  "location": "workshop",
+  "pronouns": "he/him"
+ },
+ {
+  "id": 5,
+  "key": "wren",
+  "name": "Wren Tallpine",
+  "role": "Carpenter; wood and decor orders",
+  "location": "whisperwood_edge",
+  "pronouns": "they/them"
+ },
+ {
+  "id": 6,
+  "key": "sage_mallow",
+  "name": "Sage Mallow",
+  "role": "Herbalist; potions and dye",
+  "location": "whisperwood_edge",
+  "pronouns": "he/him"
+ },
+ {
+  "id": 7,
+  "key": "pim",
+  "name": "Pim",
+  "role": "Travelling peddler; weekly decor cart and event shop",
+  "location": "cart",
+  "pronouns": "he/him"
+ },
+ {
+  "id": 8,
+  "key": "lumen",
+  "name": "Archivist Lumen",
+  "role": "Keeper of the Archive; scrolls and Ancient Amber",
+  "location": "archive",
+  "pronouns": "she/her"
+ },
+ {
+  "id": 9,
+  "key": "juniper",
+  "name": "Juniper",
+  "role": "Festival organiser; voice of the Event Writer",
+  "location": "town_square",
+  "pronouns": "she/her"
+ },
+ {
+  "id": 10,
+  "key": "quartermaster",
+  "name": "The Quartermaster",
+  "role": "Bulk orders; appears when the Grand Barn is finished",
+  "location": "grand_barn",
+  "pronouns": "he/him"
+ },
+ {
+  "id": 11,
+  "key": "hollis",
+  "name": "Hollis the Miller",
+  "role": "Keeper of the Old Mill; appears when the Old Mill project opens",
+  "location": "old_mill",
+  "pronouns": "he/him"
+ }
+]

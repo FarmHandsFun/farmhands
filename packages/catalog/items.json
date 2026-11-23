@@ -1032,7 +1032,7 @@
   "class": "SCROLL",
   "stack": 10,
   "tradable": true,
-  "note": "one id per scrollable recipe in production; generic in sim"
+  "note": "not minted on-chain: a scroll drop picks one scroll_<recipe> uniformly via VRF"
  },
  {
   "id": 81,
@@ -1177,5 +1177,193 @@
    "tickets": 60
   },
   "note": "limited edition: only sold in its event's ticket shop; tradable afterwards"
+ },
+ {
+  "id": 89,
+  "key": "scroll_dye",
+  "name": "Recipe Scroll: Dye",
+  "class": "SCROLL",
+  "stack": 10,
+  "tradable": true,
+  "teaches": "dye",
+  "icon": "recipe_scroll"
+ },
+ {
+  "id": 90,
+  "key": "scroll_candle",
+  "name": "Recipe Scroll: Candle",
+  "class": "SCROLL",
+  "stack": 10,
+  "tradable": true,
+  "teaches": "candle",
+  "icon": "recipe_scroll"
+ },
+ {
+  "id": 91,
+  "key": "scroll_mushroom_skewer",
+  "name": "Recipe Scroll: Mushroom Skewer",
+  "class": "SCROLL",
+  "stack": 10,
+  "tradable": true,
+  "teaches": "mushroom_skewer",
+  "icon": "recipe_scroll"
+ },
+ {
+  "id": 92,
+  "key": "scroll_honey_cake",
+  "name": "Recipe Scroll: Honey Cake",
+  "class": "SCROLL",
+  "stack": 10,
+  "tradable": true,
+  "teaches": "honey_cake",
+  "icon": "recipe_scroll"
+ },
+ {
+  "id": 93,
+  "key": "scroll_table",
+  "name": "Recipe Scroll: Table",
+  "class": "SCROLL",
+  "stack": 10,
+  "tradable": true,
+  "teaches": "table",
+  "icon": "recipe_scroll"
+ },
+ {
+  "id": 94,
+  "key": "scroll_lantern",
+  "name": "Recipe Scroll: Lantern",
+  "class": "SCROLL",
+  "stack": 10,
+  "tradable": true,
+  "teaches": "lantern",
+  "icon": "recipe_scroll"
+ },
+ {
+  "id": 95,
+  "key": "scroll_flower_pot",
+  "name": "Recipe Scroll: Flower Pot",
+  "class": "SCROLL",
+  "stack": 10,
+  "tradable": true,
+  "teaches": "flower_pot",
+  "icon": "recipe_scroll"
+ },
+ {
+  "id": 96,
+  "key": "scroll_banner",
+  "name": "Recipe Scroll: Banner",
+  "class": "SCROLL",
+  "stack": 10,
+  "tradable": true,
+  "teaches": "banner",
+  "icon": "recipe_scroll"
+ },
+ {
+  "id": 97,
+  "key": "scroll_heartwood_throne",
+  "name": "Recipe Scroll: Heartwood Throne",
+  "class": "SCROLL",
+  "stack": 10,
+  "tradable": true,
+  "teaches": "heartwood_throne",
+  "icon": "recipe_scroll"
+ },
+ {
+  "id": 98,
+  "key": "scroll_gem_brooch",
+  "name": "Recipe Scroll: Gem Brooch",
+  "class": "SCROLL",
+  "stack": 10,
+  "tradable": true,
+  "teaches": "gem_brooch",
+  "icon": "recipe_scroll"
+ },
+ {
+  "id": 99,
+  "key": "ticket_rainy_week",
+  "name": "Festival Ticket (Rainy Week)",
+  "class": "TICKET",
+  "stack": 0,
+  "tradable": false,
+  "E": 1,
+  "event": "rainy_week",
+  "icon": "festival_ticket"
+ },
+ {
+  "id": 100,
+  "key": "ticket_bloom_festival",
+  "name": "Festival Ticket (Bloom Festival)",
+  "class": "TICKET",
+  "stack": 0,
+  "tradable": false,
+  "E": 1,
+  "event": "bloom_festival",
+  "icon": "festival_ticket"
+ },
+ {
+  "id": 101,
+  "key": "ticket_harvest_moon_fair",
+  "name": "Festival Ticket (Harvest Moon Fair)",
+  "class": "TICKET",
+  "stack": 0,
+  "tradable": false,
+  "E": 1,
+  "event": "harvest_moon_fair",
+  "icon": "festival_ticket"
+ },
+ {
+  "id": 102,
+  "key": "ticket_deep_vein_rumble",
+  "name": "Festival Ticket (Deep Vein Rumble)",
+  "class": "TICKET",
+  "stack": 0,
+  "tradable": false,
+  "E": 1,
+  "event": "deep_vein_rumble",
+  "icon": "festival_ticket"
+ },
+ {
+  "id": 103,
+  "key": "ticket_whisperwood_wakes",
+  "name": "Festival Ticket (Whisperwood Wakes)",
+  "class": "TICKET",
+  "stack": 0,
+  "tradable": false,
+  "E": 1,
+  "event": "whisperwood_wakes",
+  "icon": "festival_ticket"
+ },
+ {
+  "id": 104,
+  "key": "ticket_peddlers_caravan",
+  "name": "Festival Ticket (Peddlers Caravan)",
+  "class": "TICKET",
+  "stack": 0,
+  "tradable": false,
+  "E": 1,
+  "event": "peddlers_caravan",
+  "icon": "festival_ticket"
+ },
+ {
+  "id": 105,
+  "key": "ticket_founders_day",
+  "name": "Festival Ticket (Founders Day)",
+  "class": "TICKET",
+  "stack": 0,
+  "tradable": false,
+  "E": 1,
+  "event": "founders_day",
+  "icon": "festival_ticket"
+ },
+ {
+  "id": 106,
+  "key": "ticket_frost_snap",
+  "name": "Festival Ticket (Frost Snap)",
+  "class": "TICKET",
+  "stack": 0,
+  "tradable": false,
+  "E": 1,
+  "event": "frost_snap",
+  "icon": "festival_ticket"
  }
 ]

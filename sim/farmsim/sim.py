@@ -343,6 +343,15 @@ class Sim:
         other = [v for v in g.violations if v not in arb]
         checks["invariants_hold"] = {"pass": not other, "detail": other[:5]}
 
+        reached = [c for c in g.chars if c.market_day_rank5_t >= 0 and c.market_day_rank5_t <= g.t - 7 * 24 and not c.scripted]
+        done7 = [c for c in reached if 0 <= c.market_day_done_t <= c.market_day_rank5_t + 7 * 24]
+        hours = sorted((c.market_day_done_t - c.market_day_rank5_t) for c in reached if c.market_day_done_t >= 0)
+        acts = Counter(c.acts_done for c in g.chars if c.active and not c.scripted)
+        checks["main_path_progress"] = {"pass": True, "advisory": True, "detail": {f"acts_{k}": v for k, v in sorted(acts.items())}}
+        checks["market_day_completion"] = {"pass": True, "advisory": True, "detail": {
+            "share_done_within_7d": round(len(done7) / len(reached), 3) if reached else None,
+            "median_hours": round(statistics.median(hours), 1) if hours else None, "players": len(reached)}}
+
         bundles = [{k: (round(v, 1) if isinstance(v, float) else v) for k, v in b.items() if k != "required"}
                    for b in g.bundle_log]
         foundation = next((b for b in g.bundle_log if b["bundle"] == "foundation"), None)

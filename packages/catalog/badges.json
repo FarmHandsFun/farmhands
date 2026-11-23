@@ -58,5 +58,41 @@
   "key": "trader_100",
   "name": "Market Regular",
   "rule": "100 Market Row fills"
+ },
+ {
+  "id": 11,
+  "key": "barn_oath",
+  "name": "Barn Raiser's Oath",
+  "rule": "finished Act I of the Founders' Path"
+ },
+ {
+  "id": 12,
+  "key": "mill_oath",
+  "name": "Millwright's Oath",
+  "rule": "finished Act II of the Founders' Path"
+ },
+ {
+  "id": 13,
+  "key": "bridge_oath",
+  "name": "Bridgekeeper's Oath",
+  "rule": "finished Act III of the Founders' Path"
+ },
+ {
+  "id": 14,
+  "key": "silverfell_bridge_bronze",
+  "name": "Bridgebuilder (Bronze)",
+  "rule": "\u2265200E contributed to the Silverfell Bridge"
+ },
+ {
+  "id": 15,
+  "key": "silverfell_bridge_silver",
+  "name": "Bridgebuilder (Silver)",
+  "rule": "\u22651,000E contributed to the Silverfell Bridge"
+ },
+ {
+  "id": 16,
+  "key": "silverfell_bridge_gold",
+  "name": "Bridgebuilder (Gold)",
+  "rule": "\u22655,000E contributed to the Silverfell Bridge"
  }
 ]

@@ -1,0 +1,648 @@
+{
+ "stepKinds": [
+  "GATHER",
+  "CRAFT",
+  "DELIVER",
+  "CONTRIBUTE",
+  "VISIT",
+  "EAT",
+  "ORDER_DELIVER",
+  "MARKET_SELL",
+  "MARKET_BUY"
+ ],
+ "rules": {
+  "mainPathLateJoin": "if the act's project is already complete when a CONTRIBUTE step is reached, the step becomes DELIVER_ANY: hand Mayor Bramble any items worth the same E (never Marks). Nobody is blocked by another profession's goods.",
+  "mainPathOutsideQuestLog": "tutorial, MAIN and Restoration quests do not count toward the 5-quest log limit and never expire",
+  "mainPathMarks": "MAIN and TUTORIAL rewards are fixed per character and outside the weekly quest cap; they can be earned once"
+ },
+ "quests": [
+  {
+   "key": "tut_first_harvest",
+   "kind": "TUTORIAL",
+   "giver": "tock",
+   "minRank": 1,
+   "title": "First Harvest",
+   "steps": [
+    {
+     "kind": "GATHER",
+     "variants": {
+      "farmer": {
+       "item": "wheat",
+       "qty": 2
+      },
+      "miner": {
+       "item": "stone",
+       "qty": 2
+      },
+      "woodcutter": {
+       "item": "wood",
+       "qty": 2
+      }
+     }
+    }
+   ],
+   "reward": {
+    "xp": 20,
+    "items": [
+     [
+      "bread",
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "key": "tut_notice_board",
+   "kind": "TUTORIAL",
+   "giver": "tock",
+   "minRank": 1,
+   "title": "The Notice Board",
+   "steps": [
+    {
+     "kind": "ORDER_DELIVER",
+     "qty": 1
+    }
+   ],
+   "reward": {
+    "xp": 30,
+    "marks": 15
+   },
+   "after": "tut_first_harvest"
+  },
+  {
+   "key": "tut_workshop",
+   "kind": "TUTORIAL",
+   "giver": "tock",
+   "minRank": 1,
+   "title": "Workshop Basics",
+   "steps": [
+    {
+     "kind": "CRAFT",
+     "variants": {
+      "farmer": {
+       "recipe": "flour",
+       "qty": 1
+      },
+      "miner": {
+       "recipe": "cut_stone",
+       "qty": 1
+      },
+      "woodcutter": {
+       "recipe": "plank",
+       "qty": 1
+      }
+     }
+    }
+   ],
+   "reward": {
+    "xp": 30
+   },
+   "after": "tut_notice_board"
+  },
+  {
+   "key": "tut_warm_ember",
+   "kind": "TUTORIAL",
+   "giver": "tock",
+   "minRank": 1,
+   "title": "Warm Ember",
+   "steps": [
+    {
+     "kind": "EAT",
+     "item": "bread",
+     "qty": 1
+    }
+   ],
+   "reward": {
+    "xp": 20
+   },
+   "after": "tut_workshop"
+  },
+  {
+   "key": "tut_market_tour",
+   "kind": "TUTORIAL",
+   "giver": "tock",
+   "minRank": 1,
+   "title": "Market Row Tour",
+   "steps": [
+    {
+     "kind": "VISIT",
+     "npc": "pim"
+    }
+   ],
+   "reward": {
+    "xp": 40,
+    "marks": 20,
+    "items": [
+     [
+      "bread",
+      2
+     ]
+    ]
+   },
+   "after": "tut_warm_ember"
+  },
+  {
+   "key": "market_day",
+   "kind": "TUTORIAL",
+   "giver": "pim",
+   "minRank": 5,
+   "title": "Market Day",
+   "steps": [
+    {
+     "kind": "MARKET_SELL",
+     "qty": 1
+    },
+    {
+     "kind": "MARKET_BUY",
+     "qty": 1
+    }
+   ],
+   "reward": {
+    "xp": 50,
+    "marks": 30,
+    "items": [
+     [
+      "bread",
+      2
+     ]
+    ]
+   },
+   "after": "tut_market_tour",
+   "note": "shows the market risk warning before the first order"
+  },
+  {
+   "key": "act1",
+   "kind": "MAIN",
+   "giver": "mayor_bramble",
+   "minRank": 2,
+   "title": "The Barn That Waits",
+   "steps": [
+    {
+     "kind": "VISIT",
+     "npc": "mayor_bramble",
+     "text": "The Ledger's oldest page"
+    },
+    {
+     "kind": "GATHER",
+     "variants": {
+      "farmer": {
+       "item": "wheat",
+       "qty": 20
+      },
+      "miner": {
+       "item": "stone",
+       "qty": 20
+      },
+      "woodcutter": {
+       "item": "wood",
+       "qty": 20
+      }
+     }
+    },
+    {
+     "kind": "CONTRIBUTE",
+     "project": "grand_barn",
+     "e": 60
+    },
+    {
+     "kind": "CRAFT",
+     "variants": {
+      "farmer": {
+       "recipe": "bread",
+       "qty": 3
+      },
+      "miner": {
+       "recipe": "brick",
+       "qty": 3
+      },
+      "woodcutter": {
+       "recipe": "plank",
+       "qty": 6
+      }
+     },
+     "text": "Supplies for the builders: Farmers bake Bread, Miners fire Brick, Woodcutters saw Plank"
+    },
+    {
+     "kind": "VISIT",
+     "npc": "lumen",
+     "text": "What the Archive remembers about the Barn"
+    }
+   ],
+   "reward": {
+    "xp": 150,
+    "marks": 40,
+    "items": [
+     [
+      "lantern",
+      1
+     ]
+    ],
+    "badge": "barn_oath"
+   },
+   "act": 1,
+   "project": "grand_barn",
+   "fragment": 1,
+   "after": "market_day"
+  },
+  {
+   "key": "act2",
+   "kind": "MAIN",
+   "giver": "hollis",
+   "minRank": 10,
+   "title": "Water Remembers",
+   "steps": [
+    {
+     "kind": "VISIT",
+     "npc": "hollis",
+     "text": "Wake the miller"
+    },
+    {
+     "kind": "CONTRIBUTE",
+     "project": "old_mill",
+     "e": 100
+    },
+    {
+     "kind": "GATHER",
+     "variants": {
+      "farmer": {
+       "item": "wheat",
+       "qty": 30
+      },
+      "miner": {
+       "item": "stone",
+       "qty": 30
+      },
+      "woodcutter": {
+       "item": "wood",
+       "qty": 30
+      }
+     }
+    },
+    {
+     "kind": "CRAFT",
+     "variants": {
+      "farmer": {
+       "recipe": "flour",
+       "qty": 5
+      },
+      "miner": {
+       "recipe": "cut_stone",
+       "qty": 5
+      },
+      "woodcutter": {
+       "recipe": "plank",
+       "qty": 5
+      }
+     }
+    },
+    {
+     "kind": "VISIT",
+     "npc": "lumen",
+     "text": "The carved stone from the millrace"
+    }
+   ],
+   "reward": {
+    "xp": 300,
+    "marks": 60,
+    "recipe": "garden_waterwheel",
+    "badge": "mill_oath"
+   },
+   "act": 2,
+   "project": "old_mill",
+   "fragment": 2,
+   "after": "act1"
+  },
+  {
+   "key": "act3",
+   "kind": "MAIN",
+   "giver": "mayor_bramble",
+   "minRank": 15,
+   "title": "The Road Up",
+   "steps": [
+    {
+     "kind": "VISIT",
+     "npc": "mayor_bramble",
+     "text": "The old road to the heights"
+    },
+    {
+     "kind": "GATHER",
+     "variants": {
+      "farmer": {
+       "item": "pumpkin",
+       "qty": 20
+      },
+      "miner": {
+       "item": "silver_ore",
+       "qty": 20
+      },
+      "woodcutter": {
+       "item": "hardwood",
+       "qty": 20
+      }
+     }
+    },
+    {
+     "kind": "CONTRIBUTE",
+     "project": "silverfell_bridge",
+     "e": 150
+    },
+    {
+     "kind": "DELIVER",
+     "item": "rope",
+     "qty": 5,
+     "to": "wren",
+     "text": "Rope for the railings"
+    },
+    {
+     "kind": "VISIT",
+     "npc": "wren",
+     "text": "At the bridgehead"
+    }
+   ],
+   "reward": {
+    "xp": 450,
+    "marks": 80,
+    "items": [
+     [
+      "hardwood_bench",
+      1
+     ]
+    ],
+    "badge": "bridge_oath"
+   },
+   "act": 3,
+   "project": "silverfell_bridge",
+   "fragment": 3,
+   "after": "act2"
+  },
+  {
+   "key": "bounty_foundation",
+   "kind": "BOUNTY",
+   "giver": "mayor_bramble",
+   "minRank": 1,
+   "title": "Stones for the Barn",
+   "steps": [
+    {
+     "kind": "CONTRIBUTE",
+     "project": "grand_barn",
+     "e": 40
+    }
+   ],
+   "reward": {
+    "xp": 80,
+    "marks": 20
+   },
+   "week": 1,
+   "note": "the bounty for the first week after public opening"
+  }
+ ],
+ "fallback": [
+  {
+   "key": "fallback_errand_1",
+   "kind": "ERRAND",
+   "giver": "hesper",
+   "minRank": 1,
+   "steps": [
+    {
+     "kind": "DELIVER",
+     "item": "bread",
+     "qty": 2
+    }
+   ],
+   "reward": {
+    "factorBps": 11000
+   },
+   "title": null
+  },
+  {
+   "key": "fallback_errand_2",
+   "kind": "ERRAND",
+   "giver": "dorrit",
+   "minRank": 1,
+   "steps": [
+    {
+     "kind": "DELIVER",
+     "item": "flour",
+     "qty": 3
+    }
+   ],
+   "reward": {
+    "factorBps": 11000
+   },
+   "title": null
+  },
+  {
+   "key": "fallback_errand_3",
+   "kind": "ERRAND",
+   "giver": "wren",
+   "minRank": 1,
+   "steps": [
+    {
+     "kind": "DELIVER",
+     "item": "plank",
+     "qty": 4
+    }
+   ],
+   "reward": {
+    "factorBps": 11000
+   },
+   "title": null
+  },
+  {
+   "key": "fallback_errand_4",
+   "kind": "ERRAND",
+   "giver": "sage_mallow",
+   "minRank": 1,
+   "steps": [
+    {
+     "kind": "DELIVER",
+     "item": "cut_stone",
+     "qty": 4
+    }
+   ],
+   "reward": {
+    "factorBps": 11000
+   },
+   "title": null
+  },
+  {
+   "key": "fallback_errand_5",
+   "kind": "ERRAND",
+   "giver": "hesper",
+   "minRank": 1,
+   "steps": [
+    {
+     "kind": "DELIVER",
+     "item": "copper_ingot",
+     "qty": 2
+    }
+   ],
+   "reward": {
+    "factorBps": 11000
+   },
+   "title": null
+  },
+  {
+   "key": "fallback_errand_6",
+   "kind": "ERRAND",
+   "giver": "dorrit",
+   "minRank": 1,
+   "steps": [
+    {
+     "kind": "DELIVER",
+     "item": "cloth",
+     "qty": 2
+    },
+    {
+     "kind": "DELIVER",
+     "item": "rope",
+     "qty": 1
+    }
+   ],
+   "reward": {
+    "factorBps": 11000
+   },
+   "title": null
+  },
+  {
+   "key": "fallback_errand_7",
+   "kind": "ERRAND",
+   "giver": "wren",
+   "minRank": 1,
+   "steps": [
+    {
+     "kind": "DELIVER",
+     "item": "carrot_soup",
+     "qty": 1
+    },
+    {
+     "kind": "DELIVER",
+     "item": "wheat",
+     "qty": 6
+    }
+   ],
+   "reward": {
+    "factorBps": 11000
+   },
+   "title": null
+  },
+  {
+   "key": "fallback_errand_8",
+   "kind": "ERRAND",
+   "giver": "sage_mallow",
+   "minRank": 1,
+   "steps": [
+    {
+     "kind": "DELIVER",
+     "item": "brick",
+     "qty": 3
+    },
+    {
+     "kind": "DELIVER",
+     "item": "coal",
+     "qty": 3
+    }
+   ],
+   "reward": {
+    "factorBps": 11000
+   },
+   "title": null
+  },
+  {
+   "key": "fallback_errand_9",
+   "kind": "ERRAND",
+   "giver": "hesper",
+   "minRank": 1,
+   "steps": [
+    {
+     "kind": "DELIVER",
+     "item": "potion_base",
+     "qty": 2
+    }
+   ],
+   "reward": {
+    "factorBps": 11000
+   },
+   "title": null
+  },
+  {
+   "key": "fallback_errand_10",
+   "kind": "ERRAND",
+   "giver": "dorrit",
+   "minRank": 1,
+   "steps": [
+    {
+     "kind": "DELIVER",
+     "item": "wood",
+     "qty": 8
+    },
+    {
+     "kind": "DELIVER",
+     "item": "stone",
+     "qty": 8
+    }
+   ],
+   "reward": {
+    "factorBps": 11000
+   },
+   "title": null
+  },
+  {
+   "key": "fallback_errand_11",
+   "kind": "ERRAND",
+   "giver": "wren",
+   "minRank": 1,
+   "steps": [
+    {
+     "kind": "DELIVER",
+     "item": "berry",
+     "qty": 6
+    },
+    {
+     "kind": "DELIVER",
+     "item": "herb",
+     "qty": 4
+    }
+   ],
+   "reward": {
+    "factorBps": 11000
+   },
+   "title": null
+  },
+  {
+   "key": "fallback_errand_12",
+   "kind": "ERRAND",
+   "giver": "sage_mallow",
+   "minRank": 8,
+   "steps": [
+    {
+     "kind": "DELIVER",
+     "item": "nails",
+     "qty": 10
+    }
+   ],
+   "reward": {
+    "factorBps": 11000
+   },
+   "title": null
+  },
+  {
+   "key": "fallback_bounty",
+   "kind": "BOUNTY",
+   "giver": "mayor_bramble",
+   "minRank": 1,
+   "steps": [
+    {
+     "kind": "CONTRIBUTE",
+     "project": "current",
+     "e": 60
+    }
+   ],
+   "reward": {
+    "xp": 80,
+    "marks": 20
+   },
+   "title": "Hands for the Valley"
+  }
+ ]
+}

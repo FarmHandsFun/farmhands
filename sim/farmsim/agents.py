@@ -46,6 +46,7 @@ class Agent:
             if s.item and s.ready_t <= g.t:
                 g.collect(ch, i)
         g.refill_board(ch)
+        g.refill_bulk(ch)
         g.refresh_errands(ch)
         g.learn_unlocked(ch)
         self._use_rares()
@@ -53,13 +54,18 @@ class Agent:
         needs = self._needs()
         self._process(needs)
         self._deliver()
+        self._quest_work()
         self._donate()
         self._upgrades()
         self._decorate()
         self._eat()
         if ch.rank >= g.p.market_rank:
+            g.market_day(ch)
+            if ch.market_day == 1:
+                self._market_day(needs)
             self._buy(needs)
             self._sell(needs)
+            g.market_day(ch)
         self._npc_invest()
         self._relieve_pack(needs)
         if ch.marks < 15:
@@ -106,6 +112,8 @@ class Agent:
         if b and self.pol.produce_for_project:
             for k in b["items"]:
                 add(k, max(1, round(self.pol.produce_for_project / len(b["items"]) / g.E(k))))
+        for k, q in self._quest_needs().items():
+            add(k, q, True)   # quest goods are worth buying from the NPC shop too
         food = sum(q for k, q in ch.pack.items() if g.cat.items[k].food)
         if food < 2:
             add("bread", 2)
@@ -234,6 +242,40 @@ class Agent:
         if self._pack_pressure() > 0.8 and g.rng.random() < self.pol.upgrade:
             g.upgrade_pack(ch)
 
+    def _quest_needs(self) -> dict[str, int]:
+        """Items the current main-path step needs (gathered, crafted, delivered or donated)."""
+        g, ch = self.g, self.ch
+        qs = g.main_quests()
+        if ch.quest_idx >= len(qs) or not g.quest_available(ch, qs[ch.quest_idx]):
+            return {}
+        raw = qs[ch.quest_idx]["steps"][ch.quest_step]
+        step = g.step_spec(ch, raw)
+        if raw["kind"] == "CRAFT":
+            r = g.cat.recipes[step["recipe"]]
+            return {k: q * step["qty"] for k, q in r.inputs}
+        if raw["kind"] == "DELIVER":
+            return {step["item"]: step["qty"]}
+        if raw["kind"] == "CONTRIBUTE" and g.bundle:
+            k = min(g.bundle["items"], key=g.E)
+            return {k: max(1, round(step["e"] / g.E(k)))}
+        return {}
+
+    def _quest_work(self) -> None:
+        g, ch = self.g, self.ch
+        qs = g.main_quests()
+        if ch.quest_idx < len(qs) and g.quest_available(ch, qs[ch.quest_idx]):
+            raw = qs[ch.quest_idx]["steps"][ch.quest_step]
+            step = g.step_spec(ch, raw)
+            if raw["kind"] == "CRAFT":
+                g.craft(ch, step["recipe"], step["qty"])
+            elif raw["kind"] == "CONTRIBUTE" and g.bundle and g.project and g.project["key"] == step["project"]:
+                left = step["e"] - (ch.contributed.get(step["project"], 0) - ch.quest_snap.get("contrib", 0))
+                for k in g.bundle["items"]:
+                    if left <= 0:
+                        break
+                    left -= g.donate(ch, k, min(ch.pack.get(k, 0), max(1, round(left / g.E(k))))) * g.E(k)
+        g.advance_quest(ch)
+
     def _decorate(self) -> None:
         g, ch = self.g, self.ch
         if g.rng.random() > self.pol.decor or len(ch.decor) >= g.decor_plots(ch):
@@ -247,6 +289,10 @@ class Agent:
                    if r.key in ch.known and g.cat.items[r.out].decor and r.out != "crate"]
         for key in sorted(options, key=lambda k: -g.cat.items[k].decor["charm"] / g.E(k)):
             if g.craft(ch, key):
+                g.place_decor(ch, key)
+                return
+        for key in g.pim_offer():
+            if ch.marks > 300 and len(ch.decor) < g.decor_plots(ch) and g.pim_buy(ch, key):
                 g.place_decor(ch, key)
                 return
         if ch.rank >= g.p.market_rank and self.pol.decor >= 0.8:
@@ -265,8 +311,9 @@ class Agent:
 
     def _use_rares(self) -> None:
         g, ch = self.g, self.ch
-        while ch.has("recipe_scroll") and g.rng.random() < 0.7:
-            g.read_scroll(ch)
+        for k in [k for k, q in ch.pack.items() if q > 0 and k in g.cat.teaches]:
+            if g.rng.random() < 0.7:
+                g.read_scroll(ch, k)
         if ch.has("ancient_amber") and g.rng.random() < 0.5:
             g.burn_items(ch, "ancient_amber", 1, "archive")
 
@@ -298,6 +345,26 @@ class Agent:
             if (self.pol.optimize and g.market.open_orders(ch, k) == 0 and missing * it.E >= MIN_LISTING_E
                     and g.burn_marks(ch, g.p.listing_marks, "listing")):
                 g.market.place(ch, k, True, ch.v * it.E * g.rng.uniform(0.7, pay_mult), missing, g.t)
+
+    def _market_day(self, needs: dict[str, int]) -> None:
+        """The quest asks for one sale and one purchase; Keepers do the smallest trade that counts."""
+        g, ch = self.g, self.ch
+        if ch.sell_fills == ch.market_day_snap[1]:
+            spare = [k for k, q in ch.pack.items() if q - needs.get(k, 0) > 0 and g.cat.items[k].tradable]
+            for k in sorted(spare, key=g.E):
+                bid = g.market.book(k).best_bid()
+                if bid and bid >= ch.v * g.E(k) * g.p.f.value:
+                    if g.market.place(ch, k, False, bid, 1, g.t, ioc=True):
+                        break
+            else:
+                if spare and g.market.open_orders(ch, spare[0]) == 0 and g.burn_marks(ch, g.p.listing_marks, "listing"):
+                    k = min(spare, key=g.E)
+                    g.market.place(ch, k, False, ch.v * g.E(k) * 1.0, 1, g.t)
+        if ch.buy_fills == ch.market_day_snap[0]:
+            asks = [(b.best_ask() / g.E(k), k) for k, b in g.market.books.items() if b.best_ask() and g.cat.items[k].tradable]
+            for ratio, k in sorted(asks):
+                if ratio <= ch.v * g.p.c.value and g.market.place(ch, k, True, g.market.book(k).best_ask(), 1, g.t, ioc=True):
+                    break
 
     def _npc_invest(self) -> None:
         """Upgrades and tools are worth paying the NPC ceiling for when the market can't supply them."""

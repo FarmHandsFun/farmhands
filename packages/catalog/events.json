@@ -12,7 +12,8 @@
   "shop": {
    "decor": "rain_barrel",
    "tickets": 60
-  }
+  },
+  "ticketItem": "ticket_rainy_week"
  },
  {
   "key": "bloom_festival",
@@ -25,7 +26,8 @@
   "shop": {
    "decor": "bloom_arch",
    "tickets": 60
-  }
+  },
+  "ticketItem": "ticket_bloom_festival"
  },
  {
   "key": "harvest_moon_fair",
@@ -38,7 +40,8 @@
   "shop": {
    "decor": "moon_lantern",
    "tickets": 60
-  }
+  },
+  "ticketItem": "ticket_harvest_moon_fair"
  },
  {
   "key": "deep_vein_rumble",
@@ -53,7 +56,8 @@
   "shop": {
    "decor": "geode_lamp",
    "tickets": 60
-  }
+  },
+  "ticketItem": "ticket_deep_vein_rumble"
  },
  {
   "key": "whisperwood_wakes",
@@ -66,7 +70,8 @@
   "shop": {
    "decor": "firefly_jar",
    "tickets": 60
-  }
+  },
+  "ticketItem": "ticket_whisperwood_wakes"
  },
  {
   "key": "peddlers_caravan",
@@ -74,7 +79,8 @@
   "shop": {
    "decor": "caravan_rug",
    "tickets": 60
-  }
+  },
+  "ticketItem": "ticket_peddlers_caravan"
  },
  {
   "key": "founders_day",
@@ -84,7 +90,8 @@
   "shop": {
    "decor": "founders_plaque",
    "tickets": 60
-  }
+  },
+  "ticketItem": "ticket_founders_day"
  },
  {
   "key": "frost_snap",
@@ -97,6 +104,7 @@
   "shop": {
    "decor": "snow_doll",
    "tickets": 60
-  }
+  },
+  "ticketItem": "ticket_frost_snap"
  }
 ]

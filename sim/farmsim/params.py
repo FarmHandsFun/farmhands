@@ -77,6 +77,7 @@ class Params:
     # Permanent project effects
     growth_bonus: float = 0.05            # Grand Barn: crops grow 5% faster
     water_power: float = 0.10             # Old Mill: +10% Flour & Plank processing output
+    highland_road: float = 0.15           # Silverfell Bridge: Silverfell crops/veins/stands 15% faster
 
     # Market (ECONOMY §10)
     market_fee: float = 0.025

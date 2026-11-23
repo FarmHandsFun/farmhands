@@ -31,10 +31,10 @@
       ]
      },
      "kappa": {
-      "cut_stone": 1.5621,
-      "brick": 1.4202
+      "cut_stone": 1.2864,
+      "brick": 1.1696
      },
-     "note": "\u03ba = pessimistic calibration \u00d7 0.85 safety margin (hackathon judging window)"
+     "note": "\u03ba = pessimistic calibration \u00d7 0.7. Lower \u03ba does not help further: in a casual-heavy launch the bottleneck is Miners producing and donating Cut Stone/Brick, not the requirement."
     },
     {
      "key": "walls",
@@ -56,8 +56,8 @@
       ]
      },
      "kappa": {
-      "plank": 0.6277,
-      "nails": 1.2923
+      "plank": 10.9845,
+      "nails": 22.6147
      }
     },
     {
@@ -80,8 +80,8 @@
       ]
      },
      "kappa": {
-      "hardwood_beam": 0.0118,
-      "rope": 0.0057
+      "hardwood_beam": 3.7129,
+      "rope": 1.7935
      }
     },
     {
@@ -100,8 +100,8 @@
       ]
      },
      "kappa": {
-      "bread": 0.5908,
-      "flour": 1.2408
+      "bread": 1.1,
+      "flour": 2.3102
      }
     }
    ],
@@ -134,8 +134,8 @@
       ]
      },
      "kappa": {
-      "cut_stone": 10.2507,
-      "plank": 14.6439
+      "cut_stone": 19.4497,
+      "plank": 27.7853
      }
     },
     {
@@ -154,8 +154,8 @@
       ]
      },
      "kappa": {
-      "hardwood_beam": 1.9838,
-      "iron_ingot": 1.7358
+      "hardwood_beam": 2.0427,
+      "iron_ingot": 1.7873
      }
     },
     {
@@ -169,8 +169,8 @@
       "recipe": "silver_chandelier"
      },
      "kappa": {
-      "silver_ingot": 0.7645,
-      "seed_oil": 0.8687
+      "silver_ingot": 0.8309,
+      "seed_oil": 0.9442
      }
     },
     {
@@ -189,8 +189,8 @@
       ]
      },
      "kappa": {
-      "cloth": 2.0957,
-      "beeswax": 2.2569
+      "cloth": 2.7815,
+      "beeswax": 2.9954
      }
     }
    ],
@@ -203,6 +203,92 @@
     "garden_waterwheel"
    ],
    "goldDecor": "miniature_mill"
+  },
+  {
+   "key": "silverfell_bridge",
+   "name": "Silverfell Bridge",
+   "bundles": [
+    {
+     "key": "footings",
+     "items": [
+      "cut_stone",
+      "iron_ingot"
+     ],
+     "targetDays": 6,
+     "reward": {
+      "items": [
+       [
+        "repair_kit",
+        2
+       ]
+      ]
+     },
+     "kappa": {
+      "cut_stone": 2.9714,
+      "iron_ingot": 1.8571
+     }
+    },
+    {
+     "key": "spans",
+     "items": [
+      "hardwood_beam",
+      "nails"
+     ],
+     "targetDays": 7,
+     "reward": {
+      "items": [
+       [
+        "pumpkin_stew",
+        2
+       ]
+      ]
+     },
+     "kappa": {
+      "hardwood_beam": 7.5379,
+      "nails": 31.0385
+     }
+    },
+    {
+     "key": "railings",
+     "items": [
+      "rope",
+      "silver_ingot"
+     ],
+     "targetDays": 7,
+     "reward": {
+      "recipe": "lantern"
+     },
+     "kappa": {
+      "rope": 1.7954,
+      "silver_ingot": 2.0826
+     }
+    },
+    {
+     "key": "lights",
+     "items": [
+      "copper_ingot",
+      "beeswax"
+     ],
+     "targetDays": 7,
+     "reward": {
+      "items": [
+       [
+        "honey_cake",
+        2
+       ]
+      ]
+     },
+     "kappa": {
+      "copper_ingot": 1.4733,
+      "beeswax": 1.5867
+     }
+    }
+   ],
+   "unlocks": [
+    "HIGHLAND_ROAD"
+   ],
+   "recipes": [],
+   "goldBadge": "silverfell_bridge_gold"
   }
  ]
 }
