@@ -89,7 +89,7 @@ contract DropsTest is GameFixture {
     }
 
     /// @dev A DropFound for one of the per-recipe scrolls (ids 89-98), never the "any scroll" placeholder.
-    function _assertScrollFound() internal {
+    function _assertScrollFound() internal view {
         bytes32 sig = keccak256("DropFound(uint32,uint16)");
         bool found;
         Vm.Log[] memory logs = vm.getRecordedLogs(); // reading the logs clears them, so read once

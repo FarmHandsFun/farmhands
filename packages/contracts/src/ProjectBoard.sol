@@ -36,6 +36,8 @@ contract ProjectBoard is Initializable, AccessControlUpgradeable, PausableUpgrad
     uint256 public constant BRONZE = 200_000; // milli-E contributed to one project
     uint256 public constant SILVER = 1_000_000;
     uint256 public constant GOLD = 5_000_000;
+    uint256 public constant BUNDLE_MAX_REWARD_E = 200_000; // milli-E of a bundle's item pack, plain classes only
+    uint256 public constant GOLD_DECOR_MAX_E = 200_000; // the Gold contributors' exclusive decor
 
     CharacterRegistry public immutable characters;
     IGameItems public immutable gameItems;
@@ -141,7 +143,17 @@ contract ProjectBoard is Initializable, AccessControlUpgradeable, PausableUpgrad
                 if ((b.items[k] == 0) != (b.kappaMilli[k] == 0)) revert BadProject();
                 if (b.items[k] != 0 && !itemRegistry.exists(b.items[k])) revert BadProject();
             }
+            uint256 e;
+            for (uint256 k; k < 2; ++k) {
+                if (b.rewardItems[k] != 0) e += itemRegistry.rewardE(b.rewardItems[k], b.rewardQty[k]);
+            }
+            if (e > BUNDLE_MAX_REWARD_E) revert BadProject();
             _bundles.push(b);
+        }
+        if (p.goldDecor != 0) {
+            if (itemRegistry.details(p.goldDecor).charm == 0 || itemRegistry.item(p.goldDecor).energyMilli > GOLD_DECOR_MAX_E) {
+                revert BadProject();
+            }
         }
         _projects.push(p);
         // forge-lint: disable-next-line(unsafe-typecast) a handful of projects

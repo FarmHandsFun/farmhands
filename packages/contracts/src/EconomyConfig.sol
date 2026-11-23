@@ -302,6 +302,8 @@ contract EconomyConfig is AccessControl, IMarketConfig {
         if (!_isClass(e.ticketItem, IItemRegistry.ItemClass.TICKET) || !_isClass(e.shopDecor, IItemRegistry.ItemClass.DECOR)) {
             revert BadEvent();
         }
+        // one ticket = 1E of event-order work, so limited decor never costs less than the work it embodies
+        if (uint256(e.shopPrice) * 1000 < items.item(e.shopDecor).energyMilli) revert BadEvent();
         ticketUsed[e.ticketItem] = true;
         _events.push(e);
         // forge-lint: disable-next-line(unsafe-typecast) catalog never reaches 65,535 events

@@ -168,7 +168,7 @@ contract BoardTest is GameFixture {
         uint16[] memory w = new uint16[](1);
         uint8[] memory r = new uint8[](1);
         (ids[0], w[0]) = (WHEAT, 10_000);
-        vm.prank(owner); // the catalog admin
+        vm.prank(admin); // the order pool pays Marks, so only the timelock may extend it
         vm.expectRevert(abi.encodeWithSelector(Board.BadPoolItem.selector, WHEAT));
         board.addPoolItems(ids, w, r); // already in the pool
         vm.prank(alice);

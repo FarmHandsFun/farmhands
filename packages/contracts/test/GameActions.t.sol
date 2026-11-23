@@ -328,8 +328,8 @@ contract GameActionsTest is GameFixture {
         game.addGatherBonus(cycle, FARMER, 500); // Grand Barn: crops grow 5% faster
         game.addGatherBonus(region, 1, 1_500); // Highland Road: Silverfell 15% faster (no effect on Loamwick wheat)
         game.addGatherBonus(yield_, FARMER, 1_000); // a future project: +10% Farmer yield
-        vm.expectRevert(GameActions.BadAmount.selector);
-        game.addGatherBonus(cycle, FARMER, 4_501); // never past −50%
+        game.addGatherBonus(cycle, FARMER, 9_000); // past −50%: clamped, never reverted
+        assertEq(game.gatherBonus(cycle, FARMER), 5_000);
         vm.expectRevert(GameActions.BadAmount.selector);
         game.addGatherBonus(3, FARMER, 1); // unknown kind
         vm.stopPrank();
@@ -342,7 +342,7 @@ contract GameActionsTest is GameFixture {
         vm.warp(block.timestamp + 120);
         vm.prank(alice);
         game.work(_op(0, 3, WHEAT));
-        assertEq(game.slotOf(a, 0).readyAt, block.timestamp + 14_400 * 95 / 100, "Farmer cycles -5%, region 0 untouched");
+        assertEq(game.slotOf(a, 0).readyAt, block.timestamp + 14_400 / 2, "Farmer cycles -50% at the cap, region 0 untouched");
     }
 
     // ------------------------------------------------------------------ admin

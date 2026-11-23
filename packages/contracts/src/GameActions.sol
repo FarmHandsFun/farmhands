@@ -240,7 +240,7 @@ contract GameActions is Initializable, AccessControlUpgradeable, PausableUpgrade
             if (op.slot >= s.workSlots) revert BadSlot(op.slot);
             if (op.action & COLLECT != 0 && _collect(c.id, op.slot, op.action == COLLECT)) ++collected;
             if (op.action & START != 0) {
-                uint32 cost = _start(c, s, op.slot, op.item, ember);
+                uint32 cost = _start(c, op.slot, op.item, ember);
                 if (cost == 0) emit ActionSkipped(c.id, op.slot, op.item);
                 ember -= cost;
                 xp += cost;
@@ -309,7 +309,7 @@ contract GameActions is Initializable, AccessControlUpgradeable, PausableUpgrade
     }
 
     /// @return cost milli-Ember spent, 0 when skipped for lack of Ember
-    function _start(Ctx memory c, CharState storage s, uint8 slot, uint16 item, uint32 ember) private returns (uint32 cost) {
+    function _start(Ctx memory c, uint8 slot, uint16 item, uint32 ember) private returns (uint32 cost) {
         Slot storage sl = _slots[c.id][slot];
         if (sl.item != 0) revert SlotBusy(slot);
         IItemRegistry.Item memory it = itemRegistry.item(item);
@@ -420,10 +420,12 @@ contract GameActions is Initializable, AccessControlUpgradeable, PausableUpgrade
     }
 
     /// @notice A permanent numeric gather bonus from a finished project, as data: new projects never need a new
-    ///         GameActions. Bonuses of one kind and key add up, capped at 50%.
+    ///         GameActions. Bonuses of one kind and key add up and stop at 50%; past it they are clamped, never
+    ///         reverted, so a project's last donation can always complete it.
     function addGatherBonus(uint8 kind, uint8 key, uint16 bps) external onlyRole(PROJECT_ROLE) {
+        if (kind > BONUS_PROF_YIELD) revert BadAmount();
         uint256 total = uint256(gatherBonus[kind][key]) + bps;
-        if (kind > BONUS_PROF_YIELD || total > MAX_GATHER_BONUS_BPS) revert BadAmount();
+        if (total > MAX_GATHER_BONUS_BPS) total = MAX_GATHER_BONUS_BPS;
         // forge-lint: disable-next-line(unsafe-typecast) ≤ MAX_GATHER_BONUS_BPS
         gatherBonus[kind][key] = uint16(total);
         emit GatherBonusAdded(kind, key, bps);

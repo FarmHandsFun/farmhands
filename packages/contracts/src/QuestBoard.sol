@@ -8,7 +8,10 @@ import {Initializable} from "@openzeppelin/contracts-upgradeable/proxy/utils/Ini
 import {CharacterRegistry} from "./CharacterRegistry.sol";
 import {EconomyConfig} from "./EconomyConfig.sol";
 import {RecipeBook} from "./RecipeBook.sol";
-import {QuestBook} from "./QuestBook.sol";
+import {
+    QuestBook, TUTORIAL, MAIN, BOUNTY, ERRAND, CHAIN, GATHER, CRAFT, DELIVER, CONTRIBUTE, VISIT, EAT, ORDER_DELIVER,
+    MARKET_SELL, MARKET_BUY
+} from "./QuestBook.sol";
 import {IGameItems} from "./interfaces/IGameItems.sol";
 import {IItemRegistry} from "./interfaces/IItemRegistry.sol";
 
@@ -50,22 +53,6 @@ contract QuestBoard is Initializable, AccessControlUpgradeable, PausableUpgradea
     uint256 public constant CHAIN_COOLDOWN = 1 days;
     uint256 public constant LAUNCH_BUDGET_BASE = 45_000 * 7; // milli-Marks per head per week before any history
 
-    // QuestBook kinds (constants, so no call per check)
-    uint8 private constant TUTORIAL = 0;
-    uint8 private constant MAIN = 1;
-    uint8 private constant BOUNTY = 2;
-    uint8 private constant ERRAND = 3;
-    uint8 private constant CHAIN = 4;
-    uint8 private constant GATHER = 0;
-    uint8 private constant CRAFT = 1;
-    uint8 private constant DELIVER = 2;
-    uint8 private constant CONTRIBUTE = 3;
-    uint8 private constant VISIT = 4;
-    uint8 private constant EAT = 5;
-    uint8 private constant ORDER_DELIVER = 6;
-    uint8 private constant MARKET_SELL = 7;
-    uint8 private constant MARKET_BUY = 8;
-
     CharacterRegistry public immutable characters;
     IGameItems public immutable gameItems;
     IItemRegistry public immutable itemRegistry;
@@ -83,6 +70,7 @@ contract QuestBoard is Initializable, AccessControlUpgradeable, PausableUpgradea
         bool done;
         uint8 project; // the project open at accept, for CONTRIBUTE to "current"
         uint40 acceptedAt;
+        uint32 doneDay; // errands: 1 + UTC day last finished (an errand can be done again on another day)
     }
 
     mapping(uint32 => mapping(uint16 => Progress)) private _progress;
@@ -144,7 +132,7 @@ contract QuestBoard is Initializable, AccessControlUpgradeable, PausableUpgradea
         QuestBook.Quest memory q = book.quest(questId);
         if (q.kind < BOUNTY) revert NotAvailable(questId);
         Progress storage p = _progress[id][questId];
-        if (p.active || p.done || !_open(id, questId, q)) revert NotAvailable(questId);
+        if (p.active || p.done || p.doneDay == block.timestamp / 1 days + 1 || !_open(id, questId, q)) revert NotAvailable(questId);
         if (q.kind == ERRAND) {
             uint16[2] memory o = book.offers(id);
             if (o[0] != questId && o[1] != questId) revert NotAvailable(questId);
@@ -267,6 +255,7 @@ contract QuestBoard is Initializable, AccessControlUpgradeable, PausableUpgradea
     }
 
     function _begin(uint32 id, uint16 questId, Progress storage p) private {
+        p.step = 0; // a repeated errand starts over
         p.active = true;
         p.acceptedAt = uint40(block.timestamp);
         p.project = projects.activeProject();
@@ -321,7 +310,9 @@ contract QuestBoard is Initializable, AccessControlUpgradeable, PausableUpgradea
         uint8 prof
     ) private {
         p.active = false;
-        p.done = true;
+        // errands come back on other days (the fallback list must last through a long Mayor outage)
+        if (q.kind == ERRAND) p.doneDay = uint32(block.timestamp / 1 days + 1);
+        else p.done = true;
         if (q.kind >= BOUNTY) {
             --logCount[id];
             if (q.kind == CHAIN) --chainCount[id];

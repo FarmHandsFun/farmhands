@@ -205,6 +205,9 @@ contract ProjectBoardTest is GameFixture {
         vm.expectRevert();
         projects.addProject(p, none);
         vm.prank(owner);
+        vm.expectRevert(); // projects pay rewards: the owner alone can't add them
+        projects.addProject(p, none);
+        vm.prank(admin);
         vm.expectRevert(ProjectBoard.BadProject.selector);
         projects.addProject(p, none);
         vm.prank(alice);

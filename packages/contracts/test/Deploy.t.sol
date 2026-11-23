@@ -31,8 +31,19 @@ contract DeployTest is GameFixture {
         assertTrue(game.hasRole(game.GUARDIAN_ROLE(), owner));
         assertTrue(items.hasRole(items.GUARDIAN_ROLE(), owner));
         assertTrue(cfg.hasRole(cfg.GUARDIAN_ROLE(), owner));
+        // the owner can never mint, directly or through content that pays rewards
+        assertFalse(items.hasRole(items.MINTER_ROLE(), owner), "no mint button for the owner");
+        assertFalse(questBook.hasRole(questBook.CATALOG_ROLE(), owner));
+        assertFalse(projects.hasRole(projects.CATALOG_ROLE(), owner));
+        assertFalse(board.hasRole(board.CATALOG_ROLE(), owner));
+        assertFalse(drops.hasRole(drops.CATALOG_ROLE(), owner));
+        assertFalse(cfg.hasRole(cfg.CATALOG_ADMIN_ROLE(), owner));
+        assertTrue(questBook.hasRole(questBook.CATALOG_ROLE(), admin), "paying content goes through the timelock");
+        assertTrue(projects.hasRole(projects.CATALOG_ROLE(), admin));
+        // catalog roles that cannot create value stay with the owner: items, recipes (E-checked), Pim's stock
         assertTrue(reg.hasRole(reg.CATALOG_ADMIN(), owner));
-        assertTrue(board.hasRole(board.CATALOG_ROLE(), owner));
+        assertTrue(book.hasRole(book.CATALOG_ADMIN(), owner));
+        assertTrue(shop.hasRole(shop.CATALOG_ROLE(), owner));
         assertTrue(cfg.hasRole(cfg.ECONOMY_ROLE(), mayor));
         assertEq(d.timelock.getMinDelay(), 48 hours);
     }

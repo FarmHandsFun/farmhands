@@ -26,7 +26,8 @@ import {IItemRegistry} from "../src/interfaces/IItemRegistry.sol";
 
 /// @notice The whole deployment, shared by script/Deploy.s.sol and the test fixture, so every test runs on the
 ///         exact wiring that ships. Runs as `owner` (broadcast or prank) and ends with the owner holding only
-///         GUARDIAN (pause/freeze) and CATALOG (append-only) roles; everything else belongs to the 48h timelock.
+///         GUARDIAN (pause/freeze) and the catalog roles that cannot create value (new items, recipes, Pim stock).
+///         Everything else, including any content that pays rewards, belongs to the 48h timelock.
 abstract contract DeployBase is CommonBase {
     // item and badge ids from packages/catalog (checked against deploy-catalog.json in the tests)
     uint16 internal constant BREAD = 49;
@@ -271,6 +272,21 @@ abstract contract DeployBase is CommonBase {
         bytes32 fee = d.items.FEE_ADMIN_ROLE();
         d.items.grantRole(fee, tl);
         d.items.renounceRole(fee, owner);
+        // content that pays out (quests, projects, order pool, scroll drops, events): only after a public 48h delay
+        (IAccessControl[5] memory paying, bytes32[5] memory roles) = (
+            [
+                IAccessControl(address(d.questBook)), IAccessControl(address(d.projects)), IAccessControl(address(d.board)),
+                IAccessControl(address(d.drops)), IAccessControl(address(d.cfg))
+            ],
+            [
+                d.questBook.CATALOG_ROLE(), d.projects.CATALOG_ROLE(), d.board.CATALOG_ROLE(), d.drops.CATALOG_ROLE(),
+                d.cfg.CATALOG_ADMIN_ROLE()
+            ]
+        );
+        for (uint256 i; i < paying.length; ++i) {
+            paying[i].grantRole(roles[i], tl);
+            paying[i].renounceRole(roles[i], owner);
+        }
         for (uint256 i; i < all.length; ++i) {
             all[i].grantRole(bytes32(0), tl);
             all[i].renounceRole(bytes32(0), owner);

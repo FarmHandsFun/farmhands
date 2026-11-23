@@ -7,6 +7,22 @@ import {Initializable} from "@openzeppelin/contracts-upgradeable/proxy/utils/Ini
 import {RecipeBook} from "./RecipeBook.sol";
 import {IItemRegistry} from "./interfaces/IItemRegistry.sol";
 
+// Quest and step kinds, shared with QuestBoard (file-level so both read one source).
+uint8 constant TUTORIAL = 0;
+uint8 constant MAIN = 1;
+uint8 constant BOUNTY = 2;
+uint8 constant ERRAND = 3;
+uint8 constant CHAIN = 4;
+uint8 constant GATHER = 0;
+uint8 constant CRAFT = 1;
+uint8 constant DELIVER = 2;
+uint8 constant CONTRIBUTE = 3; // ref = project index, or 255 = the project open at accept
+uint8 constant VISIT = 4;
+uint8 constant EAT = 5;
+uint8 constant ORDER_DELIVER = 6;
+uint8 constant MARKET_SELL = 7;
+uint8 constant MARKET_BUY = 8;
+
 /// @title QuestBook
 /// @notice What quests exist (GDD §5, TECHSPEC §9): catalog content (tutorial, Founders' Path, fallback
 ///         quests) and the Mayor's errands, chains and bounties, inside fences. Append-only; QuestBoard plays them.
@@ -16,28 +32,16 @@ contract QuestBook is Initializable, AccessControlUpgradeable, UUPSUpgradeable {
     bytes32 public constant CATALOG_ROLE = keccak256("CATALOG_ROLE");
     bytes32 public constant QUEST_ROLE = keccak256("QUEST_ROLE"); // Mayor
 
-    uint8 public constant TUTORIAL = 0;
-    uint8 public constant MAIN = 1;
-    uint8 public constant BOUNTY = 2;
-    uint8 public constant ERRAND = 3;
-    uint8 public constant CHAIN = 4;
-
-    uint8 public constant GATHER = 0;
-    uint8 public constant CRAFT = 1;
-    uint8 public constant DELIVER = 2;
-    uint8 public constant CONTRIBUTE = 3; // ref = project index, or 255 = the project open at accept
-    uint8 public constant VISIT = 4;
-    uint8 public constant EAT = 5;
-    uint8 public constant ORDER_DELIVER = 6;
-    uint8 public constant MARKET_SELL = 7;
-    uint8 public constant MARKET_BUY = 8;
-
     uint256 public constant MAX_STEPS = 5;
     uint256 public constant ERRAND_MAX_E = 400_000; // milli-E
     uint256 public constant CHAIN_MAX_E = 1_600_000;
     uint256 public constant FACTOR_MAX_BPS = 12_000;
     uint256 public constant MAX_DURATION = 14 days;
     uint256 public constant ERRAND_OFFERS = 2;
+    // ceilings on what catalog content may pay (about 2× the largest reward in today's catalog)
+    uint256 public constant CATALOG_MAX_MARKS = 200_000; // milli-Marks
+    uint32 public constant CATALOG_MAX_XP = 1_000;
+    uint256 public constant CATALOG_MAX_ITEM_E = 150_000; // milli-E of reward items, plain classes only
 
     IItemRegistry public immutable itemRegistry;
     RecipeBook public immutable recipes;
@@ -89,8 +93,15 @@ contract QuestBook is Initializable, AccessControlUpgradeable, UUPSUpgradeable {
         _grantRole(QUEST_ROLE, mayor);
     }
 
-    /// @notice Catalog content: any kind, fixed rewards allowed (tutorial, Founders' Path, fallback quests).
+    /// @notice Catalog content: any kind, with fixed rewards under hard ceilings (tutorial, Founders' Path,
+    ///         fallback quests). Reward items must be plain goods: no rare finds, tools or scrolls.
     function addCatalogQuest(Quest calldata q, Step[] calldata s) external onlyRole(CATALOG_ROLE) returns (uint16) {
+        if (q.marksMilli > CATALOG_MAX_MARKS || q.xp > CATALOG_MAX_XP || q.factorBps > FACTOR_MAX_BPS) revert BadQuest();
+        uint256 e;
+        for (uint256 k; k < 2; ++k) {
+            if (q.rewardItems[k] != 0) e += itemRegistry.rewardE(q.rewardItems[k], q.rewardQty[k]);
+        }
+        if (e > CATALOG_MAX_ITEM_E) revert BadQuest();
         return _add(q, s);
     }
 

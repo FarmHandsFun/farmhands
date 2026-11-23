@@ -283,6 +283,10 @@ contract EconomyConfigTest is Test {
         vm.expectRevert(EconomyConfig.BadEvent.selector);
         cfg.addEvent(e);
         e = _event();
+        e.shopPrice = 59; // the decor is 60E: one ticket is 1E of work, so it can't sell for less
+        vm.expectRevert(EconomyConfig.BadEvent.selector);
+        cfg.addEvent(e);
+        e = _event();
         e.shopPrice = 0;
         vm.expectRevert(EconomyConfig.BadEvent.selector);
         cfg.addEvent(e);

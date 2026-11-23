@@ -87,6 +87,17 @@ contract ItemRegistry is IItemRegistry, AccessControl {
         return _drops[profession];
     }
 
+    /// @notice E of `qty` × `id` handed out as a content reward (quests, bundles). Reverts for what content may
+    ///         never give away: rare finds and showpieces (T3), tools, scrolls, tickets and Marks. Those only come
+    ///         from work, VRF drops and the market, so no catalog entry can create value out of nothing.
+    function rewardE(uint16 id, uint256 qty) external view returns (uint256) {
+        if (!exists(id)) revert UnknownItem(id);
+        ItemClass c = _items[id].class;
+        if (c != ItemClass.T0 && c != ItemClass.T1 && c != ItemClass.COMPONENT && c != ItemClass.FOOD && c != ItemClass.KIT
+            && c != ItemClass.DECOR) revert InvalidItem(id);
+        return uint256(_items[id].energyMilli) * qty;
+    }
+
     function exists(uint16 id) public view returns (bool) {
         return id != 0 && id <= itemCount;
     }

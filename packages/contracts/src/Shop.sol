@@ -69,7 +69,9 @@ contract Shop is Initializable, AccessControlUpgradeable, PausableUpgradeable, U
 
     function addPimStock(uint16[] calldata decor) external onlyRole(CATALOG_ROLE) {
         for (uint256 i; i < decor.length; ++i) {
-            if (!itemRegistry.exists(decor[i]) || itemRegistry.details(decor[i]).charm == 0) revert NotOffered(decor[i]);
+            if (!itemRegistry.exists(decor[i]) || itemRegistry.item(decor[i]).class != IItemRegistry.ItemClass.DECOR) {
+                revert NotOffered(decor[i]); // plain decor only: Pim never sells showpieces or rare finds
+            }
             _pimStock.push(decor[i]);
         }
     }

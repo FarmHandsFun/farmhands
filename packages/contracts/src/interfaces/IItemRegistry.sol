@@ -56,4 +56,5 @@ interface IItemRegistry {
     function drops(uint8 profession) external view returns (Drop[] memory);
     function itemCount() external view returns (uint16);
     function exists(uint16 id) external view returns (bool);
+    function rewardE(uint16 id, uint256 qty) external view returns (uint256);
 }

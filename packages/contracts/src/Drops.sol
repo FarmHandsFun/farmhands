@@ -50,6 +50,7 @@ contract Drops is Initializable, AccessControlUpgradeable, UUPSUpgradeable, Reen
     event RouterChanged(address router);
 
     error RefundFailed();
+    error NotAScroll(uint16 item);
 
     /// @custom:oz-upgrades-unsafe-allow constructor
     constructor(
@@ -138,6 +139,7 @@ contract Drops is Initializable, AccessControlUpgradeable, UUPSUpgradeable, Reen
 
     function addScrolls(uint16[] calldata scrolls) external onlyRole(CATALOG_ROLE) {
         for (uint256 i; i < scrolls.length; ++i) {
+            if (itemRegistry.item(scrolls[i]).class != IItemRegistry.ItemClass.SCROLL) revert NotAScroll(scrolls[i]);
             _scrolls.push(scrolls[i]);
         }
     }

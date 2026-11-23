@@ -33,6 +33,8 @@ contract Board is Initializable, AccessControlUpgradeable, PausableUpgradeable, 
     uint256 public constant BULK_E_MIN = 60_000;
     uint256 public constant BULK_E_MAX = 120_000;
     uint256 public constant EVENT_ORDER_E = 20_000;
+    uint256 public constant POOL_MAX_E = 60_000; // order goods are everyday goods, never rare finds
+    uint256 public constant MAX_POOL = 64; // each new order reads the whole pool: deliver stays ≤ ~660k gas
     uint256 private constant LN2_WAD = 693_147_180_559_945_309;
 
     // order slots: 0..5 Notice Board, 6 Quartermaster, 7..8 event
@@ -144,11 +146,13 @@ contract Board is Initializable, AccessControlUpgradeable, PausableUpgradeable, 
         onlyRole(CATALOG_ROLE)
     {
         if (items.length != weights.length || items.length != minRanks.length) revert BadAmount();
+        if (_pool.length + items.length > MAX_POOL) revert BadAmount();
         for (uint256 i; i < items.length; ++i) {
             uint16 id = items[i];
             if (_poolIndex[id] != 0 || weights[i] == 0 || !itemRegistry.exists(id)) revert BadPoolItem(id);
             IItemRegistry.Item memory it = itemRegistry.item(id);
             IItemRegistry.Details memory d = itemRegistry.details(id);
+            if (it.energyMilli > POOL_MAX_E) revert BadPoolItem(id);
             _pool.push(
                 PoolItem(
                     id, weights[i], minRanks[i], it.profession, it.class == IItemRegistry.ItemClass.T0, d.unlockKind, d.unlockValue,
