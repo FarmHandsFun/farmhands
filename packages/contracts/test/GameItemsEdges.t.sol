@@ -120,10 +120,6 @@ contract GameItemsEdgesTest is GameItemsBase {
         vm.expectRevert(GameItems.NothingToWithdraw.selector);
         gi.withdraw();
         vm.stopPrank();
-        uint64[] memory ids = new uint64[](1);
-        ids[0] = 42;
-        vm.expectRevert(GameItems.UnknownOrder.selector);
-        gi.purgeExpired(ids);
     }
 
     function test_failedWithdrawRevertsAndKeepsBalance() public {

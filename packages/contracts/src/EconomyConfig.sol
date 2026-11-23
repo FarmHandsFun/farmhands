@@ -3,6 +3,7 @@ pragma solidity 0.8.30;
 
 import {AccessControl} from "@openzeppelin/contracts/access/AccessControl.sol";
 import {IMarketConfig} from "./interfaces/IMarketConfig.sol";
+import {IItemRegistry} from "./interfaces/IItemRegistry.sol";
 
 /// @title EconomyConfig
 /// @notice Every tunable economy number, and the fences the Economy Guard (Mayor) must stay inside
@@ -85,6 +86,7 @@ contract EconomyConfig is AccessControl, IMarketConfig {
     }
 
     // ------------------------------------------------------------------ deploy-time configuration
+    IItemRegistry public immutable items; // the event catalog is append-only, so its item ids are checked here
     uint8 public immutable override marketRank;
     uint256 public immutable override minOrderValue;
     uint32 public immutable eventLength; // 7 days in production, shorter on staging (PRD OP-5)
@@ -97,6 +99,7 @@ contract EconomyConfig is AccessControl, IMarketConfig {
     Bounded[PARAM_COUNT] private _params;
     mapping(uint16 => uint32) private _orderWeight; // 0 = default (10,000)
     mapping(uint16 => uint32) private _orderWeightEpoch; // 1 + epoch of the last change
+    mapping(uint16 => bool) public ticketUsed; // one Festival Ticket item per event
     GuardMode public guardMode;
     bool public aiFrozen;
     EventDef[] private _events;
@@ -147,7 +150,14 @@ contract EconomyConfig is AccessControl, IMarketConfig {
         uint32 decorFeeBpsBase;
     }
 
-    constructor(address admin, address guardian, address mayor, DeployConfig memory d, InitialParams memory p) {
+    constructor(
+        address admin,
+        address guardian,
+        address mayor,
+        IItemRegistry items_,
+        DeployConfig memory d,
+        InitialParams memory p
+    ) {
         // ECONOMY §6: c_min ≥ m_max × b_max + 0.2, so no route "buy from the NPC → deliver" can profit.
         assert(uint256(C_MIN) * 10_000 >= uint256(M_MAX) * B_MAX + 2_000 * 10_000);
         _grantRole(DEFAULT_ADMIN_ROLE, admin);
@@ -156,6 +166,7 @@ contract EconomyConfig is AccessControl, IMarketConfig {
         _grantRole(GUARDIAN_ROLE, guardian);
         _grantRole(ECONOMY_ROLE, mayor);
 
+        items = items_;
         marketRank = d.marketRank;
         minOrderValue = d.minOrderValue;
         eventLength = d.eventLength;
@@ -282,9 +293,16 @@ contract EconomyConfig is AccessControl, IMarketConfig {
         if (e.foodBps < 10_000 || e.foodBps > FOOD_MAX_BPS) revert BadEvent();
         for (uint256 i; i < 2; ++i) {
             if ((e.boostItems[i] == 0) != (e.boostBps[i] == 0)) revert BadEvent();
-            if (e.boostItems[i] != 0 && !_effectOk(e.boostBps[i])) revert BadEvent();
+            if (e.boostItems[i] != 0 && (!_effectOk(e.boostBps[i]) || !items.exists(e.boostItems[i]))) revert BadEvent();
         }
-        if (e.ticketItem == 0 || e.shopDecor == 0 || e.shopPrice == 0) revert BadEvent();
+        for (uint256 i; i < 3; ++i) {
+            if (e.orderItems[i] != 0 && !items.exists(e.orderItems[i])) revert BadEvent();
+        }
+        if (e.shopPrice == 0 || ticketUsed[e.ticketItem]) revert BadEvent();
+        if (!_isClass(e.ticketItem, IItemRegistry.ItemClass.TICKET) || !_isClass(e.shopDecor, IItemRegistry.ItemClass.DECOR)) {
+            revert BadEvent();
+        }
+        ticketUsed[e.ticketItem] = true;
         _events.push(e);
         // forge-lint: disable-next-line(unsafe-typecast) catalog never reaches 65,535 events
         id = uint16(_events.length);
@@ -362,6 +380,10 @@ contract EconomyConfig is AccessControl, IMarketConfig {
     function _withinStep(uint32 from, uint32 to) private pure returns (bool) {
         uint256 diff = to >= from ? to - from : from - to;
         return diff * 10_000 <= uint256(from) * MAX_STEP_BPS;
+    }
+
+    function _isClass(uint16 id, IItemRegistry.ItemClass class) private view returns (bool) {
+        return items.exists(id) && items.item(id).class == class;
     }
 
     function _effectOk(uint16 bps) private pure returns (bool) {

@@ -220,11 +220,12 @@ contract GameItemsMarketTest is GameItemsBase {
         (uint64 id,) = _ask(alice, ORE, 2 * P, 10);
         uint64[] memory ids = new uint64[](1);
         ids[0] = id;
-        vm.expectRevert(GameItems.NotExpired.selector);
-        gi.purgeExpired(ids);
+        gi.purgeExpired(ids); // not expired yet: skipped
+        assertEq(gi.order(id).qty, 10);
         vm.warp(block.timestamp + 30 days);
         gi.purgeExpired(ids);
         assertEq(gi.packOf(alice, ORE), 5_000);
+        gi.purgeExpired(ids); // already gone: a racing keeper's batch still succeeds
     }
 
     function test_badHintReverts() public {

@@ -35,7 +35,9 @@ contract ItemRegistry is IItemRegistry, AccessControl {
             uint16 id = firstId + uint16(i);
             Item calldata it = items[i];
             bool isMarks = it.class == ItemClass.MARKS;
-            if (it.class == ItemClass.NONE || (isMarks != (id == MARKS_ID))) revert InvalidItem(id);
+            if (it.class == ItemClass.NONE || (isMarks != (id == MARKS_ID)) || it.profession > 3) revert InvalidItem(id);
+            // Festival Tickets are per event and lapse with it: never sold, never stacked in the Pack
+            if (it.class == ItemClass.TICKET && (it.tradable || it.npcBand || it.stack != 0)) revert InvalidItem(id);
             if (isMarks && (it.tradable || it.stack != 0)) revert InvalidItem(id);
             if (!isMarks && it.energyMilli == 0) revert InvalidItem(id);
             _items[id] = it;

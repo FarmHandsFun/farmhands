@@ -77,6 +77,25 @@ contract ItemRegistryTest is Test {
         vm.stopPrank();
     }
 
+    function test_rejectsBadProfessionAndTradableTickets() public {
+        vm.startPrank(admin);
+        reg.addItems(1, _one(_marks()));
+        IItemRegistry.Item memory it = _ore();
+        it.profession = 4;
+        vm.expectRevert(abi.encodeWithSelector(ItemRegistry.InvalidItem.selector, 2));
+        reg.addItems(2, _one(it));
+        IItemRegistry.Item memory t = IItemRegistry.Item(1000, 0, IItemRegistry.ItemClass.TICKET, 0, true, false);
+        vm.expectRevert(abi.encodeWithSelector(ItemRegistry.InvalidItem.selector, 2));
+        reg.addItems(2, _one(t));
+        t.tradable = false;
+        t.stack = 10;
+        vm.expectRevert(abi.encodeWithSelector(ItemRegistry.InvalidItem.selector, 2));
+        reg.addItems(2, _one(t));
+        t.stack = 0;
+        reg.addItems(2, _one(t));
+        vm.stopPrank();
+    }
+
     function test_unknownItemReverts() public {
         vm.expectRevert(abi.encodeWithSelector(ItemRegistry.UnknownItem.selector, 7));
         reg.item(7);

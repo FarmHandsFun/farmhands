@@ -515,7 +515,7 @@ class Game:
             ch.produced_by_day[self.day] += r.energy
             ch.craft_count[key] += 1
             out = self.cat.items[r.out]
-            if out.cls in ("T2", "T3"):
+            if out.cls in ("COMPONENT", "T3"):   # "T2/T3" in ECONOMY §12: crafting beyond basic processing
                 self.lb_add(ch, out.E * r.out_qty, "craft")
             if r.station == "processing":
                 self.add_xp(ch, prof=r.energy)

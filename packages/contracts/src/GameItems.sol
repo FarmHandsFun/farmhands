@@ -115,7 +115,6 @@ contract GameItems is AccessControl, ReentrancyGuard, IERC1155, IERC1155Metadata
     error WouldCross();
     error TooManyOpenOrders();
     error NotOrderOwner();
-    error NotExpired();
     error UnknownOrder();
     error InsufficientBalance(uint256 id, uint256 have, uint256 need);
     error FeeAboveCap();
@@ -311,12 +310,12 @@ contract GameItems is AccessControl, ReentrancyGuard, IERC1155, IERC1155Metadata
         _removeAndRefund(orderId, REMOVED_CANCELLED);
     }
 
-    /// @notice Anyone may clear expired orders; escrow goes back to each owner.
+    /// @notice Anyone may clear expired orders; escrow goes back to each owner. Ids already gone or not yet
+    ///         expired are skipped, so two keepers racing on the same batch both succeed.
     function purgeExpired(uint64[] calldata orderIds) external nonReentrant {
         for (uint256 i; i < orderIds.length; ++i) {
             Order storage o = _orders[orderIds[i]];
-            if (o.owner == address(0)) revert UnknownOrder();
-            if (o.expiry > block.timestamp) revert NotExpired();
+            if (o.owner == address(0) || o.expiry > block.timestamp) continue;
             _removeAndRefund(orderIds[i], REMOVED_EXPIRED);
         }
     }

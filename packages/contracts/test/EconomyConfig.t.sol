@@ -3,16 +3,32 @@ pragma solidity 0.8.30;
 
 import {Test} from "forge-std/Test.sol";
 import {EconomyConfig} from "../src/EconomyConfig.sol";
+import {ItemRegistry} from "../src/ItemRegistry.sol";
+import {IItemRegistry} from "../src/interfaces/IItemRegistry.sol";
 
 contract EconomyConfigTest is Test {
     EconomyConfig internal cfg;
+    ItemRegistry internal reg;
+    uint16 internal constant ORE = 2;
+    uint16 internal constant TICKET = 3;
+    uint16 internal constant DECOR = 4;
+    uint16 internal constant TICKET_2 = 5;
     address internal admin = makeAddr("admin");
     address internal guardian = makeAddr("guardian");
     address internal mayor = makeAddr("mayor");
 
     function setUp() public {
         vm.warp(1_800_000_000);
-        cfg = new EconomyConfig(admin, guardian, mayor, _deploy(), _initial());
+        reg = new ItemRegistry(admin, admin);
+        IItemRegistry.Item[] memory its = new IItemRegistry.Item[](5);
+        its[0] = IItemRegistry.Item(0, 0, IItemRegistry.ItemClass.MARKS, 0, false, false);
+        its[1] = IItemRegistry.Item(5000, 99, IItemRegistry.ItemClass.T0, 2, true, true);
+        its[2] = IItemRegistry.Item(1000, 0, IItemRegistry.ItemClass.TICKET, 0, false, false);
+        its[3] = IItemRegistry.Item(60_000, 10, IItemRegistry.ItemClass.DECOR, 0, true, false);
+        its[4] = IItemRegistry.Item(1000, 0, IItemRegistry.ItemClass.TICKET, 0, false, false);
+        vm.prank(admin);
+        reg.addItems(1, its);
+        cfg = new EconomyConfig(admin, guardian, mayor, reg, _deploy(), _initial());
     }
 
     function _deploy() internal pure returns (EconomyConfig.DeployConfig memory) {
@@ -52,8 +68,8 @@ contract EconomyConfigTest is Test {
         e.yieldBps = [uint16(10_000), 9_000, 10_000]; //               mining yield −10%
         e.dropBps = [uint16(10_000), 10_000, 10_000];
         e.foodBps = 10_000;
-        e.ticketItem = 90;
-        e.shopDecor = 81;
+        e.ticketItem = TICKET;
+        e.shopDecor = DECOR;
         e.shopPrice = 60;
     }
 
@@ -73,7 +89,7 @@ contract EconomyConfigTest is Test {
         EconomyConfig.InitialParams memory p = _initial();
         p.c = 19_999;
         vm.expectRevert(abi.encodeWithSelector(EconomyConfig.OutOfBounds.selector, EconomyConfig.Param.C, 19_999));
-        new EconomyConfig(admin, guardian, mayor, _deploy(), p);
+        new EconomyConfig(admin, guardian, mayor, reg, _deploy(), p);
     }
 
     // ------------------------------------------------------------------ proposals
@@ -245,7 +261,24 @@ contract EconomyConfigTest is Test {
         vm.expectRevert(EconomyConfig.BadEvent.selector);
         cfg.addEvent(e);
         e = _event();
-        e.boostItems[0] = 7; // boost item without a boost
+        e.boostItems[0] = ORE; // boost item without a boost
+        vm.expectRevert(EconomyConfig.BadEvent.selector);
+        cfg.addEvent(e);
+        e = _event();
+        e.boostItems[0] = 77; // unknown item
+        e.boostBps[0] = 12_000;
+        vm.expectRevert(EconomyConfig.BadEvent.selector);
+        cfg.addEvent(e);
+        e = _event();
+        e.orderItems[0] = 77;
+        vm.expectRevert(EconomyConfig.BadEvent.selector);
+        cfg.addEvent(e);
+        e = _event();
+        e.ticketItem = ORE; // an off-by-one id would mint tradable ore as "tickets"
+        vm.expectRevert(EconomyConfig.BadEvent.selector);
+        cfg.addEvent(e);
+        e = _event();
+        e.shopDecor = TICKET;
         vm.expectRevert(EconomyConfig.BadEvent.selector);
         cfg.addEvent(e);
         e = _event();
@@ -253,11 +286,16 @@ contract EconomyConfigTest is Test {
         vm.expectRevert(EconomyConfig.BadEvent.selector);
         cfg.addEvent(e);
         assertEq(cfg.addEvent(_event()), 1);
+        vm.expectRevert(EconomyConfig.BadEvent.selector);
+        cfg.addEvent(_event()); // one ticket per event
+        e = _event();
+        e.ticketItem = TICKET_2;
+        assertEq(cfg.addEvent(e), 2);
         vm.stopPrank();
-        assertEq(cfg.eventCount(), 1);
+        assertEq(cfg.eventCount(), 2);
         assertEq(cfg.eventDef(1).growthBps[0], 8_000);
         vm.expectRevert(EconomyConfig.UnknownEvent.selector);
-        cfg.eventDef(2);
+        cfg.eventDef(3);
     }
 
     function test_oneEventAtATime() public {
