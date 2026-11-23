@@ -20,6 +20,9 @@ contract CharacterRegistry is ICharacterRegistry, AccessControl {
     uint8 public constant FARMER = 1;
     uint8 public constant MINER = 2;
     uint8 public constant WOODCUTTER = 3;
+    /// @notice Room for professions added later (PRD roadmap: a fourth profession). XP for all of them lives here,
+    ///         so this immutable contract never needs replacing to grow; only `activeProfessions` can be chosen.
+    uint8 public constant MAX_PROFESSIONS = 6;
     uint8 public constant MAX_LEVEL = 50;
 
     /// @dev Cumulative milli-XP needed for level L at byte offset (L-1)*8, L = 1..50.
@@ -35,7 +38,7 @@ contract CharacterRegistry is ICharacterRegistry, AccessControl {
         uint8 profession;
         uint40 createdAt;
         uint64 farmXp; // milli-XP
-        uint64[3] profXp; // milli-XP per profession (index = profession - 1)
+        uint64[MAX_PROFESSIONS] profXp; // milli-XP per profession (index = profession - 1)
     }
 
     IAgentID public immutable agentId;
@@ -46,14 +49,16 @@ contract CharacterRegistry is ICharacterRegistry, AccessControl {
     mapping(uint32 => Character) private _chars;
     mapping(uint32 => LibBitmap.Bitmap) private _recipes;
     mapping(uint32 => LibBitmap.Bitmap) private _badges;
-    uint32[3] private _professionCount;
+    uint32[MAX_PROFESSIONS] private _professionCount;
     uint32 public characterCount;
+    uint8 public activeProfessions = 3; // Farmer, Miner, Woodcutter; raised (never lowered) by the timelock
 
     event CharacterClaimed(uint32 indexed id, address indexed owner, string name, uint8 profession);
     event XpGained(uint32 indexed id, uint8 indexed kind, uint64 amount, uint8 newLevel); // kind 0 = Farm Rank, 1-3 = profession
     event RecipeLearned(uint32 indexed id, uint16 indexed recipeId);
     event BadgeAwarded(uint32 indexed id, uint16 indexed badgeId);
     event ProfessionChanged(uint32 indexed id, uint8 from, uint8 to);
+    event ProfessionsEnabled(uint8 count);
 
     error NoAgentId();
     error AlreadyClaimed();
@@ -71,7 +76,7 @@ contract CharacterRegistry is ICharacterRegistry, AccessControl {
     ///         cannot be revoked (ECONOMY §18), so later checks would add gas without adding safety.
     function register(address owner, uint8 profession) external onlyRole(REGISTRAR_ROLE) returns (uint32 id) {
         if (charOf[owner] != 0) revert AlreadyClaimed();
-        _checkProfession(profession);
+        _checkActive(profession);
         if (agentId.balanceOf(owner) == 0) revert NoAgentId();
         string memory name = agentId.handleOf(owner);
         if (bytes(name).length == 0) revert NoAgentId();
@@ -81,7 +86,8 @@ contract CharacterRegistry is ICharacterRegistry, AccessControl {
         charOfName[keccak256(bytes(name))] = id;
         nameOf[id] = name;
         // forge-lint: disable-next-line(unsafe-typecast) uint40 seconds last until year 36812
-        _chars[id] = Character({owner: owner, profession: profession, createdAt: uint40(block.timestamp), farmXp: 0, profXp: [uint64(0), 0, 0]});
+        uint64[MAX_PROFESSIONS] memory none;
+        _chars[id] = Character({owner: owner, profession: profession, createdAt: uint40(block.timestamp), farmXp: 0, profXp: none});
         ++_professionCount[profession - 1];
         emit CharacterClaimed(id, owner, name, profession);
     }
@@ -93,7 +99,7 @@ contract CharacterRegistry is ICharacterRegistry, AccessControl {
     }
 
     function addProfXp(uint32 id, uint8 profession, uint64 milliXp) external onlyRole(WRITER_ROLE) {
-        _checkProfession(profession);
+        _checkActive(profession);
         Character storage c = _get(id);
         uint64 total = c.profXp[profession - 1] + milliXp;
         c.profXp[profession - 1] = total;
@@ -116,7 +122,7 @@ contract CharacterRegistry is ICharacterRegistry, AccessControl {
 
     /// @notice Switching keeps every profession's XP; the 500-Mark cost is charged by GameActions.
     function setProfession(uint32 id, uint8 profession) external onlyRole(WRITER_ROLE) {
-        _checkProfession(profession);
+        _checkActive(profession);
         Character storage c = _get(id);
         uint8 from = c.profession;
         if (from == profession) return;
@@ -124,6 +130,13 @@ contract CharacterRegistry is ICharacterRegistry, AccessControl {
         ++_professionCount[profession - 1];
         c.profession = profession;
         emit ProfessionChanged(id, from, profession);
+    }
+
+    /// @notice Opens the next profession(s) once their content and modules ship. Only up, only via the timelock.
+    function enableProfessions(uint8 count) external onlyRole(DEFAULT_ADMIN_ROLE) {
+        if (count <= activeProfessions || count > MAX_PROFESSIONS) revert BadProfession();
+        activeProfessions = count;
+        emit ProfessionsEnabled(count);
     }
 
     // ------------------------------------------------------------------ views
@@ -145,7 +158,7 @@ contract CharacterRegistry is ICharacterRegistry, AccessControl {
     }
 
     function profLevel(uint32 id, uint8 profession) external view returns (uint8) {
-        _checkProfession(profession);
+        if (profession < FARMER || profession > MAX_PROFESSIONS) revert BadProfession();
         return _level(_chars[id].profXp[profession - 1], PROF_TABLE);
     }
 
@@ -157,9 +170,9 @@ contract CharacterRegistry is ICharacterRegistry, AccessControl {
         return _badges[id].get(badgeId);
     }
 
-    /// @notice Live counts shown at the Waking Hall (GDD §4.2).
-    function professionCounts() external view returns (uint32 farmers, uint32 miners, uint32 woodcutters) {
-        return (_professionCount[0], _professionCount[1], _professionCount[2]);
+    /// @notice Live counts per profession shown at the Waking Hall (GDD §4.2); index = profession − 1.
+    function professionCounts() external view returns (uint32[MAX_PROFESSIONS] memory) {
+        return _professionCount;
     }
 
     /// @notice Milli-XP needed to reach `level`, for agents planning sessions.
@@ -178,8 +191,8 @@ contract CharacterRegistry is ICharacterRegistry, AccessControl {
         if (c.owner == address(0)) revert UnknownCharacter();
     }
 
-    function _checkProfession(uint8 profession) private pure {
-        if (profession < FARMER || profession > WOODCUTTER) revert BadProfession();
+    function _checkActive(uint8 profession) private view {
+        if (profession < FARMER || profession > activeProfessions) revert BadProfession();
     }
 
     /// @dev Highest level whose threshold is ≤ xp (binary search over the 50 entries).

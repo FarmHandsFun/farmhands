@@ -588,3 +588,5 @@ ponder.on("Homestead:GoldRewarded", async ({ event, context }) =>
 // Homestead:Stored repeats GameItems:Stashed (same move, same amounts): Stashed is indexed, Stored is not.
 ponder.on("Homestead:FarmUpgraded", async ({ event, context }) =>
   activity(context, event, event.args.charId, event.args.workSlots ? "work_slots_upgraded" : "pack_upgraded", { tier: event.args.tier }));
+ponder.on("CharacterRegistry:ProfessionsEnabled", async ({ event, context }) =>
+  gov(context, event, "CharacterRegistry", "professions_enabled", { count: event.args.count }));

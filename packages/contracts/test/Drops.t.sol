@@ -6,6 +6,7 @@ import {GameFixture} from "./GameFixture.sol";
 import {GameActions} from "../src/GameActions.sol";
 import {Drops} from "../src/Drops.sol";
 import {RandomnessRouter, IVRFV2PlusWrapper} from "../src/RandomnessRouter.sol";
+import {IItemRegistry} from "../src/interfaces/IItemRegistry.sol";
 
 contract DropsTest is GameFixture {
     uint256 internal constant FEE = 1.6e13; // MockWrapper price
@@ -100,6 +101,39 @@ contract DropsTest is GameFixture {
             found = true;
         }
         assertTrue(found);
+    }
+
+    /// @dev Worst settle the table cap allows: 16 Farmer drops, 4 queued batches. Drops from every later region share
+    ///      this cap, so settle (which runs inside the next work call) stays bounded however the valley grows.
+    function test_settleStaysBoundedAtTheFullDropTable() public {
+        uint16 first = reg.itemCount() + 1;
+        uint256 extra = reg.MAX_DROPS() - reg.drops(FARMER).length;
+        IItemRegistry.Item[] memory its = new IItemRegistry.Item[](extra);
+        IItemRegistry.Details[] memory ds = new IItemRegistry.Details[](extra);
+        for (uint256 i; i < extra; ++i) {
+            // forge-lint: disable-next-line(unsafe-typecast) 5E at a 0.1% chance
+            its[i] = IItemRegistry.Item(uint32(reg.RARE_ACTION_MILLI_E() * 1e6 / 1_000), 99, IItemRegistry.ItemClass.T1, 1, true, false);
+        }
+        vm.startPrank(owner);
+        reg.addItems(first, its, ds);
+        // forge-lint: disable-next-line(unsafe-typecast) test ids
+        for (uint256 i; i < extra; ++i) reg.addDrop(FARMER, first + uint16(i), 1_000);
+        vm.expectRevert();
+        reg.addDrop(FARMER, first, 1_000); // entry 17: refused
+        vm.stopPrank();
+
+        for (uint256 i; i < 4; ++i) {
+            _collect(FEE);
+            _fulfill(i + 1, uint256(keccak256(abi.encode(i))));
+            t += 4 hours;
+            vm.warp(t);
+        }
+        uint256 g = gasleft();
+        drops.settle(a);
+        uint256 used = g - gasleft();
+        emit log_named_uint("settle gas: 4 batches x 6 collects x 16 drops", used);
+        // 24 work slots (the cap) is 4x the rolls of this test: ~4x the loop, still far below a block
+        assertLt(used, 600_000);
     }
 
     function test_unfulfilledWaitsAndQueueCapsAtFour() public {

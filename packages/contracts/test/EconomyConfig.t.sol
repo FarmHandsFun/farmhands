@@ -65,9 +65,9 @@ contract EconomyConfigTest is Test {
     }
 
     function _event() internal pure returns (EconomyConfig.EventDef memory e) {
-        e.growthBps = [uint16(8_000), 10_000, 10_000]; // Rainy Week: crops grow 20% faster
-        e.yieldBps = [uint16(10_000), 9_000, 10_000]; //               mining yield −10%
-        e.dropBps = [uint16(10_000), 10_000, 10_000];
+        e.growthBps = [uint16(8_000), 10_000, 10_000, 10_000, 10_000, 10_000]; // Rainy Week: crops grow 20% faster
+        e.yieldBps = [uint16(10_000), 9_000, 10_000, 10_000, 10_000, 10_000]; //               mining yield −10%
+        e.dropBps = [uint16(10_000), 10_000, 10_000, 10_000, 10_000, 10_000];
         e.foodBps = 10_000;
         e.ticketItem = TICKET;
         e.shopDecor = DECOR;

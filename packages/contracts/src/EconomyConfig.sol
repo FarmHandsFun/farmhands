@@ -66,10 +66,12 @@ contract EconomyConfig is AccessControl, IMarketConfig {
         LIVE
     }
 
+    uint8 public constant MAX_PROFESSIONS = 6; // matches CharacterRegistry: events cover professions added later
+
     struct EventDef {
-        uint16[3] growthBps; // per profession (Farmer, Miner, Woodcutter): cycle time multiplier
-        uint16[3] yieldBps; // per profession: gather yield multiplier
-        uint16[3] dropBps; // per profession: rare drop multiplier
+        uint16[MAX_PROFESSIONS] growthBps; // per profession (Farmer, Miner, Woodcutter, ...): cycle time multiplier
+        uint16[MAX_PROFESSIONS] yieldBps; // per profession: gather yield multiplier
+        uint16[MAX_PROFESSIONS] dropBps; // per profession: rare drop multiplier
         uint16 foodBps; // food restore multiplier
         uint16[2] boostItems; // per-item yield boosts (0 = unused)
         uint16[2] boostBps;
@@ -287,7 +289,7 @@ contract EconomyConfig is AccessControl, IMarketConfig {
 
     /// @notice Append-only event catalog (LORE §8).
     function addEvent(EventDef calldata e) external onlyRole(CATALOG_ADMIN_ROLE) returns (uint16 id) {
-        for (uint256 i; i < 3; ++i) {
+        for (uint256 i; i < MAX_PROFESSIONS; ++i) {
             if (!_effectOk(e.growthBps[i]) || !_effectOk(e.yieldBps[i]) || !_effectOk(e.dropBps[i])) revert BadEvent();
         }
         if (e.foodBps < 10_000 || e.foodBps > FOOD_MAX_BPS) revert BadEvent();
@@ -342,7 +344,7 @@ contract EconomyConfig is AccessControl, IMarketConfig {
         return (s.id, _events[s.id - 1]);
     }
 
-    /// @notice The running event's effects for one profession (1-3); all 10,000 (= no change) when none runs.
+    /// @notice The running event's effects for one profession (1-6); all 10,000 (= no change) when none runs.
     function eventEffects(uint8 profession)
         external
         view

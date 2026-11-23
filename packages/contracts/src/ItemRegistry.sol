@@ -15,7 +15,9 @@ contract ItemRegistry is IItemRegistry, AccessControl {
     /// @notice Rare drop E = E_action / chance (ECONOMY §5), with E_action = 5E.
     uint256 public constant RARE_ACTION_MILLI_E = 5_000;
     uint32 public constant MAX_DROP_PPM = 100_000; // 10% per entry
-    uint256 public constant MAX_DROPS = 8; // per profession, keeps settle gas bounded
+    uint256 public constant MAX_DROPS = 16; // per profession over all regions, keeps settle gas bounded
+    uint8 public constant MAX_PROFESSIONS = 6; // matches CharacterRegistry: room for professions added later
+    uint8 public constant MAX_REGION = 15; // 0 Loamwick, 1 Silverfell, room for 14 more
 
     mapping(uint16 => Item) private _items;
     mapping(uint16 => Details) private _details;
@@ -43,7 +45,7 @@ contract ItemRegistry is IItemRegistry, AccessControl {
             uint16 id = firstId + uint16(i);
             Item calldata it = items[i];
             bool isMarks = it.class == ItemClass.MARKS;
-            if (it.class == ItemClass.NONE || (isMarks != (id == MARKS_ID)) || it.profession > 3) revert InvalidItem(id);
+            if (it.class == ItemClass.NONE || (isMarks != (id == MARKS_ID)) || it.profession > MAX_PROFESSIONS) revert InvalidItem(id);
             if (isMarks && (it.tradable || it.stack != 0)) revert InvalidItem(id);
             if (!isMarks && it.energyMilli == 0) revert InvalidItem(id);
             // Festival Tickets are per event and lapse with it: never sold, never stacked in the Pack
@@ -60,7 +62,7 @@ contract ItemRegistry is IItemRegistry, AccessControl {
     /// @notice Appends one entry to a profession's rare drop table. Its E must match its chance exactly, so
     ///         a data mistake can't make a drop worth more at the NPC collector than the work behind it.
     function addDrop(uint8 profession, uint16 id, uint32 ppm) external onlyRole(CATALOG_ADMIN) {
-        if (profession == 0 || profession > 3 || !exists(id) || ppm == 0 || ppm > MAX_DROP_PPM) revert InvalidDrop(id);
+        if (profession == 0 || profession > MAX_PROFESSIONS || !exists(id) || ppm == 0 || ppm > MAX_DROP_PPM) revert InvalidDrop(id);
         ItemClass c = _items[id].class;
         if (c == ItemClass.MARKS || c == ItemClass.T0 || c == ItemClass.TICKET) revert InvalidDrop(id);
         if (_items[id].energyMilli != RARE_ACTION_MILLI_E * 1e6 / ppm) revert InvalidDrop(id);
@@ -110,7 +112,7 @@ contract ItemRegistry is IItemRegistry, AccessControl {
         bool decor = c == ItemClass.DECOR;
         if ((d.cycleSec != 0) != t0) return false;
         if (t0) {
-            if (it.profession == 0 || d.unlockKind > 2 || d.region > 1 || (d.unlockKind == 0) != (d.unlockValue == 0)) return false;
+            if (it.profession == 0 || d.unlockKind > 2 || d.region > MAX_REGION || (d.unlockKind == 0) != (d.unlockValue == 0)) return false;
         } else if (d.seedMilliMarks != 0 || d.unlockKind != 0 || d.unlockValue != 0 || d.region != 0) {
             return false;
         }

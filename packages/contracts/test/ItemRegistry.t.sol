@@ -82,11 +82,25 @@ contract ItemRegistryTest is Test {
         vm.stopPrank();
     }
 
+    function test_regionsUpTo15() public {
+        vm.startPrank(admin);
+        _add(1, _marks());
+        IItemRegistry.Item[] memory it = _one(_ore());
+        IItemRegistry.Details[] memory d = detailsFor(it);
+        d[0].region = 16;
+        vm.expectRevert(abi.encodeWithSelector(ItemRegistry.InvalidItem.selector, 2));
+        reg.addItems(2, it, d);
+        d[0].region = 15; // room for 14 regions after Silverfell
+        reg.addItems(2, it, d);
+        vm.stopPrank();
+        assertEq(reg.details(2).region, 15);
+    }
+
     function test_rejectsBadProfessionAndTradableTickets() public {
         vm.startPrank(admin);
         _add(1, _marks());
         IItemRegistry.Item memory it = _ore();
-        it.profession = 4;
+        it.profession = 7; // room for 6 professions
         vm.expectRevert(abi.encodeWithSelector(ItemRegistry.InvalidItem.selector, 2));
         _add(2, it);
         IItemRegistry.Item memory t = IItemRegistry.Item(1000, 0, IItemRegistry.ItemClass.TICKET, 0, true, false);

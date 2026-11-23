@@ -36,9 +36,9 @@ contract CharacterRegistryTest is Test {
         assertEq(reg.professionOf(1), 3);
         assertEq(reg.farmRank(1), 1);
         assertEq(reg.characterCount(), 1);
-        (uint32 f, uint32 m, uint32 w) = reg.professionCounts();
-        assertEq(f + m, 0);
-        assertEq(w, 1);
+        uint32[6] memory n = reg.professionCounts();
+        assertEq(n[0] + n[1], 0);
+        assertEq(n[2], 1);
     }
 
     function test_oneCharacterPerAddress() public {
@@ -99,6 +99,36 @@ contract CharacterRegistryTest is Test {
         reg.profLevel(1, 9);
     }
 
+    function test_laterProfessionsOpenOnlyUpAndOnlyByAdmin() public {
+        vm.prank(game);
+        reg.register(wren, 1);
+        assertEq(reg.profLevel(1, 4), 1, "room for profession 4 exists before it opens");
+
+        vm.prank(game);
+        vm.expectRevert(CharacterRegistry.BadProfession.selector);
+        reg.setProfession(1, 4); // not open yet
+        vm.prank(game);
+        vm.expectRevert();
+        reg.enableProfessions(4); // the game modules can't open one
+
+        vm.startPrank(admin);
+        reg.enableProfessions(4);
+        vm.expectRevert(CharacterRegistry.BadProfession.selector);
+        reg.enableProfessions(3); // never back down: a Keeper of profession 4 must stay valid
+        vm.expectRevert(CharacterRegistry.BadProfession.selector);
+        reg.enableProfessions(7);
+        vm.stopPrank();
+
+        vm.startPrank(game);
+        reg.addProfXp(1, 1, 500_000);
+        reg.setProfession(1, 4);
+        reg.addProfXp(1, 4, 100_000);
+        vm.stopPrank();
+        assertEq(reg.character(1).profXp[0], 500_000, "Farmer XP kept");
+        assertEq(reg.character(1).profXp[3], 100_000);
+        assertEq(reg.professionCounts()[3], 1);
+    }
+
     function test_thresholdsMatchEconomyFormula() public view {
         // Same vectors as sim/farmsim/rules.py: ceil(coef × L^2.1 × 1000)
         assertEq(reg.profThreshold(1), 0);
@@ -135,9 +165,9 @@ contract CharacterRegistryTest is Test {
         vm.stopPrank();
         assertEq(reg.professionOf(1), 2);
         assertEq(reg.character(1).profXp[0], 500_000, "Farmer XP kept");
-        (uint32 f, uint32 m,) = reg.professionCounts();
-        assertEq(f, 1);
-        assertEq(m, 1);
+        uint32[6] memory n = reg.professionCounts();
+        assertEq(n[0], 1);
+        assertEq(n[1], 1);
     }
 
     function test_recipesAndBadgesAreMonotonic() public {

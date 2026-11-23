@@ -154,10 +154,11 @@ const upgradeRows = (rows: any[], withRank: boolean) =>
     return [u.to, withRank ? u.rank : 0, BigInt(u.marks) * 1000n, ...ids, ...qty];
   });
 
-// ---- weekly event catalog in EconomyConfig.EventDef order (per profession: farmer, miner, woodcutter)
+// ---- weekly event catalog in EconomyConfig.EventDef order (per profession: farmer, miner, woodcutter, then 3
+// slots for professions not released yet, at 10,000 = no effect)
 const events = read("events.json").map((e: any) => {
   const fx = e.effects ?? {};
-  const perProf = (k: string) => ["farmer", "miner", "woodcutter"].map((p) => fx[k]?.[p] ?? 10_000);
+  const perProf = (k: string) => ["farmer", "miner", "woodcutter", "", "", ""].map((p) => fx[k]?.[p] ?? 10_000);
   const boosts = Object.entries(fx.itemYieldBps ?? {}) as [string, number][];
   if (boosts.length > 2 || (e.eventOrders ?? []).length > 3) throw new Error(`${e.key}: too many boosts or order items`);
   const pad = (xs: number[], n: number) => [...xs, ...Array(n - xs.length).fill(0)];

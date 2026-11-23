@@ -190,7 +190,7 @@ contract CatalogTest is Test {
         vm.expectRevert(abi.encodeWithSelector(ItemRegistry.InvalidDrop.selector, WHEAT));
         reg.addDrop(1, WHEAT, 1_666_666); // a raw crop is never a rare drop
         vm.expectRevert(abi.encodeWithSelector(ItemRegistry.InvalidDrop.selector, RUBY));
-        reg.addDrop(4, RUBY, 3300);
+        reg.addDrop(7, RUBY, 3300); // room for 6 professions
         reg.addDrop(1, RUBY, 3300); // the same chance in another table is fine
         vm.stopPrank();
         assertEq(reg.drops(1).length, 3);
