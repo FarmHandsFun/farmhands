@@ -38,20 +38,21 @@ contract GameActions is Initializable, AccessControlUpgradeable, PausableUpgrade
     uint8 public constant FRESH_EMBER_GAP = 5;
     uint16 public constant CHARM_BPS_PER_POINT = 10; // +1% Ember regen per 10 Charm
     uint16 public constant CHARM_CAP_BPS = 1_000; // … up to +10%
-    uint16 public constant GROWTH_BONUS_BPS = 500; // Grand Barn: crops grow 5% faster
-    uint16 public constant HIGHLAND_ROAD_BPS = 1_500; // Silverfell Bridge: Silverfell cycles 15% faster
+    uint16 public constant MAX_GATHER_BONUS_BPS = 5_000; // project bonuses add up to at most −50% time / +50% yield
     uint8 public constant START_SLOTS = 6;
     uint8 public constant MAX_SLOTS = 24; // 18 from upgrades + Gold contributor slots
 
     uint8 public constant COLLECT = 1;
     uint8 public constant START = 2;
 
-    // permanent valley effects, set once by ProjectBoard
-    uint256 public constant EFFECT_GROWTH = 1 << 0;
-    uint256 public constant EFFECT_WATER_POWER = 1 << 1;
-    uint256 public constant EFFECT_HIGHLAND_ROAD = 1 << 2;
+    // permanent valley features switched on by ProjectBoard (numeric gather bonuses are data, see addGatherBonus)
+    uint256 public constant EFFECT_WATER_POWER = 1 << 1; // Workshop: Old Mill output bonus
     uint256 public constant EFFECT_STOREHOUSE = 1 << 3; // Homestead: +16 storage
     uint256 public constant EFFECT_QUARTERMASTER = 1 << 4; // Board: daily bulk order
+
+    uint8 public constant BONUS_PROF_CYCLE = 0; // key = profession: cycle time −bps (Grand Barn: Farmer −5%)
+    uint8 public constant BONUS_REGION_CYCLE = 1; // key = region: cycle time −bps (Highland Road: Silverfell −15%)
+    uint8 public constant BONUS_PROF_YIELD = 2; // key = profession: yield +bps
 
     /// @dev Gather yield bonus by profession level 1..50, bps, round(10⁴ × (1 + 0.5 × (1 − e^(−L/10)))).
     ///      Same formula as sim/farmsim/rules.py level_yield.
@@ -111,6 +112,7 @@ contract GameActions is Initializable, AccessControlUpgradeable, PausableUpgrade
     mapping(uint32 => Tool[3]) private _tools; // index = profession − 1
     mapping(uint32 => mapping(uint16 => uint32)) public carryMilli; // fractional units owed per item
     uint256 public effects;
+    mapping(uint8 => mapping(uint8 => uint16)) public gatherBonus; // kind => key => bps, only ever grows
     mapping(uint32 => uint32) public activeCount; // UTC day => characters that worked that day (A, TECHSPEC §7)
 
     // lifetime counters read by quests (TECHSPEC §9: tutorial steps read these without snapshots)
@@ -126,6 +128,7 @@ contract GameActions is Initializable, AccessControlUpgradeable, PausableUpgrade
     event ToolRepaired(uint32 indexed charId, uint8 profession, uint16 durability, uint16 maxDurability);
     event ActionSkipped(uint32 indexed charId, uint8 slot, uint16 item); // not enough Ember: the rest of the batch still runs
     event EffectUnlocked(uint256 effect);
+    event GatherBonusAdded(uint8 kind, uint8 key, uint16 bps);
 
     error NoCharacter();
     error BadSlot(uint8 slot);
@@ -321,15 +324,15 @@ contract GameActions is Initializable, AccessControlUpgradeable, PausableUpgrade
         if (d.seedMilliMarks != 0) gameItems.burn(msg.sender, MARKS_ID, config.seedCost(d.seedMilliMarks));
 
         uint256 y = 2000 * uint256(_toolYield(c.id, c.prof)) * _levelYield(c.level) / 1e8;
-        y = y * c.eventYieldBps / 10_000;
+        y = y * c.eventYieldBps / 10_000 * (10_000 + gatherBonus[BONUS_PROF_YIELD][c.prof]) / 10_000;
         for (uint256 k; k < 2; ++k) {
             if (c.boostItems[k] == item) y = y * c.boostBps[k] / 10_000;
         }
         uint256 cycle = FIRST_CYCLE;
         if (sl.used) {
             cycle = uint256(d.cycleSec) * c.eventGrowthBps / 10_000;
-            if (c.prof == 1 && effects & EFFECT_GROWTH != 0) cycle = cycle * (10_000 - GROWTH_BONUS_BPS) / 10_000;
-            if (d.region == 1 && effects & EFFECT_HIGHLAND_ROAD != 0) cycle = cycle * (10_000 - HIGHLAND_ROAD_BPS) / 10_000;
+            cycle = cycle * (10_000 - gatherBonus[BONUS_PROF_CYCLE][c.prof]) / 10_000;
+            cycle = cycle * (10_000 - gatherBonus[BONUS_REGION_CYCLE][d.region]) / 10_000;
         }
         sl.item = item;
         sl.readyAt = uint40(block.timestamp + cycle);
@@ -410,10 +413,20 @@ contract GameActions is Initializable, AccessControlUpgradeable, PausableUpgrade
 
     // ================================================================== ProjectBoard, guardian
 
-    /// @notice Permanent valley effects from finished Restoration Projects. Can only be switched on.
+    /// @notice Permanent valley features from finished Restoration Projects. Can only be switched on.
     function unlockEffect(uint256 effect) external onlyRole(PROJECT_ROLE) {
         effects |= effect;
         emit EffectUnlocked(effect);
+    }
+
+    /// @notice A permanent numeric gather bonus from a finished project, as data: new projects never need a new
+    ///         GameActions. Bonuses of one kind and key add up, capped at 50%.
+    function addGatherBonus(uint8 kind, uint8 key, uint16 bps) external onlyRole(PROJECT_ROLE) {
+        uint256 total = uint256(gatherBonus[kind][key]) + bps;
+        if (kind > BONUS_PROF_YIELD || total > MAX_GATHER_BONUS_BPS) revert BadAmount();
+        // forge-lint: disable-next-line(unsafe-typecast) ≤ MAX_GATHER_BONUS_BPS
+        gatherBonus[kind][key] = uint16(total);
+        emit GatherBonusAdded(kind, key, bps);
     }
 
     /// @notice Modules spend Ember for their actions (crafting, moving items to storage). Reverts when short.
@@ -454,11 +467,11 @@ contract GameActions is Initializable, AccessControlUpgradeable, PausableUpgrade
         return _chars[id];
     }
 
-    function slot(uint32 id, uint8 i) external view returns (Slot memory) {
+    function slotOf(uint32 id, uint8 i) external view returns (Slot memory) {
         return _slots[id][i];
     }
 
-    function tool(uint32 id, uint8 profession) external view returns (Tool memory) {
+    function toolOf(uint32 id, uint8 profession) external view returns (Tool memory) {
         return _tools[id][profession - 1];
     }
 

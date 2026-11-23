@@ -22,12 +22,12 @@ contract GameActionsTest is GameFixture {
     function test_claimGivesStarterKit() public view {
         assertEq(game.emberOf(a), 100_000);
         assertEq(game.charState(a).workSlots, 6);
-        GameActions.Tool memory t = game.tool(a, FARMER);
+        GameActions.Tool memory t = game.toolOf(a, FARMER);
         assertEq(t.item, COPPER_HOE);
         assertEq(t.durability, 100);
         assertEq(items.balanceOf(alice, BREAD), 3);
         assertEq(items.balanceOf(alice, MARKS), 50_000, "50 Marks in milli-Marks");
-        assertEq(game.tool(a, MINER).item, 0, "only the profession's own tool");
+        assertEq(game.toolOf(a, MINER).item, 0, "only the profession's own tool");
     }
 
     function test_claimOncePerAgentId() public {
@@ -44,8 +44,8 @@ contract GameActionsTest is GameFixture {
     function test_firstSessionHarvestCraftEat() public {
         _startAll(alice, 6, WHEAT);
         assertEq(game.emberOf(a), 64_000, "6 x 2 x 3E");
-        assertEq(game.slot(a, 0).readyAt, block.timestamp + 120, "first cycle is 2 minutes");
-        assertEq(game.slot(a, 0).yieldMilli, 2_095, "2 x Copper 1.0 x level-1 1.0476");
+        assertEq(game.slotOf(a, 0).readyAt, block.timestamp + 120, "first cycle is 2 minutes");
+        assertEq(game.slotOf(a, 0).yieldMilli, 2_095, "2 x Copper 1.0 x level-1 1.0476");
         CharacterRegistry.Character memory ch = chars.character(a);
         assertEq(ch.farmXp, 39_600, "XP = Ember spent, +10% Hearth on the day's first batch");
         assertEq(ch.profXp[0], 39_600);
@@ -72,7 +72,7 @@ contract GameActionsTest is GameFixture {
         vm.warp(block.timestamp + 120);
         vm.prank(alice);
         game.work(_op(0, 3, WHEAT)); // collect + start again
-        assertEq(game.slot(a, 0).readyAt, block.timestamp + 14_400, "wheat: 4h");
+        assertEq(game.slotOf(a, 0).readyAt, block.timestamp + 14_400, "wheat: 4h");
         vm.prank(alice);
         vm.expectRevert(abi.encodeWithSelector(GameActions.NotReady.selector, 0));
         game.work(_op(0, 1, 0));
@@ -95,8 +95,8 @@ contract GameActionsTest is GameFixture {
         emit GameActions.ActionSkipped(a, 0, WHEAT);
         vm.prank(alice);
         game.work(ops);
-        assertEq(game.slot(a, 0).item, 0, "nothing started, nothing charged");
-        assertEq(game.slot(a, 1).item, 0);
+        assertEq(game.slotOf(a, 0).item, 0, "nothing started, nothing charged");
+        assertEq(game.slotOf(a, 1).item, 0);
         assertEq(game.emberOf(a), 2_000);
     }
 
@@ -128,7 +128,7 @@ contract GameActionsTest is GameFixture {
 
     function test_toolWearAndBrokenToolHalvesYield() public {
         _startAll(alice, 1, WHEAT);
-        assertEq(game.tool(a, FARMER).durability, 99);
+        assertEq(game.toolOf(a, FARMER).durability, 99);
         uint256 t = block.timestamp + 120;
         for (uint256 i; i < 99; ++i) {
             vm.warp(t);
@@ -136,13 +136,13 @@ contract GameActionsTest is GameFixture {
             game.work(_op(0, 3, WHEAT));
             t += 4 hours;
         }
-        assertEq(game.tool(a, FARMER).durability, 0);
+        assertEq(game.toolOf(a, FARMER).durability, 0);
         vm.warp(t);
         vm.prank(alice);
         game.work(_op(0, 3, WHEAT));
         uint256 lvlYield = 2_000 * uint256(5_000) / 10_000; // 0.5x before the level bonus
-        assertGt(game.slot(a, 0).yieldMilli, lvlYield);
-        assertLt(game.slot(a, 0).yieldMilli, lvlYield * 3 / 2, "broken tool: 0.5x");
+        assertGt(game.slotOf(a, 0).yieldMilli, lvlYield);
+        assertLt(game.slotOf(a, 0).yieldMilli, lvlYield * 3 / 2, "broken tool: 0.5x");
     }
 
     // ------------------------------------------------------------------ craft
@@ -251,14 +251,14 @@ contract GameActionsTest is GameFixture {
         _give(alice, IRON_HOE, 1);
         vm.prank(alice);
         game.equip(IRON_HOE);
-        GameActions.Tool memory t = game.tool(a, FARMER);
+        GameActions.Tool memory t = game.toolOf(a, FARMER);
         assertEq(t.item, IRON_HOE);
         assertEq(items.balanceOf(alice, IRON_HOE), 0, "the tool item is burned into the slot");
 
         _give(alice, REPAIR_KIT, 2);
         vm.prank(alice);
         game.repair(FARMER);
-        t = game.tool(a, FARMER);
+        t = game.toolOf(a, FARMER);
         assertEq(t.maxDurability, t.durability, "already full: capped at the worn maximum");
         assertEq(uint256(t.maxDurability), uint256(150) * 9 / 10);
         assertEq(items.balanceOf(alice, MARKS), 50_000 - 8_000, "repair fee");
@@ -295,7 +295,7 @@ contract GameActionsTest is GameFixture {
         assertEq(items.balanceOf(alice, GOLDEN_PUMPKIN), 1);
         vm.prank(alice);
         game.work(_op(0, 2, WHEAT));
-        assertEq(game.slot(a, 0).readyAt, block.timestamp + 14_400, "no second 2-minute first cycle");
+        assertEq(game.slotOf(a, 0).readyAt, block.timestamp + 14_400, "no second 2-minute first cycle");
         assertEq(items.balanceOf(alice, GOLDEN_SEED), 0);
         assertGt(b, a);
     }
@@ -320,15 +320,29 @@ contract GameActionsTest is GameFixture {
         assertEq(chars.character(a).farmXp, 6_000 * 16_000 / 10_000, "+50% Fresh Ember, +10% Hearth");
     }
 
-    function test_growthEffectShortensCycles() public {
-        uint256 effect = game.EFFECT_GROWTH();
-        vm.prank(project);
-        game.unlockEffect(effect);
+    function test_projectBonusesAreDataAndOnlyGrow() public {
+        uint8 cycle = game.BONUS_PROF_CYCLE();
+        uint8 region = game.BONUS_REGION_CYCLE();
+        uint8 yield_ = game.BONUS_PROF_YIELD();
+        vm.startPrank(project);
+        game.addGatherBonus(cycle, FARMER, 500); // Grand Barn: crops grow 5% faster
+        game.addGatherBonus(region, 1, 1_500); // Highland Road: Silverfell 15% faster (no effect on Loamwick wheat)
+        game.addGatherBonus(yield_, FARMER, 1_000); // a future project: +10% Farmer yield
+        vm.expectRevert(GameActions.BadAmount.selector);
+        game.addGatherBonus(cycle, FARMER, 4_501); // never past −50%
+        vm.expectRevert(GameActions.BadAmount.selector);
+        game.addGatherBonus(3, FARMER, 1); // unknown kind
+        vm.stopPrank();
+        vm.prank(alice);
+        vm.expectRevert();
+        game.addGatherBonus(cycle, FARMER, 1);
+
         _startAll(alice, 1, WHEAT);
+        assertEq(uint256(game.slotOf(a, 0).yieldMilli), uint256(2_095) * 11 / 10, "+10% yield");
         vm.warp(block.timestamp + 120);
         vm.prank(alice);
         game.work(_op(0, 3, WHEAT));
-        assertEq(game.slot(a, 0).readyAt, block.timestamp + 14_400 * 95 / 100);
+        assertEq(game.slotOf(a, 0).readyAt, block.timestamp + 14_400 * 95 / 100, "Farmer cycles -5%, region 0 untouched");
     }
 
     // ------------------------------------------------------------------ admin
