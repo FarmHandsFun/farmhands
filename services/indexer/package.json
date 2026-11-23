@@ -1,0 +1,21 @@
+{
+  "name": "@farmhands/indexer",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "abis": "node scripts/abis.mjs",
+    "dev": "ponder dev",
+    "start": "ponder start",
+    "codegen": "ponder codegen",
+    "check-types": "tsc --noEmit"
+  },
+  "dependencies": {
+    "hono": "4.13.17",
+    "ponder": "0.18.4",
+    "viem": "2.57.17"
+  },
+  "devDependencies": {
+    "typescript": "7.0.2",
+    "@types/node": "24.19.2"
+  }
+}

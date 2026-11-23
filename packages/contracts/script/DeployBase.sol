@@ -293,6 +293,30 @@ abstract contract DeployBase is CommonBase {
         }
     }
 
+    /// @dev deployments/<chainId>.json: every address plus the start block, read by the indexer, skill and web.
+    function _record(Deployed memory d) internal {
+        string memory k = "deployment";
+        vm.serializeUint(k, "chainId", block.chainid);
+        vm.serializeUint(k, "startBlock", block.number);
+        vm.serializeAddress(k, "Timelock", address(d.timelock));
+        vm.serializeAddress(k, "ItemRegistry", address(d.reg));
+        vm.serializeAddress(k, "RecipeBook", address(d.book));
+        vm.serializeAddress(k, "CharacterRegistry", address(d.chars));
+        vm.serializeAddress(k, "EconomyConfig", address(d.cfg));
+        vm.serializeAddress(k, "GameItems", address(d.items));
+        vm.serializeAddress(k, "Drops", address(d.drops));
+        vm.serializeAddress(k, "RandomnessRouter", address(d.router));
+        vm.serializeAddress(k, "GameActions", address(d.game));
+        vm.serializeAddress(k, "Workshop", address(d.workshop));
+        vm.serializeAddress(k, "Board", address(d.board));
+        vm.serializeAddress(k, "Shop", address(d.shop));
+        vm.serializeAddress(k, "Homestead", address(d.home));
+        vm.serializeAddress(k, "ProjectBoard", address(d.projects));
+        vm.serializeAddress(k, "QuestBook", address(d.questBook));
+        string memory json = vm.serializeAddress(k, "QuestBoard", address(d.quests));
+        vm.writeJson(json, string.concat(vm.projectRoot(), "/deployments/", vm.toString(block.chainid), ".json"));
+    }
+
     function _proxy(address impl, bytes memory init) private returns (address) {
         return address(new ERC1967Proxy(impl, init));
     }

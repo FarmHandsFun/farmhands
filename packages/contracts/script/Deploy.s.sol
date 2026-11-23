@@ -32,6 +32,7 @@ contract Deploy is Script, DeployBase {
         d = _deploy(p, json);
         vm.stopBroadcast();
 
+        _record(d);
         console.log("Timelock         ", address(d.timelock));
         console.log("ItemRegistry     ", address(d.reg));
         console.log("RecipeBook       ", address(d.book));
