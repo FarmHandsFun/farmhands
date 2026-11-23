@@ -183,6 +183,7 @@ class Game:
         self.donation_rate_log: list[dict] = []
         self.chapter_start_t = 0.0
         self.event_boards: list[dict] = []
+        self.pim_cart = next(n for n in cat.npcs if n['key'] == 'pim')['cart']
         self.violations: list[str] = []
         self.median_rank = 1
         self.ember_routes: set[str] = set()   # Marks-positive only when Ember is spent (not a loop)
@@ -235,14 +236,15 @@ class Game:
     # ---------- catalog-derived ----------
     def _order_items(self) -> dict[str, float]:
         """Items that can appear on the Notice Board, with base weights (NPC Director's starting point)."""
+        extras = self.cat.unlocks["noticeBoard"]["extras"]
         w = {}
         for it in self.cat.items.values():
             if it.cls == "T0":
                 w[it.key] = 1.0
             elif it.cls == "T1" and self.cat.recipe_for[it.key].source in ("start", "profLevel"):
                 w[it.key] = 1.0
-            elif it.key in ("nails", "rope", "bread", "carrot_soup", "berry_pie", "herbal_tonic", "pumpkin_stew"):
-                w[it.key] = 0.6
+            elif it.key in extras:
+                w[it.key] = extras[it.key]
         return w
 
     def _tau(self) -> dict[str, float]:
@@ -594,7 +596,7 @@ class Game:
         if "QUARTERMASTER" not in self.unlocks or any(o.bulk for o in ch.board) or self.t < ch.bulk_refill_t:
             return
         pool = [k for k in self.order_items if self._eligible_for_orders(ch, k)]
-        weights = [self.order_items[k] * self.m(k) for k in pool]
+        weights = [self.order_items[k] for k in pool]   # base weights only: the contract's pick can't depend on live m
         item = self.rng.choices(pool, weights)[0]
         qty = max(1, round(self.rng.uniform(60, 120) / self.E(item)))
         ch.board.append(NpcOrder(item, qty, self.rng.uniform(self.p.b_min, self.p.b_max), self.t, bulk=True))
@@ -636,7 +638,7 @@ class Game:
             pool = own
         else:
             pool = [k for k in self.order_items if self._eligible_for_orders(ch, k)]
-        weights = [self.order_items[k] * self.m(k) for k in pool]
+        weights = [self.order_items[k] for k in pool]   # base weights only: the contract's pick can't depend on live m
         item = self.rng.choices(pool, weights)[0]
         size_rank = max(ch.rank, self.median_rank - self.p.catchup_gap) if self.p.catchup_orders else ch.rank
         e_target = self.p.order_e_min + (self.p.order_e_max - self.p.order_e_min) * min(1.0, size_rank / 20)
@@ -974,12 +976,10 @@ class Game:
             ch.give("bread", 2)
 
     # ---------- Pim's weekly decor cart (Marks sink, OR-7) ----------
-    PIM_STOCK = ("fence", "brick_path", "chair", "flower_pot", "lantern", "table")
-    PIM_PRICE = 2.5
 
     def pim_offer(self) -> list[str]:
         r = random.Random(self.day // 7 * 7919)
-        return r.sample(self.PIM_STOCK, 3)
+        return r.sample(self.pim_cart['stock'], 3)
 
     def pim_buy(self, ch: Char, item: str) -> bool:
         week = self.day // 7
@@ -987,7 +987,7 @@ class Game:
             ch.pim_week, ch.pim_bought = week, set()
         if item not in self.pim_offer() or item in ch.pim_bought:
             return False
-        if not self.burn_marks(ch, self.PIM_PRICE * self.E(item), "pim_cart"):
+        if not self.burn_marks(ch, self.pim_cart['priceBps'] / 10_000 * self.E(item), "pim_cart"):
             return False
         ch.pim_bought.add(item)
         ch.give(item, 1)

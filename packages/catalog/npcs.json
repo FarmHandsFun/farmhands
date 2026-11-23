@@ -53,7 +53,20 @@
   "name": "Pim",
   "role": "Travelling peddler; weekly decor cart and event shop",
   "location": "cart",
-  "pronouns": "he/him"
+  "pronouns": "he/him",
+  "cart": {
+   "stock": [
+    "fence",
+    "brick_path",
+    "chair",
+    "flower_pot",
+    "lantern",
+    "table"
+   ],
+   "perWeek": 3,
+   "priceBps": 25000,
+   "maxPerKindPerWeek": 1
+  }
  },
  {
   "id": 8,

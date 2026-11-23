@@ -37,7 +37,7 @@ contract GameActions is Initializable, AccessControlUpgradeable, PausableUpgrade
     uint16 public constant GROWTH_BONUS_BPS = 500; // Grand Barn: crops grow 5% faster
     uint16 public constant HIGHLAND_ROAD_BPS = 1_500; // Silverfell Bridge: Silverfell cycles 15% faster
     uint8 public constant START_SLOTS = 6;
-    uint8 public constant MAX_SLOTS = 18;
+    uint8 public constant MAX_SLOTS = 24; // 18 from upgrades + Gold contributor slots
 
     uint8 public constant COLLECT = 1;
     uint8 public constant START = 2;
@@ -46,6 +46,8 @@ contract GameActions is Initializable, AccessControlUpgradeable, PausableUpgrade
     uint256 public constant EFFECT_GROWTH = 1 << 0;
     uint256 public constant EFFECT_WATER_POWER = 1 << 1;
     uint256 public constant EFFECT_HIGHLAND_ROAD = 1 << 2;
+    uint256 public constant EFFECT_STOREHOUSE = 1 << 3; // Homestead: +16 storage
+    uint256 public constant EFFECT_QUARTERMASTER = 1 << 4; // Board: daily bulk order
 
     /// @dev Gather yield bonus by profession level 1..50, bps, round(10⁴ × (1 + 0.5 × (1 − e^(−L/10)))).
     ///      Same formula as sim/farmsim/rules.py level_yield.
@@ -77,6 +79,7 @@ contract GameActions is Initializable, AccessControlUpgradeable, PausableUpgrade
         uint8 workSlots;
         uint8 packTier;
         uint16 charm;
+        uint32 activeDay; // UTC day of the last work batch, for the active-player count
     }
 
     struct Slot {
@@ -103,6 +106,7 @@ contract GameActions is Initializable, AccessControlUpgradeable, PausableUpgrade
     mapping(uint32 => Tool[3]) private _tools; // index = profession − 1
     mapping(uint32 => mapping(uint16 => uint32)) public carryMilli; // fractional units owed per item
     uint256 public effects;
+    mapping(uint32 => uint32) public activeCount; // UTC day => characters that worked that day (A, TECHSPEC §7)
 
     // lifetime counters read by quests (TECHSPEC §9: tutorial steps read these without snapshots)
     mapping(uint32 => mapping(uint16 => uint32)) public gatherCount; // item => units gathered
@@ -186,7 +190,8 @@ contract GameActions is Initializable, AccessControlUpgradeable, PausableUpgrade
             hearthDay: 0,
             workSlots: START_SLOTS,
             packTier: 0,
-            charm: 0
+            charm: 0,
+            activeDay: 0
         });
         uint16 tool = profession == 1 ? _starterTool1 : profession == 2 ? _starterTool2 : _starterTool3;
         uint16 dur = itemRegistry.details(tool).durability;
@@ -229,8 +234,12 @@ contract GameActions is Initializable, AccessControlUpgradeable, PausableUpgrade
         }
         s.ember = ember;
         s.emberAt = uint40(block.timestamp);
-        if (xp == 0) return;
         uint32 today = _day();
+        if (s.activeDay != today) {
+            s.activeDay = today;
+            ++activeCount[today];
+        }
+        if (xp == 0) return;
         uint256 bonus = freshEmberBps(c.rank);
         if (s.hearthDay != today) {
             s.hearthDay = today;
@@ -400,6 +409,19 @@ contract GameActions is Initializable, AccessControlUpgradeable, PausableUpgrade
         s.emberAt = uint40(block.timestamp);
     }
 
+    /// @notice Homestead: work slot and Pack upgrades. Capacity only ever grows.
+    function setCapacity(uint32 id, uint8 workSlots, uint8 packTier) external onlyRole(MODULE_ROLE) {
+        CharState storage s = _chars[id];
+        if (workSlots < s.workSlots || workSlots > MAX_SLOTS || packTier < s.packTier || packTier > 3) revert BadAmount();
+        (s.workSlots, s.packTier) = (workSlots, packTier);
+    }
+
+    /// @notice Homestead: Charm of placed decor. Ember is settled first so the new regen rate starts now.
+    function setCharm(uint32 id, uint16 charm) external onlyRole(MODULE_ROLE) {
+        CharState storage s = _chars[id];
+        (s.ember, s.emberAt, s.charm) = (_ember(s), uint40(block.timestamp), charm);
+    }
+
     function pause(bool paused_) external onlyRole(GUARDIAN_ROLE) {
         if (paused_) _pause();
         else _unpause();
@@ -421,6 +443,15 @@ contract GameActions is Initializable, AccessControlUpgradeable, PausableUpgrade
 
     function tool(uint32 id, uint8 profession) external view returns (Tool memory) {
         return _tools[id][profession - 1];
+    }
+
+    /// @notice Active characters over the last 24h, in milli-heads: today + yesterday × the share of today
+    ///         still to come, at least 1 (same blend as the simulation).
+    function activeNow() external view returns (uint256) {
+        uint256 today = block.timestamp / 1 days;
+        uint256 left = 1 days - block.timestamp % 1 days;
+        uint256 a = uint256(activeCount[uint32(today)]) * 1000 + uint256(activeCount[uint32(today - 1)]) * 1000 * left / 1 days;
+        return a < 1000 ? 1000 : a;
     }
 
     /// @notice True when the Pack holds more slots than its tier allows: no new work or crafting until it's lighter.

@@ -122,5 +122,34 @@
   ],
   "marks": 50
  },
- "firstCycleSec": 120
+ "firstCycleSec": 120,
+ "noticeBoard": {
+  "pool": "every T0 at weight 1.0; every T1 whose recipe source is start or profLevel at 1.0; plus the extras below",
+  "extras": {
+   "nails": 0.6,
+   "rope": 0.6,
+   "bread": 0.6,
+   "carrot_soup": 0.6,
+   "berry_pie": 0.6,
+   "herbal_tonic": 0.6,
+   "pumpkin_stew": 0.6
+  },
+  "eDeliveredPerHeadPerDay": 45,
+  "refillSec": 17280,
+  "orderEMin": 10,
+  "orderEMax": 25,
+  "bMinBps": 10000,
+  "bMaxBps": 12000,
+  "bulk": {
+   "eMin": 60,
+   "eMax": 120,
+   "refillSec": 86400
+  },
+  "eventOrders": {
+   "slots": 2,
+   "e": 20
+  },
+  "floorCapMarksPerDay": 50,
+  "rerollMarks": 15
+ }
 }

@@ -117,6 +117,39 @@ for (const [prof, table] of Object.entries(drops.perCollect) as [string, [string
   outDrops.push({ profession: PROFESSIONS[prof], item: id("recipe_scroll"), ppm: ppmOf(drops.recipeScrollPerCollect) });
 }
 
+// ---- Notice Board pool (same rule as sim/farmsim/game.py _order_items) with the Farm Rank needed to make each item
+const unlocks = read("unlocks.json");
+const nb = unlocks.noticeBoard;
+function minRank(key: string): number {
+  const it = byKey.get(key);
+  if (it.class === "T0") return it.gather.unlock.rank ?? 0;
+  const r = recipeFor.get(key);
+  const own = r.source.type === "rank" ? r.source.value : 0;
+  return Math.max(own, ...r.inputs.map(([k]: [string]) => minRank(k)));
+}
+const pool = items
+  .map((it) => {
+    const r = recipeFor.get(it.key);
+    const w =
+      it.class === "T0" || (it.class === "T1" && ["start", "profLevel"].includes(r?.source.type)) ? 1 : nb.extras[it.key];
+    return w ? { item: it.id, weightBps: Math.round(w * 10_000), minRank: minRank(it.key) } : null;
+  })
+  .filter((x) => x !== null);
+
+// ---- per-profession starter resource (Tock's first order) and Homestead upgrade tables
+const quests = read("quests.json");
+const firstOrder = quests.quests.find((q: any) => q.key === "tut_notice_board").firstOrder;
+const firstOrderItems = ["farmer", "miner", "woodcutter"].map((p) => id(firstOrder[p][0]));
+const pim = read("npcs.json").find((n: any) => n.key === "pim").cart;
+const pimStock = pim.stock.map(id);
+const upgradeRows = (rows: any[], withRank: boolean) =>
+  rows.map((u) => {
+    if (u.items.length > 2) throw new Error("upgrade with more than 2 item kinds");
+    const ids = [...u.items.map(([k]: [string]) => id(k)), 0, 0].slice(0, 2);
+    const qty = [...u.items.map(([, q]: [string, number]) => q), 0, 0].slice(0, 2);
+    return [u.to, withRank ? u.rank : 0, BigInt(u.marks) * 1000n, ...ids, ...qty];
+  });
+
 // ---- ABI encoding (every field is static, so an array is: offset, length, then one word per field)
 const word = (v: bigint | number | boolean) => BigInt(v as any).toString(16).padStart(64, "0");
 const staticArray = (rows: (bigint | number | boolean)[][]) => word(rows.length) + rows.map((r) => r.map(word).join("")).join("");
@@ -137,11 +170,21 @@ const itemsAbi = encode(
 const recipesAbi = encode(
   outRecipes.map((r) => [r.output, r.outQty, r.energy, r.station, r.profession, r.source, r.sourceValue, r.scroll, ...r.inItems, ...r.inQty]),
 );
+const poolAbi = encode(pool.map((p: any) => [p.item]), pool.map((p: any) => [p.weightBps]), pool.map((p: any) => [p.minRank]));
+const upgradesAbi = encode(upgradeRows(unlocks.workSlots, true), upgradeRows(unlocks.pack, false));
 const dropsAbi = encode(outDrops.map((d) => [d.profession]), outDrops.map((d) => [d.item]), outDrops.map((d) => [d.ppm]));
 
 mkdirSync(join(dir, "out"), { recursive: true });
 writeFileSync(
   join(dir, "out", "deploy-catalog.json"),
-  JSON.stringify({ itemsAbi, recipesAbi, dropsAbi, items: outItems, recipes: outRecipes, drops: outDrops }, null, 1) + "\n",
+  JSON.stringify(
+    {
+      itemsAbi, recipesAbi, dropsAbi, poolAbi, upgradesAbi,
+      firstOrderItems, pimStock, pimPriceBps: pim.priceBps,
+      items: outItems, recipes: outRecipes, drops: outDrops, pool,
+    },
+    null,
+    1,
+  ) + "\n",
 );
-console.log(`deploy-catalog.json: ${outItems.length} items, ${outRecipes.length} recipes, ${outDrops.length} drops`);
+console.log(`deploy-catalog.json: ${outItems.length} items, ${outRecipes.length} recipes, ${outDrops.length} drops, ${pool.length} board items`);

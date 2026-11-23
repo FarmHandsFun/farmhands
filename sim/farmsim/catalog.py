@@ -49,6 +49,7 @@ class Catalog:
     unlocks: dict
     recipe_for: dict[str, Recipe] = field(default_factory=dict)
     quests: dict = field(default_factory=dict)
+    npcs: list = field(default_factory=list)
     teaches: dict = field(default_factory=dict)
 
     def raw_items(self, profession: str) -> list[Item]:
@@ -80,6 +81,7 @@ def load(directory: Path = CATALOG_DIR) -> Catalog:
     cat = Catalog(items, recipes, _read("drops.json", directory), _read("projects.json", directory),
                   _read("events.json", directory), _read("unlocks.json", directory))
     cat.quests = _read("quests.json", directory)
+    cat.npcs = _read("npcs.json", directory)
     cat.teaches = {d["key"]: d["teaches"] for d in _read("items.json", directory) if d.get("teaches")}
     cat.recipe_for = {r.out: r for r in recipes.values()}
     _derive_energy(cat)

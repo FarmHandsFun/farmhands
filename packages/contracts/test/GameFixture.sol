@@ -10,6 +10,9 @@ import {GameItems} from "../src/GameItems.sol";
 import {EconomyConfig} from "../src/EconomyConfig.sol";
 import {GameActions} from "../src/GameActions.sol";
 import {Workshop} from "../src/Workshop.sol";
+import {Board} from "../src/Board.sol";
+import {Homestead} from "../src/Homestead.sol";
+import {Shop} from "../src/Shop.sol";
 import {IItemRegistry} from "../src/interfaces/IItemRegistry.sol";
 import {IGameItems} from "../src/interfaces/IGameItems.sol";
 import {MockAgentID} from "./mocks/Mocks.sol";
@@ -58,6 +61,9 @@ abstract contract GameFixture is Test {
     EconomyConfig internal cfg;
     GameActions internal game;
     Workshop internal workshop;
+    Board internal board;
+    Homestead internal home;
+    Shop internal shop;
     MockAgentID internal agentId;
 
     function setUp() public virtual {
@@ -66,6 +72,9 @@ abstract contract GameFixture is Test {
         (IItemRegistry.Item[] memory its, IItemRegistry.Details[] memory ds) =
             abi.decode(vm.parseJsonBytes(json, ".itemsAbi"), (IItemRegistry.Item[], IItemRegistry.Details[]));
         RecipeBook.Recipe[] memory rs = abi.decode(vm.parseJsonBytes(json, ".recipesAbi"), (RecipeBook.Recipe[]));
+        (uint16[] memory poolItems, uint16[] memory poolW, uint8[] memory poolRank) = _pool(json);
+        (Homestead.Upgrade[] memory work, Homestead.Upgrade[] memory pack) =
+            abi.decode(vm.parseJsonBytes(json, ".upgradesAbi"), (Homestead.Upgrade[], Homestead.Upgrade[]));
 
         vm.startPrank(admin);
         reg = new ItemRegistry(admin, admin);
@@ -119,6 +128,27 @@ abstract contract GameFixture is Test {
         game.grantRole(game.MODULE_ROLE(), address(workshop));
         chars.grantRole(chars.WRITER_ROLE(), address(workshop));
         items.grantRole(items.MINTER_ROLE(), address(workshop));
+        Board bimpl = new Board(chars, IGameItems(address(items)), reg, cfg, game, [WHEAT, STONE, WOOD]);
+        board = Board(
+            address(new ERC1967Proxy(address(bimpl), abi.encodeCall(Board.initialize, (admin, guardian, admin))))
+        );
+        board.addPoolItems(poolItems, poolW, poolRank);
+        Shop simpl = new Shop(chars, IGameItems(address(items)), reg, cfg);
+        shop = Shop(address(new ERC1967Proxy(address(simpl), abi.encodeCall(Shop.initialize, (admin, guardian, admin)))));
+        shop.addPimStock(_u16(vm.parseJsonUintArray(json, ".pimStock")));
+        items.grantRole(items.MINTER_ROLE(), address(shop));
+        board.grantRole(board.PROJECT_ROLE(), project);
+        chars.grantRole(chars.WRITER_ROLE(), address(board));
+        items.grantRole(items.MINTER_ROLE(), address(board));
+
+        Homestead himpl = new Homestead(chars, IGameItems(address(items)), reg, cfg, game);
+        home = Homestead(
+            address(new ERC1967Proxy(address(himpl), abi.encodeCall(Homestead.initialize, (admin, guardian, work, pack))))
+        );
+        home.grantRole(home.PROJECT_ROLE(), project);
+        game.grantRole(game.MODULE_ROLE(), address(home));
+        chars.grantRole(chars.WRITER_ROLE(), address(home));
+        items.grantRole(items.MINTER_ROLE(), address(home));
         chars.grantRole(chars.REGISTRAR_ROLE(), address(game));
         chars.grantRole(chars.WRITER_ROLE(), address(game));
         items.grantRole(items.MINTER_ROLE(), address(game));
@@ -128,6 +158,20 @@ abstract contract GameFixture is Test {
 
         agentId.set(alice, "alice");
         agentId.set(bob, "bob");
+    }
+
+    function _pool(string memory json) internal pure returns (uint16[] memory it, uint16[] memory w, uint8[] memory r) {
+        (uint16[] memory a, uint16[] memory b, uint8[] memory c) =
+            abi.decode(vm.parseJsonBytes(json, ".poolAbi"), (uint16[], uint16[], uint8[]));
+        return (a, b, c);
+    }
+
+    function _u16(uint256[] memory xs) internal pure returns (uint16[] memory out) {
+        out = new uint16[](xs.length);
+        for (uint256 i; i < xs.length; ++i) {
+            // forge-lint: disable-next-line(unsafe-typecast) item ids
+            out[i] = uint16(xs[i]);
+        }
     }
 
     function _claim(address who, uint8 prof) internal returns (uint32 id) {
