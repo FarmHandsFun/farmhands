@@ -95,6 +95,8 @@ contract RecipeBook is AccessControl {
         if (r.outQty == 0 || r.energy == 0 || r.profession > 3) revert InvalidRecipe(id);
         bool levelGated = r.source == Source.RANK || r.source == Source.PROF_LEVEL;
         if ((r.sourceValue != 0) != levelGated) revert InvalidRecipe(id);
+        // processing stations and profession-level unlocks belong to one profession
+        if ((r.station == Station.PROCESSING || r.source == Source.PROF_LEVEL) && r.profession == 0) revert InvalidRecipe(id);
 
         // Recipes locked by rank or level have no scroll (ECONOMY §5); one scroll teaches one recipe.
         if (r.scroll != 0) {

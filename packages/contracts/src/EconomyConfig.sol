@@ -208,24 +208,24 @@ contract EconomyConfig is AccessControl, IMarketConfig {
     }
 
     /// @notice NPC Director: Notice Board weights per item, ±10% per epoch within ×0.25 … ×4.
-    function proposeOrderWeights(uint16[] calldata items, uint32[] calldata weights, bytes32 reasonHash)
+    function proposeOrderWeights(uint16[] calldata itemIds, uint32[] calldata weights, bytes32 reasonHash)
         external
         onlyRole(ECONOMY_ROLE)
     {
-        if (items.length != weights.length) revert LengthMismatch();
+        if (itemIds.length != weights.length) revert LengthMismatch();
         bool live = guardMode == GuardMode.LIVE && !aiFrozen;
         uint32 epoch = _epoch();
-        for (uint256 i; i < items.length; ++i) {
-            uint32 old = orderWeight(items[i]);
+        for (uint256 i; i < itemIds.length; ++i) {
+            uint32 old = orderWeight(itemIds[i]);
             uint32 w = weights[i];
             if (live) {
-                if (w < WEIGHT_MIN || w > WEIGHT_MAX) revert WeightOutOfBounds(items[i], w);
-                if (!_withinStep(old, w)) revert WeightOutOfBounds(items[i], w);
-                if (_orderWeightEpoch[items[i]] == epoch + 1) revert WeightOutOfBounds(items[i], w);
-                _orderWeight[items[i]] = w;
-                _orderWeightEpoch[items[i]] = epoch + 1;
+                if (w < WEIGHT_MIN || w > WEIGHT_MAX) revert WeightOutOfBounds(itemIds[i], w);
+                if (!_withinStep(old, w)) revert WeightOutOfBounds(itemIds[i], w);
+                if (_orderWeightEpoch[itemIds[i]] == epoch + 1) revert WeightOutOfBounds(itemIds[i], w);
+                _orderWeight[itemIds[i]] = w;
+                _orderWeightEpoch[itemIds[i]] = epoch + 1;
             }
-            emit OrderWeightProposed(items[i], old, w, reasonHash, live);
+            emit OrderWeightProposed(itemIds[i], old, w, reasonHash, live);
         }
     }
 
@@ -338,6 +338,20 @@ contract EconomyConfig is AccessControl, IMarketConfig {
         ScheduledEvent memory s = scheduled;
         if (s.id == 0 || block.timestamp < s.startsAt || block.timestamp >= s.endsAt) return (0, def);
         return (s.id, _events[s.id - 1]);
+    }
+
+    /// @notice The running event's effects for one profession (1-3); all 10,000 (= no change) when none runs.
+    function eventEffects(uint8 profession)
+        external
+        view
+        returns (uint16 growthBps, uint16 yieldBps, uint16 foodBps, uint16[2] memory boostItems, uint16[2] memory boostBps)
+    {
+        ScheduledEvent memory s = scheduled;
+        if (s.id == 0 || block.timestamp < s.startsAt || block.timestamp >= s.endsAt) {
+            return (10_000, 10_000, 10_000, boostItems, boostBps);
+        }
+        EventDef storage e = _events[s.id - 1];
+        return (e.growthBps[profession - 1], e.yieldBps[profession - 1], e.foodBps, e.boostItems, e.boostBps);
     }
 
     // sink prices in milli-Marks (or bps), already scaled by the Guard's sink scale

@@ -130,6 +130,10 @@ contract CatalogTest is Test {
         vm.expectRevert(abi.encodeWithSelector(RecipeBook.InvalidRecipe.selector, 1));
         _try(1, r);
         r = recipes[R_FLOUR - 1];
+        r.profession = 0; // a processing station belongs to one profession
+        vm.expectRevert(abi.encodeWithSelector(RecipeBook.InvalidRecipe.selector, 1));
+        _try(1, r);
+        r = recipes[R_FLOUR - 1];
         r.sourceValue = 3; // a START recipe can't carry a level
         vm.expectRevert(abi.encodeWithSelector(RecipeBook.InvalidRecipe.selector, 1));
         _try(1, r);
