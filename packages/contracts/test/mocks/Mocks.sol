@@ -3,6 +3,7 @@ pragma solidity 0.8.30;
 
 import {ICharacterRegistry} from "../../src/interfaces/ICharacterRegistry.sol";
 import {IMarketConfig} from "../../src/interfaces/IMarketConfig.sol";
+import {IItemRegistry} from "../../src/interfaces/IItemRegistry.sol";
 
 contract MockCharacters is ICharacterRegistry {
     mapping(address => uint32) public charOf;
@@ -54,5 +55,13 @@ contract NamelessAgentID is IAgentID {
 
     function handleOf(address) external pure returns (string memory) {
         return "";
+    }
+}
+
+/// @dev Minimal valid class data for test items: T0 needs a gather cycle, everything else stays 0.
+function detailsFor(IItemRegistry.Item[] memory items) pure returns (IItemRegistry.Details[] memory d) {
+    d = new IItemRegistry.Details[](items.length);
+    for (uint256 i; i < items.length; ++i) {
+        if (items[i].class == IItemRegistry.ItemClass.T0) d[i].cycleSec = 3600;
     }
 }

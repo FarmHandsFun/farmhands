@@ -5,7 +5,7 @@ import {Test} from "forge-std/Test.sol";
 import {GameItems} from "../src/GameItems.sol";
 import {ItemRegistry} from "../src/ItemRegistry.sol";
 import {IItemRegistry} from "../src/interfaces/IItemRegistry.sol";
-import {MockCharacters, MockMarketConfig} from "./mocks/Mocks.sol";
+import {MockCharacters, MockMarketConfig, detailsFor} from "./mocks/Mocks.sol";
 
 abstract contract GameItemsBase is Test {
     GameItems internal gi;
@@ -34,7 +34,7 @@ abstract contract GameItemsBase is Test {
         items[2] = IItemRegistry.Item(7000, 50, IItemRegistry.ItemClass.T1, 3, true, true);
         items[3] = IItemRegistry.Item(60000, 10, IItemRegistry.ItemClass.DECOR, 0, false, false);
         vm.prank(admin);
-        reg.addItems(1, items);
+        reg.addItems(1, items, detailsFor(items));
 
         chars = new MockCharacters();
         cfg = new MockMarketConfig();

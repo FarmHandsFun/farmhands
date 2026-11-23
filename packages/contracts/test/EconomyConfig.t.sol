@@ -5,6 +5,7 @@ import {Test} from "forge-std/Test.sol";
 import {EconomyConfig} from "../src/EconomyConfig.sol";
 import {ItemRegistry} from "../src/ItemRegistry.sol";
 import {IItemRegistry} from "../src/interfaces/IItemRegistry.sol";
+import {detailsFor} from "./mocks/Mocks.sol";
 
 contract EconomyConfigTest is Test {
     EconomyConfig internal cfg;
@@ -27,7 +28,7 @@ contract EconomyConfigTest is Test {
         its[3] = IItemRegistry.Item(60_000, 10, IItemRegistry.ItemClass.DECOR, 0, true, false);
         its[4] = IItemRegistry.Item(1000, 0, IItemRegistry.ItemClass.TICKET, 0, false, false);
         vm.prank(admin);
-        reg.addItems(1, its);
+        reg.addItems(1, its, detailsFor(its));
         cfg = new EconomyConfig(admin, guardian, mayor, reg, _deploy(), _initial());
     }
 

@@ -4,6 +4,7 @@ pragma solidity 0.8.30;
 import {Test} from "forge-std/Test.sol";
 import {ItemRegistry} from "../src/ItemRegistry.sol";
 import {IItemRegistry} from "../src/interfaces/IItemRegistry.sol";
+import {detailsFor} from "./mocks/Mocks.sol";
 
 contract ItemRegistryTest is Test {
     ItemRegistry internal reg;
@@ -26,12 +27,16 @@ contract ItemRegistryTest is Test {
         a[0] = it;
     }
 
+    function _add(uint16 id, IItemRegistry.Item memory it) internal {
+        reg.addItems(id, _one(it), detailsFor(_one(it)));
+    }
+
     function test_appendOnlyWithExplicitIds() public {
         vm.startPrank(admin);
-        reg.addItems(1, _one(_marks()));
-        reg.addItems(2, _one(_ore()));
+        _add(1, _marks());
+        _add(2, _ore());
         vm.expectRevert(abi.encodeWithSelector(ItemRegistry.IdMismatch.selector, 3, 2));
-        reg.addItems(2, _one(_ore())); // replaying a batch can't overwrite id 2
+        _add(2, _ore()); // replaying a batch can't overwrite id 2
         vm.stopPrank();
         assertEq(reg.itemCount(), 2);
         assertEq(reg.item(2).energyMilli, 5000);
@@ -42,57 +47,57 @@ contract ItemRegistryTest is Test {
 
     function test_onlyCatalogAdmin() public {
         vm.expectRevert();
-        reg.addItems(1, _one(_marks()));
+        _add(1, _marks());
     }
 
     function test_marksOnlyAtIdOneAndNeverTradable() public {
         vm.startPrank(admin);
         vm.expectRevert(abi.encodeWithSelector(ItemRegistry.InvalidItem.selector, 1));
-        reg.addItems(1, _one(_ore())); // id 1 must be Marks
+        _add(1, _ore()); // id 1 must be Marks
         IItemRegistry.Item memory m = _marks();
         m.tradable = true;
         vm.expectRevert(abi.encodeWithSelector(ItemRegistry.InvalidItem.selector, 1));
-        reg.addItems(1, _one(m));
+        _add(1, m);
         m = _marks();
         m.stack = 5;
         vm.expectRevert(abi.encodeWithSelector(ItemRegistry.InvalidItem.selector, 1));
-        reg.addItems(1, _one(m));
-        reg.addItems(1, _one(_marks()));
+        _add(1, m);
+        _add(1, _marks());
         vm.expectRevert(abi.encodeWithSelector(ItemRegistry.InvalidItem.selector, 2));
-        reg.addItems(2, _one(_marks())); // Marks can't appear twice
+        _add(2, _marks()); // Marks can't appear twice
         vm.stopPrank();
     }
 
     function test_rejectsEmptyOrZeroEnergyItems() public {
         vm.startPrank(admin);
-        reg.addItems(1, _one(_marks()));
+        _add(1, _marks());
         IItemRegistry.Item memory it = _ore();
         it.energyMilli = 0;
         vm.expectRevert(abi.encodeWithSelector(ItemRegistry.InvalidItem.selector, 2));
-        reg.addItems(2, _one(it));
+        _add(2, it);
         it = _ore();
         it.class = IItemRegistry.ItemClass.NONE;
         vm.expectRevert(abi.encodeWithSelector(ItemRegistry.InvalidItem.selector, 2));
-        reg.addItems(2, _one(it));
+        _add(2, it);
         vm.stopPrank();
     }
 
     function test_rejectsBadProfessionAndTradableTickets() public {
         vm.startPrank(admin);
-        reg.addItems(1, _one(_marks()));
+        _add(1, _marks());
         IItemRegistry.Item memory it = _ore();
         it.profession = 4;
         vm.expectRevert(abi.encodeWithSelector(ItemRegistry.InvalidItem.selector, 2));
-        reg.addItems(2, _one(it));
+        _add(2, it);
         IItemRegistry.Item memory t = IItemRegistry.Item(1000, 0, IItemRegistry.ItemClass.TICKET, 0, true, false);
         vm.expectRevert(abi.encodeWithSelector(ItemRegistry.InvalidItem.selector, 2));
-        reg.addItems(2, _one(t));
+        _add(2, t);
         t.tradable = false;
         t.stack = 10;
         vm.expectRevert(abi.encodeWithSelector(ItemRegistry.InvalidItem.selector, 2));
-        reg.addItems(2, _one(t));
+        _add(2, t);
         t.stack = 0;
-        reg.addItems(2, _one(t));
+        _add(2, t);
         vm.stopPrank();
     }
 

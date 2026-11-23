@@ -1,0 +1,147 @@
+// Builds out/deploy-catalog.json: items, recipes and drop tables in the exact on-chain encoding.
+// E is computed with the same integer rule RecipeBook checks: E_out = floor((Σ E_in × qty + energy × 1000) / outQty).
+// Run: node packages/catalog/generate.mts
+// The *Abi fields are abi.encode() blobs that DeployCatalog and the Foundry catalog test decode directly.
+import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { join } from "node:path";
+
+const dir = import.meta.dirname;
+const read = (f: string) => JSON.parse(readFileSync(join(dir, f), "utf8"));
+
+const CLASSES = ["NONE", "MARKS", "T0", "T1", "COMPONENT", "TOOL", "FOOD", "DECOR", "T3", "SCROLL", "TICKET", "KIT"];
+const PROFESSIONS: Record<string, number> = { farmer: 1, miner: 2, woodcutter: 3 };
+const SOURCES = ["start", "rank", "profLevel", "quest", "project", "event", "scroll"];
+const RARE_ACTION_MILLI_E = 5_000n; // ItemRegistry.RARE_ACTION_MILLI_E
+
+const items: any[] = read("items.json");
+const recipes: any[] = read("recipes.json");
+const drops = read("drops.json");
+const byKey = new Map(items.map((it) => [it.key, it]));
+const recipeFor = new Map(recipes.map((r) => [r.output[0], r]));
+const id = (key: string) => {
+  const it = byKey.get(key);
+  if (!it) throw new Error(`unknown item ${key}`);
+  return it.id;
+};
+
+// ---- energy (milli-E, bigint so rounding matches Solidity exactly)
+const ppmOf = (chance: number) => Math.round(chance * 1e6);
+const rareMilli = (chance: number) => (RARE_ACTION_MILLI_E * 1_000_000n) / BigInt(ppmOf(chance));
+const fixed = new Map<string, bigint>();
+for (const it of items) if (it.E) fixed.set(it.key, BigInt(Math.round(it.E * 1000)));
+for (const table of Object.values(drops.perCollect) as [string, number][][])
+  for (const [key, chance] of table) fixed.set(key, rareMilli(chance));
+const scrollMilli = rareMilli(drops.recipeScrollPerCollect);
+for (const it of items) if (it.class === "SCROLL") fixed.set(it.key, scrollMilli);
+
+const energy = new Map<string, bigint>();
+const visiting = new Set<string>();
+function E(key: string): bigint {
+  const known = energy.get(key);
+  if (known !== undefined) return known;
+  const r = recipeFor.get(key);
+  let e: bigint;
+  if (r) {
+    if (fixed.has(key)) throw new Error(`${key}: has a recipe and a fixed E`);
+    if (visiting.has(key)) throw new Error(`recipe cycle through ${key}`);
+    visiting.add(key);
+    const sum = r.inputs.reduce((s: bigint, [k, q]: [string, number]) => s + E(k) * BigInt(q), BigInt(r.energy) * 1000n);
+    e = sum / BigInt(r.output[1]);
+    visiting.delete(key);
+  } else if (key === "golden_pumpkin") {
+    e = E("golden_seed") + 2n * RARE_ACTION_MILLI_E; // grown from a Golden Seed over 24h, not crafted
+  } else {
+    e = fixed.get(key) ?? 0n;
+  }
+  energy.set(key, e);
+  return e;
+}
+
+// ---- items
+const outItems = items.map((it, i) => {
+  if (it.id !== i + 1) throw new Error(`items.json ids must be 1..n in order (${it.key})`);
+  const g = it.gather;
+  const unlock = g ? Object.entries(g.unlock)[0] : undefined;
+  return {
+    item: {
+      energyMilli: it.class === "MARKS" ? "0" : E(it.key).toString(),
+      stack: it.stack,
+      class: CLASSES.indexOf(it.class),
+      profession: PROFESSIONS[it.profession ?? it.tool?.profession] ?? 0,
+      tradable: it.tradable,
+      npcBand: it.npcBand ?? false,
+    },
+    details: {
+      cycleSec: g?.cycleSec ?? 0,
+      seedMilliMarks: (g?.seedMarks ?? 0) * 1000,
+      unlockKind: unlock ? { profLevel: 1, rank: 2 }[unlock[0]] : 0,
+      unlockValue: unlock ? unlock[1] : 0,
+      region: g?.region === "silverfell" ? 1 : 0,
+      yieldBps: it.tool?.yieldBps ?? 0,
+      durability: it.tool?.durability ?? it.kit?.durability ?? 0,
+      repairKits: it.tool?.repairKits ?? 0,
+      restoreBps: it.food?.restoreBps ?? 0,
+      charm: it.decor?.charm ?? 0,
+      storageSlots: it.decor?.storageSlots ?? 0,
+      maxPlaced: it.decor?.maxPlaced ?? 0,
+    },
+  };
+});
+for (const o of outItems) if (o.item.class !== 1 && o.item.energyMilli === "0") throw new Error("item without E");
+
+// ---- recipes
+const scrollFor = new Map(items.filter((it) => it.teaches).map((it) => [it.teaches, it.id]));
+const outRecipes = recipes.map((r, i) => {
+  if (r.id !== i + 1) throw new Error(`recipes.json ids must be 1..n in order (${r.key})`);
+  if (r.inputs.length > 4) throw new Error(`${r.key}: more than 4 inputs`);
+  const pad = <T>(xs: T[], z: T) => [...xs, ...Array(4 - xs.length).fill(z)];
+  const level = r.source.type === "rank" || r.source.type === "profLevel";
+  return {
+    output: id(r.output[0]),
+    outQty: r.output[1],
+    energy: r.energy,
+    station: r.station === "processing" ? 0 : 1,
+    profession: PROFESSIONS[r.profession] ?? 0,
+    source: SOURCES.indexOf(r.source.type),
+    sourceValue: level ? r.source.value : 0,
+    scroll: r.scroll ? scrollFor.get(r.key) : 0,
+    inItems: pad(r.inputs.map(([k]: [string]) => id(k)), 0),
+    inQty: pad(r.inputs.map(([, q]: [string, number]) => q), 0),
+  };
+});
+
+// ---- drop tables: rare finds per profession, plus "any Recipe Scroll" (recipe_scroll) for everyone
+const outDrops: { profession: number; item: number; ppm: number }[] = [];
+for (const [prof, table] of Object.entries(drops.perCollect) as [string, [string, number][]][]) {
+  for (const [key, chance] of table) outDrops.push({ profession: PROFESSIONS[prof], item: id(key), ppm: ppmOf(chance) });
+  outDrops.push({ profession: PROFESSIONS[prof], item: id("recipe_scroll"), ppm: ppmOf(drops.recipeScrollPerCollect) });
+}
+
+// ---- ABI encoding (every field is static, so an array is: offset, length, then one word per field)
+const word = (v: bigint | number | boolean) => BigInt(v as any).toString(16).padStart(64, "0");
+const staticArray = (rows: (bigint | number | boolean)[][]) => word(rows.length) + rows.map((r) => r.map(word).join("")).join("");
+const encode = (...arrays: (bigint | number | boolean)[][][]) => {
+  const bodies = arrays.map(staticArray);
+  let offset = 32 * arrays.length;
+  const heads = bodies.map((b) => {
+    const h = word(offset);
+    offset += b.length / 2;
+    return h;
+  });
+  return "0x" + heads.join("") + bodies.join("");
+};
+const itemsAbi = encode(
+  outItems.map(({ item: i }) => [BigInt(i.energyMilli), i.stack, i.class, i.profession, i.tradable, i.npcBand]),
+  outItems.map(({ details: d }) => Object.values(d)),
+);
+const recipesAbi = encode(
+  outRecipes.map((r) => [r.output, r.outQty, r.energy, r.station, r.profession, r.source, r.sourceValue, r.scroll, ...r.inItems, ...r.inQty]),
+);
+const dropsAbi = encode(outDrops.map((d) => [d.profession]), outDrops.map((d) => [d.item]), outDrops.map((d) => [d.ppm]));
+
+mkdirSync(join(dir, "out"), { recursive: true });
+writeFileSync(
+  join(dir, "out", "deploy-catalog.json"),
+  JSON.stringify({ itemsAbi, recipesAbi, dropsAbi, items: outItems, recipes: outRecipes, drops: outDrops }, null, 1) + "\n",
+);
+console.log(`deploy-catalog.json: ${outItems.length} items, ${outRecipes.length} recipes, ${outDrops.length} drops`);

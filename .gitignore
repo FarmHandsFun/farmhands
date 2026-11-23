@@ -24,6 +24,8 @@ coverage
 # Build Outputs
 .next/
 out/
+# generated on-chain catalog data: committed so every change shows in review (node packages/catalog/generate.mts)
+!packages/catalog/out/
 build
 dist
 
