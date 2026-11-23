@@ -66,7 +66,7 @@ contract Homestead is Initializable, AccessControlUpgradeable, PausableUpgradeab
     mapping(uint32 => uint16[DECOR_MAX]) private _decor; // plot => item
 
     event Stored(uint32 indexed charId, uint16 indexed item, int256 delta);
-    event Upgraded(uint32 indexed charId, bool workSlots, uint8 tier);
+    event FarmUpgraded(uint32 indexed charId, bool workSlots, uint8 tier); // not "Upgraded": that name is the proxy's implementation change
     event DecorPlaced(uint32 indexed charId, uint8 plot, uint16 indexed item, uint256 fee);
     event DecorRemoved(uint32 indexed charId, uint8 plot, uint16 indexed item);
     event GoldRewarded(uint32 indexed charId, uint8 goldSlots);
@@ -155,7 +155,7 @@ contract Homestead is Initializable, AccessControlUpgradeable, PausableUpgradeab
         _pay(u);
         ++f.workTier;
         _syncCapacity(id, f);
-        emit Upgraded(id, true, f.workTier);
+        emit FarmUpgraded(id, true, f.workTier);
     }
 
     function upgradePack() external whenNotPaused {
@@ -165,7 +165,7 @@ contract Homestead is Initializable, AccessControlUpgradeable, PausableUpgradeab
         _pay(_packUpgrades[f.packTier]);
         ++f.packTier;
         _syncCapacity(id, f);
-        emit Upgraded(id, false, f.packTier);
+        emit FarmUpgraded(id, false, f.packTier);
     }
 
     /// @notice 500 Marks. Every profession keeps its XP; crops already growing still come in.

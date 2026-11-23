@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 import { db, publicClients } from "ponder:api";
 import schema from "ponder:schema";
-import { and, desc, eq, sql } from "ponder";
+import { and, desc, eq, inArray, sql } from "ponder";
 import { readFileSync } from "node:fs";
 import { itemInfo } from "../catalog";
 import * as abis from "../../abis/index";
@@ -284,7 +284,18 @@ app.get("/api/farmhand/:name/plan-context", async (c) => {
     read(abis.EconomyConfigAbi, "EconomyConfig", "repairFee"),
     read(abis.EconomyConfigAbi, "EconomyConfig", "activeEvent"),
   ]);
-  const capacity = await read(abis.GameActionsAbi, "GameActions", "packCapacity", [state.packTier]);
+  const [capacity, learned, storyDefs] = await Promise.all([
+    read(abis.GameActionsAbi, "GameActions", "packCapacity", [state.packTier]),
+    db.select().from(schema.knownRecipe).where(eq(schema.knownRecipe.charId, ch.id)),
+    db.select().from(schema.questDef).where(inArray(schema.questDef.kind, [0, 1])).orderBy(schema.questDef.questId),
+  ]);
+  // tutorial and Founders' Path quests start themselves without an event, so their progress is read live
+  const story = (
+    await Promise.all(storyDefs.map(async (q) => ({ q, p: await read(abis.QuestBoardAbi, "QuestBoard", "progress", [ch.id, q.questId]) })))
+  )
+    .filter(({ p }) => !p.done)
+    .slice(0, 3)
+    .map(({ q, p }) => ({ questId: q.questId, kind: q.kind === 0 ? "tutorial" : "main", step: Number(p.step), started: p.active }));
   return c.json(
     json({
       name: `${ch.name}.ai`,
@@ -300,7 +311,9 @@ app.get("/api/farmhand/:name/plan-context", async (c) => {
         profession: i + 1, item: Number(t.item), key: itemInfo.get(Number(t.item))?.key ?? null,
         durability: Number(t.durability), maxDurability: Number(t.maxDurability),
       })),
+      learnedRecipes: learned.map((r) => r.recipeId), // plus every START/RANK/PROF_LEVEL recipe whose condition holds
       quests: {
+        story, // the next tutorial / Founders' Path quests not done yet
         active: quests.filter((q) => q.status === "active").map((q) => ({ questId: q.questId, step: q.step })),
         done: quests.filter((q) => q.status === "done").map((q) => q.questId),
         errandOffers: (offers as number[]).map(Number).filter((q) => q !== 0),
@@ -335,6 +348,40 @@ app.get("/api/market/:item/candles", async (c) => {
   const rows = await db.select().from(schema.candle).where(eq(schema.candle.item, Number(c.req.param("item"))))
     .orderBy(desc(schema.candle.hour)).limit(limitOf(c.req.query("limit") ?? "168"));
   return c.json(json(rows.reverse()), 200, cache(60));
+});
+
+/** Layer C: who holds which role right now, and every power used outside normal play (newest first). */
+app.get("/api/governance", async (c) => {
+  const [roles, events] = await Promise.all([
+    db.select().from(schema.role).orderBy(schema.role.contract, schema.role.role),
+    db.select().from(schema.govEvent).orderBy(desc(schema.govEvent.ts)).limit(limitOf(c.req.query("limit"))),
+  ]);
+  return c.json(json({ roles: roles.map(({ contract, role, holder, since }) => ({ contract, role, holder, since })), events }), 200, cache(30));
+});
+
+/** The Mayor (AI) in the open: quests it wrote, daily errand pools, and every parameter and weight decree. */
+app.get("/api/mayor", async (c) => {
+  const [quests, pools, decrees] = await Promise.all([
+    db.select().from(schema.questDef).where(eq(schema.questDef.author, "mayor")).orderBy(desc(schema.questDef.ts)).limit(100),
+    db.select().from(schema.errandPool).orderBy(desc(schema.errandPool.day)).limit(14),
+    db.select().from(schema.decree).orderBy(desc(schema.decree.ts)).limit(100),
+  ]);
+  return c.json(json({ quests, errandPools: pools, decrees }), 200, cache(30));
+});
+
+/** Economy per UTC day: active Keepers, Marks minted and burned by contract, Market Row trades and volume. */
+app.get("/api/stats/daily", async (c) => {
+  const rows = await db.select().from(schema.dailyStats).orderBy(desc(schema.dailyStats.day)).limit(limitOf(c.req.query("limit") ?? "30"));
+  return c.json(json(rows.reverse()), 200, cache(60));
+});
+
+/** A Keeper's recent activity (meals, discards, rerolls, NPC trades, rolls, rewards), by name. */
+app.get("/api/farmhand/:name/activity", async (c) => {
+  const ch = await charByName(c.req.param("name"));
+  if (!ch) return c.json({ error: "no such farmhand" }, 404);
+  const rows = await db.select({ ts: schema.activity.ts, kind: schema.activity.kind, data: schema.activity.data })
+    .from(schema.activity).where(eq(schema.activity.charId, ch.id)).orderBy(desc(schema.activity.ts)).limit(limitOf(c.req.query("limit")));
+  return c.json(json(rows), 200, cache(10));
 });
 
 /** ERC-1155 metadata (GameItems.uri). */

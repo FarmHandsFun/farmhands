@@ -7,7 +7,7 @@ import {MockAgentID, MockWrapper} from "../test/mocks/Mocks.sol";
 import {IVRFV2PlusWrapper} from "../src/RandomnessRouter.sol";
 
 /// @notice Local anvil deployment for indexer, skill and web development: mock Agent ID (anvil accounts 1-4 hold
-///         wren, juniper, hollis, mallow) and a mock VRF wrapper, then the real DeployBase.
+///         wren, juniper, hollis, mallow), a mock VRF wrapper and anvil #5 as the Mayor, then the real DeployBase.
 ///
 ///   anvil &
 ///   forge script script/DeployLocal.s.sol --rpc-url http://127.0.0.1:8545 --broadcast \
@@ -25,7 +25,7 @@ contract DeployLocal is Script, DeployBase {
         d = _deploy(
             Params({
                 owner: msg.sender,
-                mayor: msg.sender,
+                mayor: 0x9965507D1a55bcC2695C58ba16FB37d819B0A4dc, // anvil #5: the Mayor is never the owner
                 agentId: agentId,
                 vrfWrapper: IVRFV2PlusWrapper(address(vrf)),
                 feeRecipient: msg.sender,

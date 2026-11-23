@@ -65,7 +65,7 @@ export const bundle = onchainTable("bundle", (t) => ({
   idx: t.integer().primaryKey(),
   project: t.integer().notNull(),
   required: t.json().$type<string[]>().notNull(), // milli-units per item slot
-  donated: t.json().$type<string[]>().notNull(),
+  donated: t.json().$type<string[]>().notNull(), // milli-units, kept in step with Contributed
   openedAt: t.bigint().notNull(),
   completedAt: t.bigint(),
 }));
@@ -153,7 +153,8 @@ export const timelockOp = onchainTable("timelock_op", (t) => ({
 export const decree = onchainTable("decree", (t) => ({
   id: t.text().primaryKey(),
   ts: t.bigint().notNull(),
-  param: t.integer().notNull(),
+  kind: t.text().notNull(), // param | weight | veto
+  param: t.integer().notNull(), // EconomyConfig.Param, or the item id for a Notice Board weight
   oldValue: t.integer().notNull(),
   newValue: t.integer().notNull(),
   applied: t.boolean().notNull(),
@@ -193,3 +194,100 @@ export const candle = onchainTable(
   }),
   (x) => ({ pk: primaryKey({ columns: [x.item, x.hour] }) }),
 );
+
+/** Layer C: who holds which role on which contract right now (owner, timelock, Mayor, modules). */
+export const role = onchainTable(
+  "role",
+  (t) => ({ contract: t.text().notNull(), role: t.text().notNull(), account: t.hex().notNull(), holder: t.text().notNull(), since: t.bigint().notNull() }),
+  (x) => ({ pk: primaryKey({ columns: [x.contract, x.role, x.account] }) }),
+);
+
+/** Layer C: every power used outside normal play: role changes, upgrades, pauses, fees, Guard switches, effects. */
+export const govEvent = onchainTable("gov_event", (t) => ({
+  id: t.text().primaryKey(),
+  ts: t.bigint().notNull(),
+  contract: t.text().notNull(),
+  kind: t.text().notNull(),
+  data: t.json().$type<Record<string, string | number | boolean>>().notNull(),
+}));
+
+/** The Mayor's content: every quest it created (catalog quests are labelled too) and each day's errand pool. */
+export const questDef = onchainTable("quest_def", (t) => ({
+  questId: t.integer().primaryKey(),
+  kind: t.integer().notNull(),
+  author: t.text().notNull(), // mayor | catalog
+  contentHash: t.hex().notNull(),
+  ts: t.bigint().notNull(),
+}));
+
+export const errandPool = onchainTable("errand_pool", (t) => ({
+  day: t.integer().primaryKey(),
+  questIds: t.json().$type<number[]>().notNull(),
+}));
+
+/** Economy per UTC day, for the Mayor's Economy Guard and the web (milli-Marks, wei). */
+export const dailyStats = onchainTable("daily_stats", (t) => ({
+  day: t.integer().primaryKey(),
+  active: t.integer().notNull(),
+  marksMinted: t.bigint().notNull(),
+  marksBurned: t.bigint().notNull(),
+  faucets: t.json().$type<Record<string, string>>().notNull(), // minting contract -> milli-Marks
+  sinks: t.json().$type<Record<string, string>>().notNull(), // burning contract (or MarketListing) -> milli-Marks
+  trades: t.integer().notNull(),
+  volumeWei: t.bigint().notNull(),
+  feesWei: t.bigint().notNull(),
+}));
+
+export const dailyActive = onchainTable(
+  "daily_active",
+  (t) => ({ day: t.integer().notNull(), charId: t.integer().notNull() }),
+  (x) => ({ pk: primaryKey({ columns: [x.day, x.charId] }) }),
+);
+
+export const knownRecipe = onchainTable(
+  "known_recipe",
+  (t) => ({ charId: t.integer().notNull(), recipeId: t.integer().notNull(), ts: t.bigint().notNull() }),
+  (x) => ({ pk: primaryKey({ columns: [x.charId, x.recipeId] }) }),
+);
+
+/** The on-chain catalog as the registries emitted it, so items appended later need no indexer redeploy. */
+export const item = onchainTable("item", (t) => ({
+  id: t.integer().primaryKey(),
+  cls: t.integer().notNull(),
+  energyMilli: t.bigint().notNull(),
+  stack: t.integer().notNull(),
+  profession: t.integer().notNull(),
+  tradable: t.boolean().notNull(),
+  npcBand: t.boolean().notNull(),
+  charm: t.integer().notNull(),
+}));
+
+export const recipe = onchainTable("recipe", (t) => ({
+  id: t.integer().primaryKey(),
+  output: t.integer().notNull(),
+  outQty: t.integer().notNull(),
+  energy: t.integer().notNull(),
+  source: t.integer().notNull(),
+  scroll: t.integer().notNull(),
+}));
+
+export const drop = onchainTable(
+  "drop",
+  (t) => ({ profession: t.integer().notNull(), item: t.integer().notNull(), ppm: t.integer().notNull() }),
+  (x) => ({ pk: primaryKey({ columns: [x.profession, x.item] }) }),
+);
+
+export const poolItem = onchainTable("pool_item", (t) => ({
+  item: t.integer().primaryKey(),
+  weightBps: t.integer().notNull(),
+  minRank: t.integer().notNull(),
+}));
+
+/** Everything else a Keeper did, one row per event: meals, discards, rerolls, NPC trades, rolls, claims. */
+export const activity = onchainTable("activity", (t) => ({
+  id: t.text().primaryKey(),
+  ts: t.bigint().notNull(),
+  charId: t.integer().notNull(),
+  kind: t.text().notNull(),
+  data: t.json().$type<Record<string, string | number | boolean>>().notNull(),
+}));

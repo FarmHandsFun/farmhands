@@ -11,9 +11,10 @@ LOG=$(mktemp -d)
 cleanup() { kill "${PONDER_PID:-}" "${ANVIL_PID:-}" 2>/dev/null || true; }
 trap cleanup EXIT
 
-pkill -f "anvil" 2>/dev/null || true
+# free the ports (by port, not by name: a name match can hit unrelated processes)
+for port in 8545 42069; do lsof -ti tcp:$port | xargs kill 2>/dev/null || true; done
 anvil --port 8545 > "$LOG/anvil.log" 2>&1 & ANVIL_PID=$!
-until cast block-number --rpc-url $RPC >/dev/null 2>&1; do :; done
+until cast block-number --rpc-url $RPC >/dev/null 2>&1; do kill -0 $ANVIL_PID 2>/dev/null || { cat "$LOG/anvil.log"; exit 1; }; done
 bump() { cast rpc evm_increaseTime "$1" --rpc-url $RPC >/dev/null; cast rpc evm_mine --rpc-url $RPC >/dev/null; }
 seed() { (cd "$C" && forge script script/SeedLocal.s.sol --sig "run(uint8)" "$1" --rpc-url $RPC --broadcast >"$LOG/seed$1.log" 2>&1) || { tail -30 "$LOG/seed$1.log"; exit 1; }; }
 
@@ -36,8 +37,12 @@ echo "rare drop settled (word $W)"
 echo "index"
 rm -rf .ponder
 npx ponder dev --disable-ui > "$LOG/ponder.log" 2>&1 & PONDER_PID=$!
-until curl -sf http://127.0.0.1:42069/ready >/dev/null 2>&1; do kill -0 $PONDER_PID 2>/dev/null || { tail -30 "$LOG/ponder.log"; exit 1; }; done
+# ponder dev keeps running after a failed build (it waits for file changes), so watch the log too
+ponder_ok() { kill -0 $PONDER_PID 2>/dev/null && ! grep -q "Build failed\|ERROR" "$LOG/ponder.log"; }
+until curl -sf http://127.0.0.1:42069/ready >/dev/null 2>&1; do ponder_ok || { tail -30 "$LOG/ponder.log"; exit 1; }; done
 # wait until the indexer has caught up with the chain head
 HEAD=$(cast block-number --rpc-url $RPC)
-until [ "$(curl -s http://127.0.0.1:42069/status | python3 -c "import json,sys;print(json.load(sys.stdin)['valley']['block']['number'])" 2>/dev/null || echo 0)" -ge "$HEAD" ]; do :; done
+until [ "$(curl -s http://127.0.0.1:42069/status | python3 -c "import json,sys;print(json.load(sys.stdin)['valley']['block']['number'])" 2>/dev/null || echo 0)" -ge "$HEAD" ]; do
+  ponder_ok || { tail -30 "$LOG/ponder.log"; exit 1; }
+done
 node scripts/e2e-check.mjs

@@ -11,6 +11,8 @@ import {RandomnessRouter} from "../src/RandomnessRouter.sol";
 import {CharacterRegistry} from "../src/CharacterRegistry.sol";
 import {EconomyConfig} from "../src/EconomyConfig.sol";
 import {GameItems} from "../src/GameItems.sol";
+import {QuestBook} from "../src/QuestBook.sol";
+import {Shop} from "../src/Shop.sol";
 import {TimelockController} from "@openzeppelin/contracts/governance/TimelockController.sol";
 
 /// @notice Plays two local Keepers through a first session on anvil, for indexer and skill development.
@@ -23,6 +25,7 @@ import {TimelockController} from "@openzeppelin/contracts/governance/TimelockCon
 ///   forge script script/SeedLocal.s.sol --sig "run(uint8)" 1 --rpc-url http://127.0.0.1:8545 --broadcast
 contract SeedLocal is Script {
     uint256 internal constant OWNER = 0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80; // anvil #0
+    uint256 internal constant MAYOR = 0x8b3a350cf5c34c9194ca85829a2df0ec3153be0318b5e2d3348e872092edffba; // anvil #5
     uint96 internal constant PRICE = 1e12;
     uint256 internal constant WREN = 0x59c6995e998f97a5a0044966f0945389dc9e86dae88c7a8412f4603b6b78690d; // anvil #1
     uint256 internal constant JUNIPER = 0x5de4111afa1a4b94908f83103eb1f1706367c2e68ca870fc3fb9a804cdab365a; // anvil #2
@@ -76,7 +79,23 @@ contract SeedLocal is Script {
         tl.execute(address(chars), 0, grant, bytes32(0), bytes32("seed"));
         chars.addFarmXp(1, chars.rankThreshold(5));
         chars.addFarmXp(2, chars.rankThreshold(5));
+        chars.learn(1, 4); // wren learns Dye (a quest recipe)
+        board.pause(true); // the guardian's emergency switch, visible in /api/governance
+        board.pause(false);
+        vm.stopBroadcast();
+
+        vm.startBroadcast(MAYOR);
         EconomyConfig cfg = EconomyConfig(vm.parseJsonAddress(dep, ".EconomyConfig"));
+        QuestBook book = QuestBook(vm.parseJsonAddress(dep, ".QuestBook"));
+        QuestBook.Quest memory q;
+        (q.kind, q.factorBps, q.durationSec) = (3, 11_000, 48 hours);
+        QuestBook.Step[] memory st = new QuestBook.Step[](1);
+        st[0].kind = 2; // deliver 2 Bread
+        st[0].ref = [uint16(49), 49, 49];
+        st[0].qty = [uint32(2), 2, 2];
+        uint16[] memory pool = new uint16[](1);
+        pool[0] = book.createQuest(q, st);
+        book.publishErrandPool(uint32(block.timestamp / 1 days), pool);
         EconomyConfig.Param[] memory ps = new EconomyConfig.Param[](1);
         uint32[] memory vs = new uint32[](1);
         (ps[0], vs[0]) = (EconomyConfig.Param.MEDIAN_RANK, 3);
@@ -92,6 +111,7 @@ contract SeedLocal is Script {
         vm.stopBroadcast();
         vm.startBroadcast(WREN);
         items.marketBuy{value: PRICE}(8, 1, PRICE);
+        Shop(vm.parseJsonAddress(dep, ".Shop")).npcBuy(2, 1); // a wheat from the NPC shop: a Marks sink
         items.placeLimit(2, false, PRICE, 1, false, 0, 0); // a wheat ask
         _eventOrder(board, items, 1, WREN);
         vm.stopBroadcast();

@@ -1,8 +1,8 @@
 import { ponder, type Context } from "ponder:registry";
 import schema from "ponder:schema";
-import { zeroAddress, type Address } from "viem";
+import { keccak256, toBytes, zeroAddress, type Address } from "viem";
 import { readFileSync } from "node:fs";
-import { CLASS_COMPONENT, CLASS_T3, itemInfo, recipeOutput } from "./catalog";
+import { CLASS_COMPONENT, CLASS_T3 } from "./catalog";
 
 const DAY = 86_400n;
 const CHAPTER = 30n * DAY;
@@ -97,6 +97,42 @@ async function chronicle(context: Context, id: string, ts: bigint, kind: string,
 const logId = (event: { transaction: { hash: string }; log: { logIndex: number } }) =>
   `${event.transaction.hash}-${event.log.logIndex}`;
 
+const dayOf = (ts: bigint) => Number(ts / DAY);
+const emptyDay = (day: number) => ({
+  day, active: 0, marksMinted: 0n, marksBurned: 0n, trades: 0, volumeWei: 0n, feesWei: 0n,
+  faucets: {} as Record<string, string>,
+  sinks: {} as Record<string, string>,
+});
+
+async function dailyStats(context: Context, ts: bigint) {
+  const day = dayOf(ts);
+  return (await context.db.find(schema.dailyStats, { day })) ?? emptyDay(day);
+}
+
+async function saveDaily(context: Context, row: Awaited<ReturnType<typeof dailyStats>>) {
+  const { day, ...rest } = row;
+  await context.db.insert(schema.dailyStats).values(row).onConflictDoUpdate(rest);
+}
+
+/** Counts a character as active on that UTC day (any work batch, like GameActions.activeCount). */
+async function active(context: Context, charId: number, ts: bigint) {
+  const day = dayOf(ts);
+  if (await context.db.find(schema.dailyActive, { day, charId })) return;
+  await context.db.insert(schema.dailyActive).values({ day, charId });
+  const d = await dailyStats(context, ts);
+  await saveDaily(context, { ...d, active: d.active + 1 });
+}
+
+async function activity(context: Context, event: { transaction: { hash: string }; log: { logIndex: number }; block: { timestamp: bigint } }, charId: number, kind: string, data: Record<string, string | number | boolean>) {
+  await context.db.insert(schema.activity).values({ id: logId(event), ts: event.block.timestamp, charId, kind, data }).onConflictDoNothing();
+}
+
+async function gov(context: Context, event: { transaction: { hash: string }; log: { logIndex: number }; block: { timestamp: bigint } }, contract: string, kind: string, data: Record<string, string | number | boolean>) {
+  await context.db.insert(schema.govEvent).values({ id: logId(event), ts: event.block.timestamp, contract, kind, data }).onConflictDoNothing();
+}
+
+const str = (v: unknown) => (typeof v === "bigint" ? v.toString() : (v as string | number | boolean));
+
 // ------------------------------------------------------------------ characters
 
 ponder.on("CharacterRegistry:CharacterClaimed", async ({ event, context }) => {
@@ -149,12 +185,20 @@ ponder.on("GameItems:TransferSingle", async ({ event, context }) => {
           ? { total: row.total + value, minted: row.minted + value }
           : { total: row.total - value, burned: row.burned + value },
       );
+    const source = nameOf.get(operator.toLowerCase()) ?? (mint ? "other" : "MarketListing"); // players burn only listing fees
     if (mint) {
-      const source = nameOf.get(operator.toLowerCase()) ?? "other";
       await context.db
         .insert(schema.mintSource)
         .values({ item, source, amount: value })
         .onConflictDoUpdate((row) => ({ amount: row.amount + value }));
+    }
+    if (item === 1) {
+      const d = await dailyStats(context, event.block.timestamp);
+      const side = mint ? d.faucets : d.sinks;
+      const next = { ...side, [source]: (BigInt(side[source] ?? "0") + value).toString() };
+      await saveDaily(context, mint
+        ? { ...d, marksMinted: d.marksMinted + value, faucets: next }
+        : { ...d, marksBurned: d.marksBurned + value, sinks: next });
     }
   }
   // escrow (the GameItems contract itself) is not a character: only the player side moves
@@ -188,6 +232,8 @@ ponder.on("GameItems:OrderFilled", async ({ event, context }) => {
   });
   const o = await context.db.find(schema.bookOrder, { id: makerId });
   if (o) await context.db.update(schema.bookOrder, { id: makerId }).set({ qty: o.qty - qty });
+  const d = await dailyStats(context, event.block.timestamp);
+  await saveDaily(context, { ...d, trades: d.trades + 1, volumeWei: d.volumeWei + price * BigInt(qty), feesWei: d.feesWei + fee });
   const hour = event.block.timestamp - (event.block.timestamp % 3_600n);
   const units = BigInt(qty);
   await context.db
@@ -209,13 +255,18 @@ ponder.on("GameItems:OrderRemoved", async ({ event, context }) => {
 
 ponder.on("GameActions:Gathered", async ({ event, context }) => {
   await produced(context, event.args.charId, event.block.timestamp, event.args.energyMilli);
+  await active(context, event.args.charId, event.block.timestamp);
+});
+
+ponder.on("GameActions:Started", async ({ event, context }) => {
+  await active(context, event.args.charId, event.block.timestamp);
 });
 
 ponder.on("Workshop:Crafted", async ({ event, context }) => {
   const { charId, recipeId, outQty, emberMilli } = event.args;
   await produced(context, charId, event.block.timestamp, emberMilli);
-  const r = recipeOutput.get(recipeId);
-  const out = r && itemInfo.get(r.output);
+  const r = await context.db.find(schema.recipe, { id: recipeId });
+  const out = r && (await context.db.find(schema.item, { id: r.output }));
   if (out && (out.cls === CLASS_COMPONENT || out.cls === CLASS_T3)) {
     await credit(context, charId, event.block.timestamp, "craft", (out.energyMilli * outQty) / 5n); // 0.2 × E
   }
@@ -242,7 +293,20 @@ ponder.on("QuestBoard:QuestCompleted", async ({ event, context }) => {
 });
 
 ponder.on("ProjectBoard:Contributed", async ({ event, context }) => {
-  const { charId, project, energyMilli } = event.args;
+  const { charId, project, bundle: bi, item, qty, energyMilli } = event.args;
+  const def = await context.client.readContract({
+    abi: context.contracts.ProjectBoard.abi,
+    address: context.contracts.ProjectBoard.address,
+    functionName: "bundleDef",
+    args: [bi],
+  });
+  const b = await context.db.find(schema.bundle, { idx: bi });
+  const k = def.items.indexOf(item);
+  if (b && k >= 0) {
+    const donated = [...b.donated];
+    donated[k] = (BigInt(donated[k]) + qty * 1000n).toString();
+    await context.db.update(schema.bundle, { idx: bi }).set({ donated });
+  }
   await context.db
     .insert(schema.contribution)
     .values({ project, charId, energy: energyMilli })
@@ -288,12 +352,14 @@ ponder.on("Drops:DropFound", async ({ event, context }) => {
 
 ponder.on("Homestead:DecorPlaced", async ({ event, context }) => {
   const c = await context.db.find(schema.character, { id: event.args.charId });
-  if (c) await context.db.update(schema.character, { id: c.id }).set({ charm: c.charm + (itemInfo.get(event.args.item)?.charm ?? 0) });
+  const it = await context.db.find(schema.item, { id: event.args.item });
+  if (c) await context.db.update(schema.character, { id: c.id }).set({ charm: c.charm + (it?.charm ?? 0) });
 });
 
 ponder.on("Homestead:DecorRemoved", async ({ event, context }) => {
   const c = await context.db.find(schema.character, { id: event.args.charId });
-  if (c) await context.db.update(schema.character, { id: c.id }).set({ charm: c.charm - (itemInfo.get(event.args.item)?.charm ?? 0) });
+  const it = await context.db.find(schema.item, { id: event.args.item });
+  if (c) await context.db.update(schema.character, { id: c.id }).set({ charm: c.charm - (it?.charm ?? 0) });
 });
 
 // ------------------------------------------------------------------ valley: events, decrees, timelock
@@ -318,7 +384,7 @@ ponder.on("EconomyConfig:EventCancelled", async ({ event, context }) => {
 ponder.on("EconomyConfig:ParamProposed", async ({ event, context }) => {
   const { param, oldValue, newValue, reasonHash, applied } = event.args;
   await context.db.insert(schema.decree).values({
-    id: logId(event), ts: event.block.timestamp, param, oldValue, newValue, applied, reasonHash,
+    id: logId(event), ts: event.block.timestamp, kind: "param", param, oldValue, newValue, applied, reasonHash,
   });
 });
 
@@ -361,3 +427,164 @@ ponder.on("QuestBoard:StepCompleted", async ({ event, context }) => {
 ponder.on("QuestBoard:QuestAbandoned", async ({ event, context }) => {
   await questStatus(context, event.args.charId, event.args.questId, event.block.timestamp, "abandoned", 0);
 });
+
+// ------------------------------------------------------------------ layer C: roles, upgrades, pauses, switches
+
+// role id -> name, over every role the contracts define
+const ROLE_NAMES = [
+  "MINTER_ROLE", "GUARDIAN_ROLE", "FEE_ADMIN_ROLE", "REGISTRAR_ROLE", "WRITER_ROLE", "CATALOG_ADMIN", "CATALOG_ROLE",
+  "CATALOG_ADMIN_ROLE", "ECONOMY_ROLE", "BOUNDS_ADMIN_ROLE", "PROJECT_ROLE", "MODULE_ROLE", "COLLECTOR_ROLE",
+  "QUEST_ROLE", "PROPOSER_ROLE", "EXECUTOR_ROLE", "CANCELLER_ROLE",
+];
+const roleName = new Map<string, string>([
+  ["0x0000000000000000000000000000000000000000000000000000000000000000", "DEFAULT_ADMIN_ROLE"],
+  ...ROLE_NAMES.map((n) => [keccak256(toBytes(n)), n] as [string, string]),
+]);
+const holderOf = (a: Address) => nameOf.get(a.toLowerCase()) ?? a;
+
+const ALL = [
+  "CharacterRegistry", "GameItems", "GameActions", "Workshop", "Board", "Shop", "Homestead", "ProjectBoard",
+  "QuestBook", "QuestBoard", "Drops", "EconomyConfig", "ItemRegistry", "RecipeBook", "Timelock",
+] as const;
+const PROXIES = ["GameActions", "Workshop", "Board", "Shop", "Homestead", "ProjectBoard", "QuestBook", "QuestBoard", "Drops"] as const;
+const PAUSABLE = ["GameActions", "Workshop", "Board", "Shop", "Homestead", "ProjectBoard", "QuestBoard"] as const;
+
+// one handler for an event many contracts share; `any` because Ponder types each event per contract, and these
+// handlers read the args by the names every contract's ABI gives them (role, account, sender, implementation)
+const on = (contract: string, name: string, fn: (args: { event: any; context: Context }) => Promise<void>) =>
+  (ponder.on as any)(`${contract}:${name}`, fn);
+
+for (const c of ALL) {
+  on(c, "RoleGranted", async ({ event, context }) => {
+    const r = roleName.get(event.args.role) ?? event.args.role;
+    await context.db
+      .insert(schema.role)
+      .values({ contract: c, role: r, account: event.args.account, holder: holderOf(event.args.account), since: event.block.timestamp })
+      .onConflictDoNothing();
+    await gov(context, event, c, "role_granted", { role: r, holder: holderOf(event.args.account), by: holderOf(event.args.sender) });
+  });
+  on(c, "RoleRevoked", async ({ event, context }) => {
+    const r = roleName.get(event.args.role) ?? event.args.role;
+    await context.db.delete(schema.role, { contract: c, role: r, account: event.args.account });
+    await gov(context, event, c, "role_revoked", { role: r, holder: holderOf(event.args.account), by: holderOf(event.args.sender) });
+  });
+}
+for (const c of PROXIES) {
+  on(c, "Upgraded", async ({ event, context }) => gov(context, event, c, "upgraded", { implementation: event.args.implementation }));
+}
+for (const c of PAUSABLE) {
+  on(c, "Paused", async ({ event, context }) => gov(context, event, c, "paused", { by: holderOf(event.args.account) }));
+  on(c, "Unpaused", async ({ event, context }) => gov(context, event, c, "unpaused", { by: holderOf(event.args.account) }));
+}
+
+ponder.on("GameItems:NewOrdersPaused", async ({ event, context }) => gov(context, event, "GameItems", "new_orders_paused", { paused: event.args.paused }));
+ponder.on("GameItems:FeeChanged", async ({ event, context }) => gov(context, event, "GameItems", "fee_changed", { bps: event.args.bps }));
+ponder.on("GameItems:FeeRecipientChanged", async ({ event, context }) =>
+  gov(context, event, "GameItems", "fee_recipient_changed", { recipient: holderOf(event.args.recipient) }));
+ponder.on("Timelock:MinDelayChange", async ({ event, context }) =>
+  gov(context, event, "Timelock", "min_delay_changed", { from: str(event.args.oldDuration), to: str(event.args.newDuration) }));
+ponder.on("Drops:RouterChanged", async ({ event, context }) => gov(context, event, "Drops", "router_changed", { router: event.args.router }));
+ponder.on("EconomyConfig:AIFrozen", async ({ event, context }) => gov(context, event, "EconomyConfig", "ai_frozen", { frozen: event.args.frozen }));
+ponder.on("EconomyConfig:GuardModeChanged", async ({ event, context }) =>
+  gov(context, event, "EconomyConfig", "guard_mode", { mode: event.args.mode === 1 ? "LIVE" : "SHADOW" }));
+ponder.on("EconomyConfig:BoundsChanged", async ({ event, context }) =>
+  gov(context, event, "EconomyConfig", "bounds_changed", { param: event.args.param, min: event.args.min, max: event.args.max }));
+ponder.on("EconomyConfig:EventAdded", async ({ event, context }) => gov(context, event, "EconomyConfig", "event_added", { id: event.args.id }));
+ponder.on("GameActions:EffectUnlocked", async ({ event, context }) =>
+  gov(context, event, "GameActions", "effect_unlocked", { effect: str(event.args.effect) }));
+ponder.on("GameActions:GatherBonusAdded", async ({ event, context }) =>
+  gov(context, event, "GameActions", "gather_bonus", { kind: event.args.kind, key: event.args.key, bps: event.args.bps }));
+ponder.on("ProjectBoard:ProjectAdded", async ({ event, context }) =>
+  gov(context, event, "ProjectBoard", "project_added", { project: event.args.project, bundles: event.args.bundles }));
+
+// ------------------------------------------------------------------ the Mayor (AI) in the open
+
+ponder.on("EconomyConfig:OrderWeightProposed", async ({ event, context }) => {
+  const { item, oldWeight, newWeight, reasonHash, applied } = event.args;
+  await context.db.insert(schema.decree).values({
+    id: logId(event), ts: event.block.timestamp, kind: "weight", param: item, oldValue: oldWeight, newValue: newWeight, applied, reasonHash,
+  });
+});
+
+ponder.on("EconomyConfig:ParamVetoed", async ({ event, context }) => {
+  await context.db.insert(schema.decree).values({
+    id: logId(event), ts: event.block.timestamp, kind: "veto", param: event.args.param, oldValue: 0,
+    newValue: event.args.restoredValue, applied: true, reasonHash: "0x0000000000000000000000000000000000000000000000000000000000000000",
+  });
+});
+
+ponder.on("QuestBook:QuestCreated", async ({ event, context }) => {
+  const byMayor = await context.db.find(schema.role, { contract: "QuestBook", role: "QUEST_ROLE", account: event.transaction.from });
+  await context.db.insert(schema.questDef).values({
+    questId: event.args.questId, kind: event.args.kind, author: byMayor ? "mayor" : "catalog",
+    contentHash: event.args.contentHash, ts: event.block.timestamp,
+  });
+});
+
+ponder.on("QuestBook:ErrandPoolPublished", async ({ event, context }) => {
+  await context.db.insert(schema.errandPool).values({ day: event.args.day, questIds: [...event.args.questIds] }).onConflictDoNothing();
+});
+
+// ------------------------------------------------------------------ catalog, as the registries emitted it
+
+ponder.on("ItemRegistry:ItemAdded", async ({ event, context }) => {
+  const { id, item: it, details } = event.args;
+  await context.db.insert(schema.item).values({
+    id, cls: it.class, energyMilli: it.energyMilli, stack: it.stack, profession: it.profession, tradable: it.tradable,
+    npcBand: it.npcBand, charm: details.charm,
+  });
+});
+
+ponder.on("ItemRegistry:DropAdded", async ({ event, context }) => {
+  await context.db.insert(schema.drop).values({ profession: event.args.profession, item: event.args.item, ppm: event.args.ppm });
+});
+
+ponder.on("RecipeBook:RecipeAdded", async ({ event, context }) => {
+  const r = event.args.recipe;
+  await context.db.insert(schema.recipe).values({
+    id: event.args.id, output: r.output, outQty: r.outQty, energy: r.energy, source: r.source, scroll: r.scroll,
+  });
+});
+
+ponder.on("Board:PoolItemAdded", async ({ event, context }) => {
+  await context.db.insert(schema.poolItem).values({ item: event.args.item, weightBps: event.args.weightBps, minRank: event.args.minRank });
+});
+
+ponder.on("CharacterRegistry:RecipeLearned", async ({ event, context }) => {
+  await context.db
+    .insert(schema.knownRecipe)
+    .values({ charId: event.args.id, recipeId: event.args.recipeId, ts: event.block.timestamp })
+    .onConflictDoNothing();
+});
+
+// ------------------------------------------------------------------ activity log and the rest of the Chronicle
+
+ponder.on("GameActions:Ate", async ({ event, context }) =>
+  activity(context, event, event.args.charId, "ate", { item: event.args.item, qty: str(event.args.qty), ember: str(event.args.emberMilli) }));
+ponder.on("Workshop:Discarded", async ({ event, context }) =>
+  activity(context, event, event.args.charId, "discarded", { item: event.args.item, qty: str(event.args.qty) }));
+ponder.on("Board:OrderRerolled", async ({ event, context }) => activity(context, event, event.args.charId, "rerolled", { slot: event.args.slot }));
+ponder.on("Shop:NpcTrade", async ({ event, context }) =>
+  activity(context, event, event.args.charId, event.args.bought ? "npc_buy" : "npc_sell", {
+    item: event.args.item, qty: str(event.args.qty), marks: str(event.args.marks),
+  }));
+ponder.on("Shop:PimSale", async ({ event, context }) =>
+  activity(context, event, event.args.charId, "pim_buy", { item: event.args.item, marks: str(event.args.marks) }));
+ponder.on("Shop:EventShopSale", async ({ event, context }) =>
+  activity(context, event, event.args.charId, "event_shop", { event: event.args.eventId, item: event.args.item, tickets: str(event.args.tickets) }));
+ponder.on("Drops:RollQueued", async ({ event, context }) =>
+  activity(context, event, event.args.charId, "roll_queued", { collects: event.args.collects }));
+ponder.on("Drops:RollSkipped", async ({ event, context }) =>
+  activity(context, event, event.args.charId, "roll_skipped", { collects: event.args.collects, reason: ["no_fee", "queue_full", "no_router"][event.args.reason] ?? event.args.reason }));
+ponder.on("ProjectBoard:BundleRewardClaimed", async ({ event, context }) =>
+  activity(context, event, event.args.charId, "bundle_reward", { bundle: event.args.bundle }));
+ponder.on("ProjectBoard:TierClaimed", async ({ event, context }) => {
+  const { charId, project, tier } = event.args;
+  await activity(context, event, charId, "tier", { project, tier });
+  if (tier === 3) await chronicle(context, logId(event), event.block.timestamp, "gold_contributor", charId, { project });
+});
+ponder.on("Homestead:GoldRewarded", async ({ event, context }) =>
+  activity(context, event, event.args.charId, "gold_reward", { goldSlots: event.args.goldSlots }));
+// Homestead:Stored repeats GameItems:Stashed (same move, same amounts): Stashed is indexed, Stored is not.
+ponder.on("Homestead:FarmUpgraded", async ({ event, context }) =>
+  activity(context, event, event.args.charId, event.args.workSlots ? "work_slots_upgraded" : "pack_upgraded", { tier: event.args.tier }));

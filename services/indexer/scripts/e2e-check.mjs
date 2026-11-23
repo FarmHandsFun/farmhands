@@ -4,8 +4,10 @@ let failed = 0;
 const get = async (path) => {
   const r = await fetch(B + path);
   const text = await r.text();
-  // red line #9: no address ever leaves the API (governance calldata in /api/timelock is public on-chain)
-  if (!path.startsWith("/api/timelock") && /0x[0-9a-fA-F]{40}(?![0-9a-fA-F])/.test(text)) check(false, `${path} leaks an address`);
+  // red line #9: no player address ever leaves the API. /api/governance and /api/timelock show who holds power
+  // (owner, Mayor, timelock, contracts) and queued calldata, which are public on-chain by design.
+  const governance = path.startsWith("/api/timelock") || path.startsWith("/api/governance");
+  if (!governance && /0x[0-9a-fA-F]{40}(?![0-9a-fA-F])/.test(text)) check(false, `${path} leaks an address`);
   return { status: r.status, body: JSON.parse(text) };
 };
 function check(ok, what) {
@@ -26,7 +28,7 @@ check(ready.orders.length >= 1 && ready.nextSessionAt >= ready.now, "ready: orde
 const plan = (await get("/api/farmhand/wren.ai/plan-context")).body;
 check([1, 2, 3, 4, 5].every((q) => plan.quests.done.includes(q)), "plan-context: Tock's five tutorial quests done");
 check(plan.packSlots.capacity === 16 && plan.tools[0].key === "copper_hoe", "plan-context: Pack and tools");
-check(BigInt(plan.costs.vrfFeeWei) > 0n && plan.quests.errandOffers.length === 2, "plan-context: VRF fee and 2 errand offers");
+check(BigInt(plan.costs.vrfFeeWei) > 0n, "plan-context: VRF fee at the current gas price");
 
 const chapter = (await get("/api/leaderboard/chapter")).body;
 check(chapter.chapter === 0 && chapter.entries.length === 2, "chapter board (chapter 0 before the opening)");
@@ -56,6 +58,33 @@ check((await get("/api/projects")).body.bundles.length >= 1, "projects: the open
 check((await get("/api/neighborhood/0")).body.length === 2, "neighborhood 0: two farmhands");
 check((await get("/meta/49.json")).body.name === "Bread", "item metadata");
 check((await fetch(B + "/ready")).status === 200, "/ready for Uptime Kuma");
+
+// ---- full coverage: governance, the Mayor, daily economy, catalog sync, recipes, story quests, activity
+const govRes = (await get("/api/governance")).body;
+check(govRes.roles.some((r) => r.contract === "GameItems" && r.role === "MINTER_ROLE" && r.holder === "GameActions"), "governance: who holds MINTER");
+check(govRes.roles.every((r) => !(r.role === "MINTER_ROLE" && r.holder === "owner")), "governance: no person holds MINTER");
+check(govRes.events.some((e) => e.kind === "role_granted" && e.contract === "CharacterRegistry" && e.data.role === "WRITER_ROLE" && e.data.by === "Timelock"), "governance: the timelocked WRITER grant");
+check(["paused", "unpaused"].every((k) => govRes.events.some((e) => e.kind === k && e.contract === "Board")), "governance: the guardian's pause and unpause");
+
+const mayor = (await get("/api/mayor")).body;
+check(mayor.quests.length === 1 && mayor.quests[0].kind === 3, "mayor: the errand it wrote (catalog quests are not labelled mayor)");
+check(mayor.errandPools.length === 1 && mayor.decrees.some((d) => d.kind === "param"), "mayor: today's errand pool and its decree");
+check(JSON.stringify(plan.quests.errandOffers) === JSON.stringify(mayor.errandPools[0].questIds), "plan-context: today's offers come from the Mayor's pool");
+
+const days = (await get("/api/stats/daily")).body;
+const minted = days.reduce((a, d) => a + BigInt(d.marksMinted), 0n);
+const burned = days.reduce((a, d) => a + BigInt(d.marksBurned), 0n);
+check(minted - burned === BigInt(marks.total), "daily stats: minted − burned = Marks supply");
+check(days.some((d) => d.sinks.Shop && d.sinks.MarketListing && d.faucets.Board), "daily stats: Shop and listing sinks, Board faucet");
+check(days.some((d) => d.active === 2 && d.trades >= 2), "daily stats: active Keepers and trades");
+
+const plan2 = (await get("/api/farmhand/wren.ai/plan-context")).body;
+check(plan2.learnedRecipes.includes(4), "plan-context: learned recipes (Dye)");
+check(plan2.quests.story.length >= 1 && plan2.quests.story[0].questId === 6, "plan-context: next story quest is Market Day");
+
+const acts = new Set((await get("/api/farmhand/wren.ai/activity?limit=200")).body.map((a) => a.kind));
+check(["ate", "npc_buy", "roll_queued"].every((k) => acts.has(k)), "activity: meals, NPC buys, VRF rolls");
+check((await get("/api/projects")).body.bundles[0].donated[0] === "1000", "projects: bundle donations tracked");
 
 console.log(failed ? `\n${failed} check(s) failed` : "\nall checks passed");
 process.exit(failed ? 1 : 0);

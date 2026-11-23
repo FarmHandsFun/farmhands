@@ -40,8 +40,17 @@ every endpoint (`scripts/e2e-check.mjs`), including that no response ever carrie
 
 ## API
 
-`/api/farmhand/:name` · `/api/leaderboard/:type` (`chapter`, `alltime`, `profession`, `restoration`, `event`, `charm`) ·
-`/api/market/:item` · `/api/supply` · `/api/timelock` · `/api/chronicle` · `/api/decrees` · `/api/projects` · `/meta/:id.json`
+- Keepers: `/api/farmhand/:name`, `/ready`, `/plan-context`, `/activity` · `/api/neighborhood/:id`
+- Boards: `/api/leaderboard/:type` (`chapter`, `alltime`, `profession`, `restoration`, `event`, `charm`)
+- Market: `/api/market/:item`, `/api/market/:item/candles`
+- Valley: `/api/projects`, `/api/chronicle`, `/api/decrees`, `/api/stats/daily`
+- Transparency (layer C): `/api/supply`, `/api/timelock`, `/api/governance` (role holders, upgrades, pauses, Guard
+  switches), `/api/mayor` (the AI's quests, errand pools and decrees)
+- `/meta/:id.json` (ERC-1155 metadata), `/ready` and `/status` (Ponder built-ins)
+
+Every event the contracts emit is indexed except `GameItems.Withdrawn` (BNB, red line #9), `Homestead.Stored`
+(same data as `GameItems.Stashed`) and slot/tool events (`Started` is only used for activity; slots, tools and
+board orders are read live from the chain in `/ready` and `/plan-context`).
 
 No endpoint returns an address or a BNB balance (red line #9); Keepers are found by their `.ai` name only.
 
