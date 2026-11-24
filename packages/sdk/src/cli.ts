@@ -6,7 +6,7 @@ import type { Hex } from "viem";
 import { decode } from "./decode.ts";
 import { ACTIONS, bnb, encode, hint, price, quote, SPECIAL } from "./encode.ts";
 import { CONTRACTS, loadEnv } from "./env.ts";
-import { item, PROFESSIONS } from "./catalog.ts";
+import { item, itemName, PROFESSIONS } from "./catalog.ts";
 import { plan, renderPlan } from "./plan.ts";
 import { readState } from "./state.ts";
 
@@ -92,6 +92,8 @@ async function main() {
         `${s.name} — ${PROFESSIONS[s.profession - 1]} Lv ${s.levels[s.profession - 1]}, Farm Rank ${s.rank}`,
         `Ember ${s.ember.toFixed(1)}/100   slots ready ${ready}/${s.slots.length}, empty ${s.slots.filter((x) => !x.item).length}   orders ${s.orders.length}   Pack ${s.packSlots.used}/${s.packSlots.capacity}`,
         `rare-drop rolls: ${s.rollsToSettle} answered, ${s.rollsWaiting} waiting   quests to submit: ${s.quests.filter((q) => q.ready).length}`,
+        `Marks ${((s.pack[1] ?? 0) / 1000).toFixed(2)}`,
+        `Pack: ${Object.entries(s.pack).filter(([id]) => id !== "1").map(([id, n]) => `${n} ${itemName(Number(id))}`).join(", ") || "empty"}`,
       ].join("\n"));
     }
     case "plan": {
