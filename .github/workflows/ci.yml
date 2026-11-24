@@ -117,6 +117,8 @@ jobs:
       - run: npm test --workspace @farmhands/cli
       - run: npm run check-types --workspace @farmhands/cli
       - run: npm run check-types --workspace @farmhands/indexer
+      - run: npm test --workspace @farmhands/mayor
+      - run: npm run check-types --workspace @farmhands/mayor
 
   e2e:
     name: end to end (anvil, seed, indexer, CLI sessions)

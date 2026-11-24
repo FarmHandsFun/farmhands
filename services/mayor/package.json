@@ -1,0 +1,21 @@
+{
+  "name": "@farmhands/mayor",
+  "private": true,
+  "type": "module",
+  "description": "Mayor Bramble: the valley's daily AI epoch (errands, Notice Board weights, Economy Guard, events), inside the contracts' fences.",
+  "scripts": {
+    "epoch": "node src/epoch.ts",
+    "check-types": "tsc --noEmit",
+    "test": "node --test test/*.test.ts"
+  },
+  "dependencies": {
+    "@farmhands/cli": "0.1.0",
+    "viem": "2.57.17",
+    "zod": "3.25.76"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.2",
+    "typescript": "7.0.2"
+  },
+  "engines": { "node": ">=24" }
+}

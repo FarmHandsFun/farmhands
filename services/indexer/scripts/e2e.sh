@@ -68,3 +68,26 @@ run_script Launch.s.sol
 [ "$(cast call "$(addr ProjectBoard)" "chapterStart()(uint40)" --rpc-url $RPC | cut -d' ' -f1)" != "0" ] || { echo "FAIL chapters not started"; exit 1; }
 rm -rf "$C"/broadcast/*/31337 # local runs only: deploy records of real chains stay
 echo "pause and launch ok"
+
+# the Mayor's daily epoch against a stand-in model: one errand dropped by the validator, two created, the pool
+# published and offered to players; a second run sends nothing twice
+echo "mayor epoch"
+MAYOR="$ROOT/services/mayor"
+node "$MAYOR/test/mock-llm.mjs" 8787 > "$LOG/mock-llm.log" 2>&1 & MOCK_PID=$!
+trap 'kill "${PONDER_PID:-}" "${ANVIL_PID:-}" "${MOCK_PID:-}" 2>/dev/null || true' EXIT
+printf 0x8b3a350cf5c34c9194ca85829a2df0ec3153be0318b5e2d3348e872092edffba > "$LOG/mayor.key"; chmod 600 "$LOG/mayor.key" # anvil #5
+epoch() { LLM_BASE_URL=http://127.0.0.1:8787 LLM_API_KEY=x LLM_MODEL=mock MAYOR_KEY_FILE="$LOG/mayor.key" MAYOR_DATA_DIR="$LOG/mayor" node "$MAYOR/src/epoch.ts" --env local; }
+until curl -s http://127.0.0.1:8787 >/dev/null 2>&1; do kill -0 $MOCK_PID 2>/dev/null || { cat "$LOG/mock-llm.log"; exit 1; }; done
+epoch | tee "$LOG/epoch1.log"
+grep -q "can't make carrot_soup" "$LOG/epoch1.log" || { echo "FAIL the validator let a locked good through"; exit 1; }
+[ "$(grep -c 'created quest' "$LOG/epoch1.log")" = 2 ] || { echo "FAIL expected two new errands"; exit 1; }
+grep -q "published pool" "$LOG/epoch1.log" || { echo "FAIL no pool"; exit 1; }
+NEW=$(grep -o 'created quest [0-9]*' "$LOG/epoch1.log" | head -1 | grep -o '[0-9]*$')
+HASH=$(cast call "$(addr QuestBook)" "quest(uint16)((uint8,uint8,uint8,uint16,uint16,uint32,uint64,uint16[2],uint16[2],uint16,uint16,uint32,uint40,bytes32))" "$NEW" --rpc-url $RPC | grep -o '0x[0-9a-f]\{64\}')
+[ -f "$LOG/mayor/local/content/$HASH.json" ] || { echo "FAIL quest $NEW's content hash has no published text"; exit 1; }
+IDS=$(grep -o 'created quest [0-9]*' "$LOG/epoch1.log" | grep -o '[0-9]*$' | paste -sd'|' -)
+OFFERED=0; for c in 1 2 3 4 5 6 7 8; do cast call "$(addr QuestBook)" "offers(uint32)(uint16[2])" $c --rpc-url $RPC | grep -qE "\b($IDS)\b" && OFFERED=1; done
+[ $OFFERED = 1 ] || { echo "FAIL no player was offered the Mayor's errands"; exit 1; }
+epoch | tee "$LOG/epoch2.log"
+! grep -q "created quest\|published pool" "$LOG/epoch2.log" || { echo "FAIL the second run sent again"; exit 1; }
+echo "mayor epoch ok"
