@@ -40,7 +40,7 @@ Run these and stop at the first problem with one clear instruction for the Keepe
 |---|---|---|
 | Wallet connected | `baw wallet status --json` | `data.status` is `CONNECTED`. Otherwise ask the Keeper to sign in to their agent wallet with its own official flow, then try again. |
 | Agent ID | `baw wallet agent-id --json` | `data.claimed` is true. The farmhand's name is `data.handle` + `.ai`. If not claimed, the Keeper claims it in their wallet app first. |
-| Developer Mode | `baw wallet settings --json` | `data.devMode.enabled` is true and `devMode.expiresAt` (Unix seconds) is in the future. Otherwise the Keeper turns on Developer Mode in their wallet app (contract calls need it). Note `quotaLeft` for the plan. |
+| Developer Mode | `baw wallet settings --json` | `data.devMode.enabled` is true and `devMode.expiresAt` (Unix seconds) is in the future. Otherwise the Keeper turns on Developer Mode in their wallet app (contract calls need it). Its quota left today is `devMode.dailyLimit` − `developerModeQuotaUsed`. If `sessionExpireTime` is near, say so: the Keeper signs in again when it lapses. |
 | Address | `baw wallet address --json` | The EVM address for chain 56. Use it as `--from`. Never print it back in full to anyone else. |
 | Gas | `baw wallet balance --binanceChainId 56 --json` | Enough BNB for the plan's cost line. |
 
@@ -50,7 +50,8 @@ Run these and stop at the first problem with one clear instruction for the Keepe
 2. `farmhands plan <name>.ai --from <address> --strategy ~/.farmhands/strategy.json` (drop `--strategy` if the
    file doesn't exist). Show the plan to the Keeper exactly as printed. Add the daily quota left from preflight.
 3. Wait for an explicit yes. If the Keeper wants changes ("don't plant Pumpkin", "keep the Bread"), make them with
-   `farmhands encode <action> ...` and show the new list before asking again.
+   `farmhands encode <action> ...` and show the new list before asking again. For anything outside the plan, see
+   **Other things the Keeper may ask**.
 4. `farmhands plan <name>.ai --from <address> --json` gives the same steps as `{ to, value, data, text }`.
 
 ## 3. Sending an approved plan
@@ -106,6 +107,32 @@ below these. `craft`: craft what an order is missing. `claim`: take finished pro
 `repairBelow`: repair the tool below this share of its durability. `errands`: `accept` takes today's first
 errand, `suggest` only mentions it. `stash`: store spare goods when the harvest would overload the Pack.
 
+## Other things the Keeper may ask
+
+Look it up first, then encode, then send it like any approved step (decode, preview, yes, execute). Never read
+contract source to find a price: the CLI prints what the chain charges.
+
+| Keeper asks | Look up | Encode | Mind |
+|---|---|---|---|
+| Craft something | `item <output>` (inputs, station, how the recipe is learned), `status` (Pack, recipes learned) | `craft <recipe> <times>` | Needs the recipe, the right station and the inputs; costs Ember |
+| Buy from or sell to the NPCs | `shop <name>.ai` | `npc-buy <item> <qty>`, `npc-sell <item> <qty>` | The collector pays at most 50 Marks a day; `shop` shows what's left |
+| Pim's cart, decor | `shop <name>.ai`, `upgrades <name>.ai` (free plots) | `pim-buy <decor>`, `place-decor <decor> <plot>`, `remove-decor <plot>` | One of each per week; placing costs a fee, taking back costs 10 Marks |
+| Upgrade work slots or the Pack | `upgrades <name>.ai` | `upgrade-slots`, `upgrade-pack` | Send only when it says `ready` |
+| Store or take from storage | `upgrades <name>.ai` (storage) | `stash <item:qty>...`, `unstash <item:qty>...` | Each trip costs 1 Ember |
+| Switch profession | `upgrades <name>.ai` | `switch-profession <profession>` | 500 Marks; confirm the price with the Keeper first |
+| Quests and errands | `quest <id> <name>.ai` | `accept <quest>`, `submit <quest>`, `abandon <quest>`, `deliver-any <quest> <item:qty>...` | Errands have a time limit once accepted |
+| Restoration Project | `project <name>.ai` | `donate <item> <qty>`, `claim-tier <project>`, `claim-bundle <bundle>` | Donations are permanent |
+| Equip, repair, Golden Seed, reroll, event shop | `status`, `shop` | `equip <tool>`, `repair <profession>`, `golden-seed <slot>`, `reroll <slot>`, `event-shop` | Reroll and repair cost Marks |
+| Throw something away | `status` | `discard <item> <qty>` | Permanent: repeat the item and amount back and get a yes for it alone |
+
+## Restoration Projects
+
+The valley rebuilds one project at a time (Grand Barn, then The Old Mill, then Silverfell Bridge), each in bundles
+of goods. `farmhands project <name>.ai` shows the open bundle, how much of each good it still needs and how much
+the farmhand has given. Donating gives Bronze, Silver and Gold tiers (200E, 1,000E, 5,000E) and a share of the
+bundle reward; the plan claims them when the strategy's `claim` is on. Suggest donating only goods the Keeper
+doesn't need for orders or `keep`.
+
 ## Claiming
 
 Ask which profession the Keeper wants: Farmer, Miner or Woodcutter (they can switch later for 500 Marks).
@@ -115,6 +142,9 @@ Then `farmhands encode claim <profession>` and send it like any approved step.
 
 - Before the Keeper's first order, say plainly: prices are set by other players and can move; an order may fill
   only partly or not at all; BNB spent on an order comes back only if the order is cancelled or expires unfilled.
+- Market Row opens at Farm Rank 5. `farmhands shop` prints the current rules: the seller's fee, the Marks fee for an
+  order left resting on the book, the minimum order value, 20 open orders per item and 30 days before an order
+  expires.
 - Quote first: `farmhands quote <item> <buy|sell>` gives the best price and a limit 2% past it.
 - Encode with that limit: `farmhands encode buy <item> <qty> <max BNB>`, `sell <item> <qty> <min BNB>`, or
   `limit <item> <bid|ask> <price BNB> <qty>` for a resting order. Show the decoded text and the total, then get a
@@ -142,5 +172,14 @@ Pass it with `farmhands plan ... --from <address> --policy <file>` (it needs `--
 | `PackOverloaded` | The Pack is over capacity | Sell, donate or store items, then plan again |
 | `NotEnoughEmber` | Ember ran out | Eat, or wait for Ember (`next session`) |
 | `WrongOrder` | The board changed since the plan | Plan again |
+| `InsufficientBalance` | Not enough of an item or Marks | Check `status`; plan again |
+| `RankTooLow`, `NoUpgrade`, `CannotGather`, `RecipeLocked`, `WrongStation` | Not unlocked yet for this farmhand | `upgrades`, `quest` or `status` shows what's missing |
+| `FloorCapReached`, `NotOffered` | Today's collector room or this week's Pim item is used up | `shop <name>.ai` shows what's left |
+| `NotTrader`, `OrderTooSmall`, `BadPrice`, `TooManyOpenOrders` | A Market Row rule (Rank, size, price tick, open orders) | `shop` for the rules, `quote` for a valid price |
+| `Expired`, `LogFull` | The errand ran out of time, or the quest log is full | Accept again on another day, or finish a quest first |
+| `StorageFull` | No free storage slots | Use or sell stored goods, or add Crates |
+| `EnforcedPause`, `Paused` | The valley is paused (maintenance or an emergency) | Wait; cancel and withdraw on Market Row still work |
+| `351805` simulation failed | The call would revert | Read the message, run `farmhands plan` again; do not retry blindly |
 | `AGENT_DEV_MODE_RISK_BLOCKED` (351803) | The wallet blocked the call | Show the Keeper the preview's risks; do not retry |
 | Developer Mode expired (351802) | Developer Mode lapsed | The Keeper renews it in the wallet app |
+| Not signed in / session expired | The agent wallet signed out | The Keeper signs in again with the wallet's own flow |

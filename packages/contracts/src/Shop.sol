@@ -137,6 +137,14 @@ contract Shop is Initializable, AccessControlUpgradeable, PausableUpgradeable, U
         emit EventShopSale(id, evId, ev.shopDecor, ev.shopPrice);
     }
 
+    /// @notice What a Keeper already used today and this week: milli-Marks the collector paid today (of
+    ///         FLOOR_CAP_PER_DAY), and which of this week's Pim offers they bought (bit k = pimOffer()[k]).
+    function buyerOf(uint32 id) external view returns (uint256 soldToday, uint8 pimBought) {
+        Buyer storage b = _buyers[id];
+        soldToday = b.floorDay == uint32(block.timestamp / 1 days) ? b.floorToday : 0;
+        pimBought = b.pimWeek == uint32(block.timestamp / 7 days) ? b.pimBought : 0;
+    }
+
     /// @notice This week's 3 decor, the same for every Keeper.
     function pimOffer() public view returns (uint16[PIM_PER_WEEK] memory offer) {
         uint256 n = _pimStock.length;

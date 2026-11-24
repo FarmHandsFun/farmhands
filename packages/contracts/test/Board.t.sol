@@ -202,10 +202,14 @@ contract BoardTest is GameFixture {
         vm.prank(alice);
         uint256 sold = shop.npcSell(WHEAT, 100);
         assertEq(sold, 55, "f = 0.3 x 3E = 0.9 Marks each, 50 Marks a day");
+        (uint256 soldToday,) = shop.buyerOf(characters(alice));
+        assertEq(soldToday, 55 * 900, "buyerOf shows today's collector sales");
         vm.prank(alice);
         vm.expectRevert(Shop.FloorCapReached.selector);
         shop.npcSell(WHEAT, 1);
         _warp(1 days);
+        (soldToday,) = shop.buyerOf(characters(alice));
+        assertEq(soldToday, 0, "a new day starts from zero");
         vm.prank(alice);
         shop.npcSell(WHEAT, 1);
     }
@@ -218,6 +222,8 @@ contract BoardTest is GameFixture {
         vm.prank(alice);
         shop.pimBuy(offer[0]);
         assertEq(marks - items.inventoryOf(alice, MARKS), uint256(reg.item(offer[0]).energyMilli) * 25 / 10);
+        (, uint8 bought) = shop.buyerOf(characters(alice));
+        assertEq(bought, 1, "offer 0 bought this week");
         vm.prank(alice);
         vm.expectRevert(abi.encodeWithSelector(Shop.NotOffered.selector, offer[0]));
         shop.pimBuy(offer[0]);
@@ -225,6 +231,8 @@ contract BoardTest is GameFixture {
         vm.expectRevert(abi.encodeWithSelector(Shop.NotOffered.selector, WHEAT));
         shop.pimBuy(WHEAT);
         _warp(7 days);
+        (, bought) = shop.buyerOf(characters(alice));
+        assertEq(bought, 0, "a new week starts empty");
         uint16[3] memory next = shop.pimOffer();
         vm.prank(alice);
         shop.pimBuy(next[0]);

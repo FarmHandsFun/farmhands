@@ -16,12 +16,17 @@
 - `farmhands encode <action> ...`: one transaction `{ to, value, data }`
 - `farmhands decode <to> <data> --value <wei>`: a transaction in words; refuses anything outside Farmhands
 - `farmhands quote <item> <buy|sell>`: best Market Row price and a 2% limit
-- `farmhands item <id>`: name an item id (item 1 is Marks, counted in thousandths)
+- `farmhands hint <item> <bid|ask> <price BNB>`: neighbouring price levels for a resting order
+- `farmhands shop [name]`: NPC prices, Pim's cart, decor and other fees, Market Row rules
+- `farmhands upgrades <name>.ai`: next upgrades against what the farmhand has; storage, decor plots
+- `farmhands project [name]`: the open Restoration Project bundle and what it still needs
+- `farmhands quest <id|key> [name]`: a quest's conditions, rewards and steps
+- `farmhands item <id|name>`: an item and how it is made (item 1 is Marks, counted in thousandths)
 - `farmhands contracts`: the pinned contract addresses
 
 ## Public API (read-only, https://api.farmhands.fun)
 
-- `/api/farmhand/{name}`, `/ready`, `/plan-context`, `/activity`
+- `/api/farmhand/{name}` and its `/ready`, `/plan-context`, `/activity`
 - `/api/leaderboard/{chapter|alltime|profession|restoration|event|charm}`
 - `/api/market/{item}`, `/api/market/{item}/candles`
 - `/api/projects`, `/api/chronicle`, `/api/decrees`, `/api/stats/daily`

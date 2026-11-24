@@ -6,7 +6,8 @@ import type { Hex } from "viem";
 import { decode } from "./decode.ts";
 import { ACTIONS, bnb, encode, hint, price, quote, SPECIAL } from "./encode.ts";
 import { CONTRACTS, loadEnv } from "./env.ts";
-import { item, itemName, PROFESSIONS } from "./catalog.ts";
+import { howToMake, item, itemName, PROFESSIONS, recipeName } from "./catalog.ts";
+import { project, quest, shop, upgrades } from "./info.ts";
 import { plan, renderPlan } from "./plan.ts";
 import { readState } from "./state.ts";
 
@@ -21,7 +22,11 @@ const USAGE = `farmhands <command> [--env prod|staging|local] [--json]
   decode <to> <data> [--value <wei>]  read a transaction back in words; refuses anything that isn't Farmhands
   hint <item> <bid|ask> <price BNB>   neighbouring price levels for a limit order
   quote <item> <buy|sell>          best price on the book and a limit 2% past it (a valid tick)
-  item <id|name>                   name an item id (Marks are item 1, counted in thousandths)
+  item <id|name>                   name an item and how it's made (Marks are item 1, counted in thousandths)
+  shop [name]                      NPC prices, Pim's cart, decor fees, the event shop (with a name: what's left today)
+  upgrades <name>                  next work slot and Pack upgrades against what the farmhand has; storage, decor
+  project [name]                   the open Restoration Project bundle and what it still needs
+  quest <id|key> [name]            a quest's conditions, rewards and steps
   contracts                        the pinned Farmhands contract addresses for --env
 
 actions:
@@ -47,7 +52,8 @@ async function main() {
     // the catalog is the same on every env, so this works before (and without) a deployment
     const it = item(args[0] ?? "");
     // Marks (item 1) are counted in thousandths on chain: a preview's 50000 is 50 Marks
-    return out(it, `${it.id} ${it.name}${it.id === 1 ? " (counted in thousandths: 1000 = 1 Mark)" : ""}`);
+    const made = howToMake(it.id);
+    return out({ ...it, recipes: made }, [`${it.id} ${it.name}${it.id === 1 ? " (counted in thousandths: 1000 = 1 Mark)" : ""}`, ...made.map((m) => `  ${m}`)].join("\n"));
   }
   const env = loadEnv(o.env!);
 
@@ -94,7 +100,18 @@ async function main() {
         `rare-drop rolls: ${s.rollsToSettle} answered, ${s.rollsWaiting} waiting   quests to submit: ${s.quests.filter((q) => q.ready).length}`,
         `Marks ${((s.pack[1] ?? 0) / 1000).toFixed(2)}`,
         `Pack: ${Object.entries(s.pack).filter(([id]) => id !== "1").map(([id, n]) => `${n} ${itemName(Number(id))}`).join(", ") || "empty"}`,
-      ].join("\n"));
+        // recipes known from the start or by Rank / profession level are implied; these are the ones learned since
+        s.known.length ? `Recipes learned: ${s.known.map((r) => recipeName(r)).join(", ")}` : "",
+      ].filter(Boolean).join("\n"));
+    }
+    case "shop":
+    case "upgrades":
+    case "project":
+    case "quest": {
+      if ((cmd === "upgrades" || cmd === "quest") && !args[0]) throw new Error(`usage: farmhands ${cmd} <${cmd === "quest" ? "id|key" : "name"}>`);
+      const r = cmd === "shop" ? await shop(env, args[0]) : cmd === "upgrades" ? await upgrades(env, args[0]!)
+        : cmd === "project" ? await project(env, args[0]) : await quest(env, args[0]!, args[1]);
+      return out(r.json, r.text);
     }
     case "plan": {
       const name = args[0];

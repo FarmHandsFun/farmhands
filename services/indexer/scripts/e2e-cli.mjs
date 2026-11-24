@@ -159,5 +159,26 @@ check(fails(["plan", "wren.ai", "--from", addr.juniper]), "a plan from a wallet 
 check(run(["status", "wren.ai", "--json"], { FARMHANDS_RPC: `http://127.0.0.1:1,${RPC}` }).includes('"name": "wren.ai"'), "a dead RPC first in the list falls through to the next");
 check(!JSON.stringify(status("wren")).includes(addr.wren.slice(2).toLowerCase()), "status never prints the wallet");
 
+// ---- 10. info commands: every price they print is what the chain then charges
+const shopInfo = json("shop", "wren.ai");
+const wheat = shopInfo.npc.find((x) => x.item === "Wheat");
+let marks = status("wren").pack[1];
+send("wren", json("encode", "npc-buy", "wheat", "2"));
+check(BigInt(marks - status("wren").pack[1]) === BigInt(wheat.buyMilliMarks) * 2n, "shop's NPC price is what npc-buy charges");
+send("wren", json("encode", "npc-sell", "wheat", "1"));
+check(BigInt(shopInfo.collectorLeftMilliMarks) - BigInt(json("shop", "wren.ai").collectorLeftMilliMarks) === BigInt(wheat.sellMilliMarks), "the collector's daily room shrinks by the sale");
+const pim = shopInfo.pim[0];
+give("wren", 1, 200_000);
+marks = status("wren").pack[1];
+send("wren", json("encode", "pim-buy", pim.item));
+check(BigInt(marks - status("wren").pack[1]) === BigInt(pim.priceMilliMarks), `Pim's price for ${pim.item} is what pim-buy charges`);
+check(json("shop", "wren.ai").pim[0].bought === true, "shop shows it bought this week");
+const up = json("upgrades", "wren.ai");
+check(up.work === null || up.work.needs.some((n) => n.what === "Farm Rank"), "upgrades lists the next work slot upgrade's needs");
+check(json("quest", "act1").steps.length === 5 && /Mayor Bramble/.test(json("quest", "act1").steps[0]), "quest shows act 1's five steps, NPCs by name");
+const proj = json("project", "wren.ai");
+check(proj.open === false || (typeof proj.bundle === "string" && proj.needs.length > 0), "project shows the open bundle and what it needs");
+check(fails(["quest", "9999"]), "an unknown quest is an error, not a blank page");
+
 console.log(failed ? `\n${failed} CLI check(s) failed` : "\nall CLI checks passed");
 process.exit(failed ? 1 : 0);

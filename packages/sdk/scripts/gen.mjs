@@ -42,9 +42,14 @@ const describe = (x) => `${x.giver ? x.giver[0].toUpperCase() + x.giver.slice(1)
   .map((st) => `${st.kind.toLowerCase()} ${st.qty ?? ""} ${st.item ? itemName(st.item) : st.recipe ?? ""}`.replace(/\s+/g, " ").trim())
   .join(", ")}`;
 const quests = [...q.quests, ...q.fallback].map((x, i) => ({ id: i + 1, key: x.key, title: x.title ?? describe(x), kind: x.kind }));
+// project and event names; bundles are numbered across projects in catalog order, as ProjectBoard stores them
+const title = (key) => key.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+const projects = read("packages/catalog/projects.json").projects.map((p) => ({ name: p.name, bundles: p.bundles.map((b) => title(b.key)) }));
+const events = read("packages/catalog/events.json").map((e) => title(e.key));
+const npcs = Object.fromEntries(read("packages/catalog/npcs.json").map((n) => [n.id, n.name]));
 writeFileSync(
   join(outDir, "catalog.ts"),
-  `${head}export const items = ${JSON.stringify(items)} as const;\nexport const recipes = ${JSON.stringify(recipes)} as const;\nexport const quests = ${JSON.stringify(quests)} as const;\n`,
+  `${head}export const items = ${JSON.stringify(items)} as const;\nexport const recipes = ${JSON.stringify(recipes)} as const;\nexport const quests = ${JSON.stringify(quests)} as const;\nexport const projects = ${JSON.stringify(projects)} as const;\nexport const events = ${JSON.stringify(events)} as const;\nexport const npcs: Record<number, string> = ${JSON.stringify(npcs)};\n`,
 );
 
 // ---- staging and prod addresses, pinned at build time (local is read from disk, see env.ts)
