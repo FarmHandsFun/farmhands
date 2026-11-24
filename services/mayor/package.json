@@ -5,6 +5,7 @@
   "description": "Mayor Bramble: the valley's daily AI epoch (errands, Notice Board weights, Economy Guard, events), inside the contracts' fences.",
   "scripts": {
     "epoch": "node src/epoch.ts",
+    "review": "node src/review.ts",
     "check-types": "tsc --noEmit",
     "test": "node --test test/*.test.ts"
   },

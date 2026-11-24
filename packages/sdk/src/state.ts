@@ -34,6 +34,7 @@ export interface State {
   logCount: number;
   errandOffers: number[];
   texts?: Record<number, MayorText>; // the Mayor's titles and dialogue for its own quests, when the API has them
+  bountyOffers?: number[]; // the Mayor's bounties this farmhand may still take
   tiersToClaim: number[]; // finished projects with a tier reached and not claimed
   bundlesToClaim: number[];
   claimableWei: string; // Market Row proceeds waiting for withdraw
@@ -126,7 +127,17 @@ export async function readState(env: Env, name: string): Promise<State> {
   });
   const kindOf = (q: number) => quests.find((x) => x.id === q)?.kind ?? "MAYOR";
   const offerIds = (offers as number[]).map(Number).filter((q) => q !== 0);
-  const texts = await mayorTexts(env, [...offerIds, ...allQuests.filter((q, i) => progress[i].active)]);
+  // the Mayor's bounties are not offered like errands: find the open ones among its latest quests
+  // shortcut: reads the last 50 quests past the catalog; a bounty is created weekly, so it is always among them
+  const catalogLast = Math.max(...quests.map((x) => x.id));
+  const latest = allQuests.filter((q) => q > catalogLast).slice(-50);
+  const defs = await Promise.all(latest.map((q) => r(abis.QuestBookAbi, a.QuestBook, "quest", [q])));
+  const bountyOffers = latest.filter((q, i) => {
+    const d = defs[i];
+    return Number(d.kind) === 2 && Number(d.minRank) <= Number(rank) && (Number(d.validUntil) === 0 || Number(d.validUntil) >= now)
+      && !progress[q - 1].done && !progress[q - 1].active;
+  });
+  const texts = await mayorTexts(env, [...offerIds, ...bountyOffers, ...allQuests.filter((q, i) => progress[i].active)]);
   return {
     name: `${handle}.ai`,
     id,
@@ -156,6 +167,7 @@ export async function readState(env: Env, name: string): Promise<State> {
       .filter((q) => q.active || q.ready > 0 || (STORY.includes(q.id) && !q.done)),
     logCount: Number(logCount),
     errandOffers: offerIds,
+    bountyOffers,
     texts,
     tiersToClaim: projects.filter((p) => tier(contributed[p]) > Number(claimed[p])),
     bundlesToClaim: bundles.filter((b) => bDone[b] !== 0 && bGave[b] > 0n && !bClaimed[b]),

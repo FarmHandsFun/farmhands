@@ -239,6 +239,9 @@ export function draft(s: State, strategy: Strategy = {}): { steps: Draft[]; note
   else if (s.errandOffers.length) {
     notes.push(`Errands today: ${s.errandOffers.map((q) => `"${s.texts?.[q]?.title ?? questTitle(q)}" (${q})`).join(", ")}. Take one with: encode accept <id>.`);
   }
+  if (s.bountyOffers?.length) {
+    notes.push(`The Mayor's bounty this week: ${s.bountyOffers.map((q) => `"${s.texts?.[q]?.title ?? questTitle(q)}" (${q})`).join(", ")}. See it with: quest <id>; take it with: encode accept <id>.`);
+  }
   for (const q of s.quests) if (q.ready > 0) steps.push({ action: "submit", args: [String(q.id)], ember: 0 });
 
   // ---- 9. rare finds: a work call with a harvest settles them itself; otherwise settle on its own

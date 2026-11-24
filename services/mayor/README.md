@@ -16,6 +16,7 @@ the indexer at `/api/content/<hash>` only while it still matches.
 ```
 node src/epoch.ts --env staging --dry-run    # draft and validate, send nothing
 node src/epoch.ts --env staging              # run the epoch (cron: 00:05 UTC)
+node src/review.ts --env staging [--days 3]  # the owner's review: recent output, Guard mode, freeze/veto commands
 ```
 
 | Env | |

@@ -37,8 +37,8 @@ test("locked, foreign, unknown and oversized goods are refused", () => {
   assert.match(check({ ...good, steps: [step("carrot_soup", 1)] }).join(), /can't make carrot_soup/);
   assert.match(check({ ...good, steps: [step("stone")] }).join(), /can't make stone/);
   assert.match(check({ ...good, steps: [step("unobtainium")] }).join(), /unknown item/);
-  assert.match(check({ ...good, steps: [step("bread", 99)] }).join(), /the most is 400E/);
-  assert.match(check({ ...good, steps: [step("wheat", 1)] }).join(), /at least 15E/);
+  assert.match(check({ ...good, steps: [step("bread", 99)] }).join(), /the most is 120E/);
+  assert.match(check({ ...good, steps: [step("wheat", 1)] }).join(), /at least 20E/);
   assert.match(check({ ...good, steps: [step("flour", 5, "gather")] }).join(), /crafted, not gathered/);
 });
 

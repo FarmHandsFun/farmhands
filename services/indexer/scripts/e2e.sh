@@ -12,7 +12,7 @@ cleanup() { kill "${PONDER_PID:-}" "${ANVIL_PID:-}" 2>/dev/null || true; }
 trap cleanup EXIT
 
 # free the ports (by port, not by name: a name match can hit unrelated processes)
-for port in 8545 42069; do lsof -ti tcp:$port | xargs kill 2>/dev/null || true; done
+for port in 8545 42069 8787; do lsof -ti tcp:$port | xargs kill 2>/dev/null || true; done
 anvil --port 8545 > "$LOG/anvil.log" 2>&1 & ANVIL_PID=$!
 until cast block-number --rpc-url $RPC >/dev/null 2>&1; do kill -0 $ANVIL_PID 2>/dev/null || { cat "$LOG/anvil.log"; exit 1; }; done
 bump() { cast rpc evm_increaseTime "$1" --rpc-url $RPC >/dev/null; cast rpc evm_mine --rpc-url $RPC >/dev/null; }
@@ -97,6 +97,19 @@ OFFERED=0; for c in 1 2 3 4 5 6 7 8; do cast call "$(addr QuestBook)" "offers(ui
 [ $OFFERED = 1 ] || { echo "FAIL no player was offered the Mayor's errands"; exit 1; }
 epoch | tee "$LOG/epoch2.log"
 ! grep -q "created quest\|published pool\|decree 0x" "$LOG/epoch2.log" || { echo "FAIL the second run sent again"; exit 1; }
+# a Monday with the Guard LIVE: the decree is applied inside the fences, the week's event and bounty land
+cast send "$(addr EconomyConfig)" "setGuardMode(uint8)" 1 --private-key $OWNER_KEY --rpc-url $RPC >/dev/null
+NOW=$(cast block latest -f timestamp --rpc-url $RPC); D=$((NOW / 86400)); TO=$(( (D + 1 + (4 - (D + 1) % 7 + 7) % 7) * 86400 + 600 ))
+cast rpc evm_setNextBlockTimestamp $TO --rpc-url $RPC >/dev/null; cast rpc evm_mine --rpc-url $RPC >/dev/null
+epoch | tee "$LOG/epoch3.log"
+[ "$(cast call "$(addr EconomyConfig)" "param(uint8)(uint32)" 3 --rpc-url $RPC | cut -d' ' -f1)" = 10500 ] || { echo "FAIL LIVE mode did not apply SINK_SCALE"; exit 1; }
+[ "$(cast call "$(addr EconomyConfig)" "param(uint8)(uint32)" 6 --rpc-url $RPC | cut -d' ' -f1)" = 4 ] || { echo "FAIL medianRank did not move 3 toward the measured 5"; exit 1; }
+[ "$(cast call "$(addr EconomyConfig)" "orderWeight(uint16)(uint32)" 2 --rpc-url $RPC | cut -d' ' -f1)" = 10800 ] || { echo "FAIL the Wheat weight was not applied"; exit 1; }
+grep -q "scheduled event 2" "$LOG/epoch3.log" || { echo "FAIL the week's event was not scheduled"; exit 1; }
+grep -q "created bounty" "$LOG/epoch3.log" || { echo "FAIL no bounty"; exit 1; }
+BOUNTY=$(grep -o 'created bounty [0-9]*' "$LOG/epoch3.log" | grep -o '[0-9]*$')
+node "$ROOT/packages/sdk/src/cli.ts" plan wren.ai --env local | grep -q "bounty this week: .*($BOUNTY)" || { echo "FAIL the plan doesn't mention the bounty"; exit 1; }
+
 # the CLI shows the Mayor's words only when they hash to what the chain recorded (a stand-in for /api/content)
 node -e '
 const http = require("http"), fs = require("fs");

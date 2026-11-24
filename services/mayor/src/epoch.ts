@@ -13,7 +13,7 @@ import { parseEventLogs, type Hex } from "viem";
 import * as abis from "@farmhands/cli/abis";
 import { itemName, projects, quests as catalogQuests } from "@farmhands/cli/catalog";
 import { connect } from "./chain.ts";
-import { content, errandPrompt, poolFor, toQuest, validate, type Errand } from "./errands.ts";
+import { bountyPrompt, content, errandPrompt, poolFor, toQuest, validate, type Errand } from "./errands.ts";
 import { checkEvent, eventContent, eventPrompt, isMonday } from "./events.ts";
 import { checkDecree, decreeContent, decreePrompt, medianRankTarget, PARAMS, type Bounded, type Stats } from "./guard.ts";
 import { chat, extractJson, llmFromEnv } from "./llm.ts";
@@ -32,7 +32,7 @@ mkdirSync(join(dir, "content"), { recursive: true });
 
 interface State {
   day: number; errands: { questId: number; hash: Hex; title: string }[]; pool?: number[]; notes: string[];
-  decree?: Hex | "skipped"; event?: number | "skipped";
+  decree?: Hex | "skipped"; event?: number | "skipped"; bounty?: number | "skipped";
 }
 const stateFile = join(dir, `${day}.json`);
 const state: State = existsSync(stateFile) ? JSON.parse(readFileSync(stateFile, "utf8")) : { day, errands: [], notes: [] };
@@ -130,7 +130,10 @@ if (state.errands.length === 0) {
 // ---- 2. the pool: today's and recent days' errands, newest first; the catalog's only while the Mayor has few
 if (!state.pool) {
   const fallback = catalogQuests.filter((q) => q.kind === "ERRAND").map((q) => q.id as number);
-  const pool = poolFor([...state.errands, ...recent.flatMap((s) => s.errands)].map((e) => e.questId), fallback, POOL_MAX);
+  // quests the owner took out after review (data/<env>/excluded.json) never come back into a pool
+  const excluded = new Set<number>(existsSync(join(dir, "excluded.json")) ? JSON.parse(readFileSync(join(dir, "excluded.json"), "utf8")) : []);
+  const mine = [...state.errands, ...recent.flatMap((s) => s.errands)].map((e) => e.questId).filter((q) => !excluded.has(q));
+  const pool = poolFor(mine, fallback.filter((q) => !excluded.has(q)), POOL_MAX);
   if (DRY) log(`would publish pool for day ${day}: ${pool.join(", ")}`);
   else {
     try {
@@ -212,6 +215,30 @@ if (!state.event && isMonday(day)) {
         state.event = pick.id;
         log(`scheduled event ${pick.id}`);
       }
+    }
+  }
+  save();
+}
+
+// ---- 5. Mondays: the week's bounty, one bigger ask from the Mayor, open for seven days
+if (!state.bounty && isMonday(day)) {
+  log("bounty");
+  const { ok, model } = await ask(bountyPrompt(recent.flatMap((s) => s.errands.map((e) => e.title)), await openProject()), (raw) => {
+    const { errands, issues } = validate(raw, true);
+    return { ok: errands[0] ?? null, issues };
+  });
+  if (!ok) state.bounty = "skipped";
+  else {
+    const until = Number((await read.getBlock()).timestamp) + 7 * 86_400;
+    const { content: c, hash } = content(ok, model, day, "bounty");
+    const { quest, steps } = toQuest(ok, hash, until);
+    if (DRY) log(`would create bounty "${ok.title}" until ${until}: "${ok.dialogue}"`);
+    else {
+      writeFileSync(join(dir, "content", `${hash}.json`), JSON.stringify(c));
+      const { receipt } = await send("createQuest", [quest, steps]);
+      const [created] = parseEventLogs({ abi: abis.QuestBookAbi, logs: receipt.logs, eventName: "QuestCreated" });
+      state.bounty = Number(created!.args.questId);
+      log(`created bounty ${state.bounty}: ${ok.title}`);
     }
   }
   save();

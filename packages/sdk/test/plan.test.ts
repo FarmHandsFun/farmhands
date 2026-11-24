@@ -155,3 +155,9 @@ test("next session counts the crops this plan starts: a slot's first cycle is 2 
   assert.equal(draft(farmer({ ember: 20, slots: [readySlot(0)].map((x) => ({ ...x, used: true })) })).nextSessionAt, NOW + 14_400, "Wheat: 4 hours");
   assert.equal(draft(farmer({ ember: 0, slots: [] })).nextSessionAt, NOW + 86_400, "nothing growing: when Ember is full");
 });
+
+test("the Mayor's open bounty is mentioned, never taken on its own", () => {
+  const d = draft(farmer({ bountyOffers: [31], texts: { 31: { title: "Stones for the Barn", npc: "mayor_bramble", dialogue: "..." } } }), { errands: "accept" });
+  assert.match(d.notes.join(" "), /bounty this week: "Stones for the Barn" \(31\)/);
+  assert.equal(step(d, "accept"), undefined, "errands: accept takes errands, not the week's bounty");
+});

@@ -7,10 +7,17 @@ import { z } from "zod";
 import { items, recipes } from "@farmhands/cli/catalog";
 
 export const GIVERS = ["hesper", "dorrit", "wren", "sage_mallow"] as const;
+const BOUNTY_GIVER = "mayor_bramble"; // the week's bounty is the Mayor's own ask
 export const PROFS = ["farmer", "miner", "woodcutter"] as const;
-const ERRAND = 3, GATHER = 0, DELIVER = 2;
-const ERRAND_MAX_MILLI_E = 400_000; // QuestBook.ERRAND_MAX_E
-const ERRAND_MIN_MILLI_E = 15_000; // below this an errand isn't worth a Keeper's trip
+const BOUNTY = 2, ERRAND = 3, GATHER = 0, DELIVER = 2;
+// QuestBook allows 400E an errand; the Mayor keeps to 20-120E. The economy simulation (sim/, 1,000 players, 60 days)
+// with 100-400E errands left Founders' Path act III reached by 75 farmhands instead of 407 and Silverfell's Bronze
+// contributors at 68 instead of 291: big errands soak up the goods the story and the projects need
+const ERRAND_MAX_MILLI_E = 120_000;
+const ERRAND_MIN_MILLI_E = 20_000; // below this an errand isn't worth a Keeper's trip
+// a bounty runs a week and pays once per farmhand (and only Σ E of goods pays: a CONTRIBUTE step adds nothing)
+export const BOUNTY_LIMITS = { min: 60_000, max: 200_000 };
+const ERRAND_LIMITS = { min: ERRAND_MIN_MILLI_E, max: ERRAND_MAX_MILLI_E };
 const FACTOR_MIN = 0.8, FACTOR_MAX = 1.2; // QuestBook.FACTOR_MAX_BPS = 12_000
 // the words the valley never uses (the same list the skill's SK-8 lint enforces)
 const BANNED = /\b(earn|earnings|profit|passive income|yield farming|roi|invest|investment|cuan|jackpot|bet|gamble|gambling|lottery|guaranteed|airdrop|token|crypto|wallet|bnb|binance)\b/i;
@@ -39,7 +46,7 @@ const START = PROFS.map((_, k) => startGoods(k + 1));
 const Want = z.object({ item: z.string(), qty: z.number().int().min(1).max(99) }).strict();
 const Step = z.object({ kind: z.enum(["deliver", "gather"]), farmer: Want, miner: Want, woodcutter: Want }).strict();
 const Errand = z.object({
-  npc: z.enum(GIVERS),
+  npc: z.enum([...GIVERS, BOUNTY_GIVER]),
   title: z.string().min(3).max(60),
   dialogue: z.string().min(10).max(280),
   factor: z.number().min(FACTOR_MIN).max(FACTOR_MAX),
@@ -50,8 +57,10 @@ export const Draft = z.object({ errands: z.array(Errand).min(1).max(8) }).strict
 export type Errand = z.infer<typeof Errand>;
 
 /** Problems with one errand, in words the model can fix on a retry; empty when it may go on chain. */
-export function check(e: Errand): string[] {
+export function check(e: Errand, bounty = false): string[] {
   const issues: string[] = [];
+  const lim = bounty ? BOUNTY_LIMITS : ERRAND_LIMITS;
+  if ((e.npc === BOUNTY_GIVER) !== bounty) issues.push(bounty ? "the week's bounty comes from mayor_bramble" : "mayor_bramble gives only the weekly bounty");
   for (const text of [e.title, e.dialogue]) {
     if (BANNED.test(text)) issues.push(`"${text}" uses a word the valley never uses`);
     if (/https?:|www\.|@/.test(text)) issues.push(`"${text}" has a link or handle`);
@@ -66,20 +75,20 @@ export function check(e: Errand): string[] {
       else if (s.kind === "gather" && it.cycleSec === 0) issues.push(`${p}: ${want.item} is crafted, not gathered (use deliver)`);
       else milliE += Number(it.energyMilli) * want.qty;
     }
-    if (milliE > ERRAND_MAX_MILLI_E) issues.push(`${p}: asks ${milliE / 1000}E, the most is ${ERRAND_MAX_MILLI_E / 1000}E`);
-    if (milliE > 0 && milliE < ERRAND_MIN_MILLI_E) issues.push(`${p}: asks only ${milliE / 1000}E, at least ${ERRAND_MIN_MILLI_E / 1000}E`);
+    if (milliE > lim.max) issues.push(`${p}: asks ${milliE / 1000}E, the most is ${lim.max / 1000}E`);
+    if (milliE > 0 && milliE < lim.min) issues.push(`${p}: asks only ${milliE / 1000}E, at least ${lim.min / 1000}E`);
   });
   return issues.map((i) => `${e.title}: ${i}`);
 }
 
 /** Validates a whole draft. Errands with problems are dropped; the rest are returned with the problems found. */
-export function validate(raw: unknown): { errands: Errand[]; issues: string[] } {
+export function validate(raw: unknown, bounty = false): { errands: Errand[]; issues: string[] } {
   const parsed = Draft.safeParse(raw);
   if (!parsed.success) return { errands: [], issues: parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`) };
   const issues: string[] = [];
   const seen = new Set<string>();
   const errands = parsed.data.errands.filter((e) => {
-    const found = check(e);
+    const found = check(e, bounty);
     if (seen.has(e.title.toLowerCase())) found.push(`${e.title}: duplicate title`);
     seen.add(e.title.toLowerCase());
     issues.push(...found);
@@ -89,17 +98,18 @@ export function validate(raw: unknown): { errands: Errand[]; issues: string[] } 
 }
 
 /** The off-chain words of an errand. Its hash goes on chain, so anyone can check the published text. */
-export function content(e: Errand, model: string, day: number) {
-  const c = { kind: "errand", day, npc: e.npc, title: e.title, dialogue: e.dialogue, model };
+export function content(e: Errand, model: string, day: number, kind: "errand" | "bounty" = "errand") {
+  const c = { kind, day, npc: e.npc, title: e.title, dialogue: e.dialogue, model };
   return { content: c, hash: keccak256(toBytes(JSON.stringify(c))) as Hex };
 }
 
-/** QuestBook.createQuest arguments: formula rewards only, nothing fixed. */
-export function toQuest(e: Errand, contentHash: Hex) {
+/** QuestBook.createQuest arguments: formula rewards only, nothing fixed. A bounty has no time limit once taken
+ *  but can be taken only until `bountyUntil` (a week). */
+export function toQuest(e: Errand, contentHash: Hex, bountyUntil = 0) {
   const quest = {
-    kind: ERRAND, minRank: 1, week: 0, prereq: 0, factorBps: Math.round(e.factor * 10_000), xp: 0, marksMilli: 0n,
+    kind: bountyUntil ? BOUNTY : ERRAND, minRank: 1, week: 0, prereq: 0, factorBps: Math.round(e.factor * 10_000), xp: 0, marksMilli: 0n,
     rewardItems: [0, 0] as const, rewardQty: [0, 0] as const, rewardRecipe: 0, badge: 0,
-    durationSec: e.durationHours * 3600, validUntil: 0, contentHash,
+    durationSec: bountyUntil ? 0 : e.durationHours * 3600, validUntil: bountyUntil, contentHash,
   };
   const steps = e.steps.map((s) => ({
     kind: s.kind === "gather" ? GATHER : DELIVER,
@@ -114,6 +124,14 @@ export function toQuest(e: Errand, contentHash: Hex) {
 export function poolFor(mine: number[], fallback: number[], max = 16, min = 4): number[] {
   const own = [...new Set(mine)];
   return (own.length >= min ? own : [...new Set([...own, ...fallback])]).slice(0, max);
+}
+
+/** The week's bounty: one bigger ask from the Mayor to every farmhand, in the errand format. */
+export function bountyPrompt(recentTitles: string[], project: string): string {
+  return errandPrompt(1, recentTitles, project)
+    .replace(/^Write 1 errands for today\. Each errand is one NPC asking/, "Write this week's bounty: one ask from mayor_bramble to the whole valley, asking")
+    .replace(`${ERRAND_MIN_MILLI_E / 1000}-${ERRAND_MAX_MILLI_E / 1000}E`, `${BOUNTY_LIMITS.min / 1000}-${BOUNTY_LIMITS.max / 1000}E`)
+    .replace('"npc":"hesper|dorrit|wren|sage_mallow"', '"npc":"mayor_bramble"');
 }
 
 /** What the model is asked, with the goods each profession can actually make. Numbers only, never player text. */
