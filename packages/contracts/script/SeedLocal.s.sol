@@ -31,7 +31,7 @@ contract SeedLocal is Script {
     uint256 internal constant JUNIPER = 0x5de4111afa1a4b94908f83103eb1f1706367c2e68ca870fc3fb9a804cdab365a; // anvil #2
 
     function run(uint8 phase) external {
-        string memory dep = vm.readFile(string.concat(vm.projectRoot(), "/deployments/31337.json"));
+        string memory dep = vm.readFile(string.concat(vm.projectRoot(), "/deployments/local.json"));
         GameActions game = GameActions(vm.parseJsonAddress(dep, ".GameActions"));
         Workshop workshop = Workshop(vm.parseJsonAddress(dep, ".Workshop"));
         Board board = Board(vm.parseJsonAddress(dep, ".Board"));

@@ -23,7 +23,7 @@ echo "seed 1-5"; seed 1; bump 130; seed 2; seed 3; bump 61; seed 4; bump 65; see
 rm -rf "$C/broadcast"
 
 # rare drop: answer wren's VRF request (id 1) with a word whose first roll finds a Golden Seed, then settle
-DEP="$C/deployments/31337.json"
+DEP="$C/deployments/local.json"
 addr() { python3 -c "import json;print(json.load(open('$DEP'))['$1'])"; }
 ROUTER=$(addr RandomnessRouter); WRAPPER=$(cast call "$ROUTER" "wrapper()(address)" --rpc-url $RPC)
 roll() { python3 -c "print(int('$(cast keccak "$(cast abi-encode 'f(uint256,uint256,uint256)' "$1" 0 0)")', 16) % 1000000)"; } # 256-bit: not bash math
@@ -41,8 +41,16 @@ npx ponder dev --disable-ui > "$LOG/ponder.log" 2>&1 & PONDER_PID=$!
 ponder_ok() { kill -0 $PONDER_PID 2>/dev/null && ! grep -q "Build failed\|ERROR" "$LOG/ponder.log"; }
 until curl -sf http://127.0.0.1:42069/ready >/dev/null 2>&1; do ponder_ok || { tail -30 "$LOG/ponder.log"; exit 1; }; done
 # wait until the indexer has caught up with the chain head
-HEAD=$(cast block-number --rpc-url $RPC)
-until [ "$(curl -s http://127.0.0.1:42069/status | python3 -c "import json,sys;print(json.load(sys.stdin)['valley']['block']['number'])" 2>/dev/null || echo 0)" -ge "$HEAD" ]; do
-  ponder_ok || { tail -30 "$LOG/ponder.log"; exit 1; }
-done
+synced() {
+  local head; head=$(cast block-number --rpc-url $RPC)
+  until [ "$(curl -s http://127.0.0.1:42069/status | python3 -c "import json,sys;print(json.load(sys.stdin)['valley']['block']['number'])" 2>/dev/null || echo 0)" -ge "$head" ]; do
+    ponder_ok || { tail -30 "$LOG/ponder.log"; exit 1; }
+  done
+}
+synced
 node scripts/e2e-check.mjs
+
+# a whole Session Plan through the CLI, a day later: plan -> decode -> send each tx as wren (baw's place) -> re-plan
+echo "cli session"
+bump 86400; synced
+node scripts/e2e-cli.mjs

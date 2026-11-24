@@ -1,12 +1,12 @@
 import { readFileSync } from "node:fs";
 import { createConfig } from "ponder";
-import * as abis from "./abis/index";
+import * as abis from "@farmhands/cli/abis";
 
 // One instance per network (staging / mainnet), each with its own Postgres schema (TECHSPEC §12).
-// DEPLOYMENT: packages/contracts/deployments/<chainId>.json written by the deploy script.
+// DEPLOYMENT: packages/contracts/deployments/<env>.json (local, staging, prod) written by the deploy script.
 // PONDER_RPC_URL: one or more comma-separated RPC URLs (two providers for failover).
 const deployment = JSON.parse(
-  readFileSync(process.env.DEPLOYMENT ?? "../../packages/contracts/deployments/31337.json", "utf8"),
+  readFileSync(process.env.DEPLOYMENT ?? "../../packages/contracts/deployments/local.json", "utf8"),
 );
 const rpcs = (process.env.PONDER_RPC_URL ?? "http://127.0.0.1:8545").split(",");
 

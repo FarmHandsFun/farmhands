@@ -4,7 +4,7 @@ import schema from "ponder:schema";
 import { and, desc, eq, inArray, sql } from "ponder";
 import { readFileSync } from "node:fs";
 import { itemInfo } from "../catalog";
-import * as abis from "../../abis/index";
+import * as abis from "@farmhands/cli/abis";
 import {
   decodeFunctionResult, encodeFunctionData, maxUint256, toFunctionSelector, zeroAddress, type AbiFunction, type Address,
 } from "viem";
@@ -18,7 +18,7 @@ app.onError((err, c) => {
   return c.json({ error: "internal" }, 500);
 });
 const deployment = JSON.parse(
-  readFileSync(process.env.DEPLOYMENT ?? "../../packages/contracts/deployments/31337.json", "utf8"),
+  readFileSync(process.env.DEPLOYMENT ?? "../../packages/contracts/deployments/local.json", "utf8"),
 );
 
 const cache = (seconds: number) => ({ "Cache-Control": `public, max-age=${seconds}` });
@@ -61,6 +61,7 @@ app.get("/api/farmhand/:name", async (c) => {
   return c.json(
     json({
       name: `${ch.name}.ai`,
+      id: ch.id, // public on-chain (CharacterRegistry.charOfName), needed to settle rolls; never an address
       profession: ch.profession,
       rank: ch.rank,
       levels: ch.levels,
@@ -218,6 +219,7 @@ async function readiness(id: number) {
     item: Number(sl.item),
     key: itemInfo.get(Number(sl.item))?.key ?? null,
     readyAt: Number(sl.readyAt),
+    yieldMilli: Number(sl.yieldMilli), // units × 1000 this slot gives when collected, fixed at planting
     ready: Number(sl.item) !== 0 && Number(sl.readyAt) <= now,
   }));
   const orders = (board as { item: number; qty: number; bBps: number; eventId: number }[])
@@ -299,6 +301,7 @@ app.get("/api/farmhand/:name/plan-context", async (c) => {
   return c.json(
     json({
       name: `${ch.name}.ai`,
+      id: ch.id, // public on-chain (CharacterRegistry.charOfName), needed to settle rolls; never an address
       profession: ch.profession,
       rank: ch.rank,
       levels: ch.levels,

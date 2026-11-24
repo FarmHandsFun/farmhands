@@ -9,7 +9,7 @@ const CHAPTER = 30n * DAY;
 
 // minting contracts by address, for the "where did this supply come from" view
 const deployment = JSON.parse(
-  readFileSync(process.env.DEPLOYMENT ?? "../../packages/contracts/deployments/31337.json", "utf8"),
+  readFileSync(process.env.DEPLOYMENT ?? "../../packages/contracts/deployments/local.json", "utf8"),
 ) as Record<string, string>;
 const nameOf = new Map(
   Object.entries(deployment)

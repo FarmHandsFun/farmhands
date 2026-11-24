@@ -11,7 +11,7 @@ import {IVRFV2PlusWrapper} from "../src/RandomnessRouter.sol";
 ///
 ///   forge script script/Deploy.s.sol --rpc-url bsc --account farmhands-deployer --broadcast --verify
 ///
-/// Env: MAYOR (required); optional FEE_RECIPIENT (owner), FEE_BPS (250), URI, EVENT_LENGTH (7 days),
+/// Env: MAYOR and DEPLOY_ENV (staging | prod, names deployments/<env>.json) required; optional FEE_RECIPIENT (owner), FEE_BPS (250), URI, EVENT_LENGTH (7 days),
 ///      MIN_ORDER_VALUE (1e12 wei), TIMELOCK_DELAY (48h), AGENT_ID and VRF_WRAPPER (BNB Chain defaults).
 contract Deploy is Script, DeployBase {
     function run() external returns (Deployed memory d) {

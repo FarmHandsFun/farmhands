@@ -294,10 +294,14 @@ abstract contract DeployBase is CommonBase {
         }
     }
 
-    /// @dev deployments/<chainId>.json: every address plus the start block, read by the indexer, skill and web.
+    /// @dev deployments/<env>.json (local, staging, prod): every address plus the start block, read by the indexer,
+    ///      CLI and web. Staging and prod share chain 56, so the file is named by DEPLOY_ENV, never by chain id.
     function _record(Deployed memory d) internal {
         // a dry run (no --broadcast) must never overwrite the real addresses; local anvil deploys always record
         if (block.chainid != 31337 && !vm.isContext(VmSafe.ForgeContext.ScriptBroadcast)) return;
+        string memory env = block.chainid == 31337 ? "local" : vm.envString("DEPLOY_ENV");
+        bytes32 e = keccak256(bytes(env));
+        require(e == keccak256("local") || e == keccak256("staging") || e == keccak256("prod"), "DEPLOY_ENV: staging or prod");
         string memory k = "deployment";
         vm.serializeUint(k, "chainId", block.chainid);
         vm.serializeUint(k, "startBlock", block.number);
@@ -317,7 +321,7 @@ abstract contract DeployBase is CommonBase {
         vm.serializeAddress(k, "ProjectBoard", address(d.projects));
         vm.serializeAddress(k, "QuestBook", address(d.questBook));
         string memory json = vm.serializeAddress(k, "QuestBoard", address(d.quests));
-        vm.writeJson(json, string.concat(vm.projectRoot(), "/deployments/", vm.toString(block.chainid), ".json"));
+        vm.writeJson(json, string.concat(vm.projectRoot(), "/deployments/", env, ".json"));
     }
 
     function _proxy(address impl, bytes memory init) private returns (address) {

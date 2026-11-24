@@ -3,4 +3,4 @@ cache/
 lib/
 broadcast/
 .env
-deployments/31337.json
+deployments/local.json

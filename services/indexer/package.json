@@ -3,7 +3,6 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "abis": "node scripts/abis.mjs",
     "dev": "ponder dev",
     "start": "ponder start",
     "codegen": "ponder codegen",
@@ -11,6 +10,7 @@
     "e2e": "bash scripts/e2e.sh"
   },
   "dependencies": {
+    "@farmhands/cli": "0.1.0",
     "@hono/node-server": "1.19.18",
     "hono": "4.13.17",
     "ponder": "0.18.4",

@@ -17,7 +17,7 @@ forge script script/SeedLocal.s.sol --sig "run(uint8)" 2 --rpc-url http://127.0.
 
 # 2. indexer (PGlite, port 42069)
 cd services/indexer
-npm run abis   # after any contract change: copies ABIs from packages/contracts/out
+npm run gen --workspace @farmhands/cli   # after any contract change: ABIs come from packages/sdk
 npm run dev
 ```
 
@@ -31,7 +31,7 @@ every endpoint (`scripts/e2e-check.mjs`), including that no response ever carrie
 
 | Env | Meaning |
 |---|---|
-| `DEPLOYMENT` | `packages/contracts/deployments/<chainId>.json` (addresses + start block) |
+| `DEPLOYMENT` | `packages/contracts/deployments/<env>.json` (addresses + start block) |
 | `PONDER_RPC_URL` | one or more comma-separated RPC URLs (two providers for failover) |
 | `DATABASE_URL` | Postgres; without it Ponder uses PGlite |
 | `DATABASE_SCHEMA` | one schema per instance (`staging`, `mainnet`) |
