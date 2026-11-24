@@ -76,12 +76,19 @@ MAYOR="$ROOT/services/mayor"
 node "$MAYOR/test/mock-llm.mjs" 8787 > "$LOG/mock-llm.log" 2>&1 & MOCK_PID=$!
 trap 'kill "${PONDER_PID:-}" "${ANVIL_PID:-}" "${MOCK_PID:-}" 2>/dev/null || true' EXIT
 printf 0x8b3a350cf5c34c9194ca85829a2df0ec3153be0318b5e2d3348e872092edffba > "$LOG/mayor.key"; chmod 600 "$LOG/mayor.key" # anvil #5
-epoch() { LLM_BASE_URL=http://127.0.0.1:8787 LLM_API_KEY=x LLM_MODEL=mock MAYOR_KEY_FILE="$LOG/mayor.key" MAYOR_DATA_DIR="$LOG/mayor" node "$MAYOR/src/epoch.ts" --env local; }
+epoch() { LLM_BASE_URL=http://127.0.0.1:8787 LLM_API_KEY=x LLM_MODEL=mock MAYOR_KEY_FILE="$LOG/mayor.key" MAYOR_DATA_DIR="$LOG/mayor" MAYOR_STATS_URL=http://127.0.0.1:8787/stats node "$MAYOR/src/epoch.ts" --env local; }
 until curl -s http://127.0.0.1:8787 >/dev/null 2>&1; do kill -0 $MOCK_PID 2>/dev/null || { cat "$LOG/mock-llm.log"; exit 1; }; done
 epoch | tee "$LOG/epoch1.log"
 grep -q "can't make carrot_soup" "$LOG/epoch1.log" || { echo "FAIL the validator let a locked good through"; exit 1; }
 [ "$(grep -c 'created quest' "$LOG/epoch1.log")" = 2 ] || { echo "FAIL expected two new errands"; exit 1; }
 grep -q "published pool" "$LOG/epoch1.log" || { echo "FAIL no pool"; exit 1; }
+grep -q "DROP_SCALE → 20000: more than ±10%" "$LOG/epoch1.log" || { echo "FAIL the decree validator let a big move through"; exit 1; }
+grep -q "decree 0x.*: 2 parameter(s), 1 weight(s)" "$LOG/epoch1.log" || { echo "FAIL expected SINK_SCALE and medianRank, and one weight"; exit 1; }
+# SHADOW mode: the proposals are on chain, nothing applied
+DH=$(grep -o 'decree 0x[0-9a-f]*' "$LOG/epoch1.log" | cut -d' ' -f2)
+cast logs --rpc-url $RPC --from-block 0 --address "$(addr EconomyConfig)" "ParamProposed(uint8 indexed,uint32,uint32,bytes32,bool)" | grep -q "${DH#0x}" || { echo "FAIL the decree's proposals aren't on chain under its hash"; exit 1; }
+[ -f "$LOG/mayor/local/content/$DH.json" ] || { echo "FAIL the decree's text isn't published"; exit 1; }
+[ "$(cast call "$(addr EconomyConfig)" "param(uint8)(uint32)" 3 --rpc-url $RPC | cut -d' ' -f1)" = 10000 ] || { echo "FAIL shadow mode applied SINK_SCALE"; exit 1; }
 NEW=$(grep -o 'created quest [0-9]*' "$LOG/epoch1.log" | head -1 | grep -o '[0-9]*$')
 HASH=$(cast call "$(addr QuestBook)" "quest(uint16)((uint8,uint8,uint8,uint16,uint16,uint32,uint64,uint16[2],uint16[2],uint16,uint16,uint32,uint40,bytes32))" "$NEW" --rpc-url $RPC | grep -o '0x[0-9a-f]\{64\}')
 [ -f "$LOG/mayor/local/content/$HASH.json" ] || { echo "FAIL quest $NEW's content hash has no published text"; exit 1; }
@@ -89,5 +96,16 @@ IDS=$(grep -o 'created quest [0-9]*' "$LOG/epoch1.log" | grep -o '[0-9]*$' | pas
 OFFERED=0; for c in 1 2 3 4 5 6 7 8; do cast call "$(addr QuestBook)" "offers(uint32)(uint16[2])" $c --rpc-url $RPC | grep -qE "\b($IDS)\b" && OFFERED=1; done
 [ $OFFERED = 1 ] || { echo "FAIL no player was offered the Mayor's errands"; exit 1; }
 epoch | tee "$LOG/epoch2.log"
-! grep -q "created quest\|published pool" "$LOG/epoch2.log" || { echo "FAIL the second run sent again"; exit 1; }
+! grep -q "created quest\|published pool\|decree 0x" "$LOG/epoch2.log" || { echo "FAIL the second run sent again"; exit 1; }
+# the CLI shows the Mayor's words only when they hash to what the chain recorded (a stand-in for /api/content)
+node -e '
+const http = require("http"), fs = require("fs");
+http.createServer((q, r) => { const f = process.argv[1] + "/" + q.url.split("/").pop() + ".json";
+  fs.existsSync(f) ? r.end(fs.readFileSync(f)) : (r.statusCode = 404, r.end()); }).listen(42069);' "$LOG/mayor/local/content" & CONTENT_PID=$!
+until curl -s http://127.0.0.1:42069 >/dev/null 2>&1; do sleep 0.2; done
+SAYS=$(node "$ROOT/packages/sdk/src/cli.ts" quest "$NEW" --env local)
+echo "$SAYS" | grep -q "^Oven Morning" && echo "$SAYS" | grep -q 'Hesper: "' || { echo "FAIL the CLI doesn't show the Mayor's title and words: $SAYS"; kill $CONTENT_PID; exit 1; }
+printf '{"kind":"errand","title":"Swapped"}' > "$LOG/mayor/local/content/$HASH.json"
+node "$ROOT/packages/sdk/src/cli.ts" quest "$NEW" --env local | grep -q "Swapped" && { echo "FAIL the CLI trusted text that doesn't match the chain"; kill $CONTENT_PID; exit 1; }
+kill $CONTENT_PID
 echo "mayor epoch ok"

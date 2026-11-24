@@ -11,6 +11,7 @@ const env: Env = {
   name: "local",
   chainId: 31337,
   rpc: ["http://127.0.0.1:1"],
+  api: "http://127.0.0.1:1",
   addresses: Object.fromEntries(CONTRACTS.map((c, i) => [c, `0x${(i + 1).toString(16).padStart(40, "0")}`])) as Env["addresses"],
 };
 

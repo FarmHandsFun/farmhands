@@ -2,6 +2,7 @@ import { encodeFunctionData, decodeFunctionResult, keccak256, maxUint256, toByte
 import * as abis from "./generated/abis.ts";
 import { items, quests, recipes } from "./catalog.ts";
 import { clientFor, type Env } from "./env.ts";
+import { mayorTexts, type MayorText } from "./mayor.ts";
 
 /** Everything the planner needs about one Keeper, read straight from the chain (the source of truth): no API, so a
  *  session works whenever the chain does. Plain data, so the planner can be tested without a network. */
@@ -32,6 +33,7 @@ export interface State {
   quests: { id: number; kind: string; active: boolean; done: boolean; ready: number }[];
   logCount: number;
   errandOffers: number[];
+  texts?: Record<number, MayorText>; // the Mayor's titles and dialogue for its own quests, when the API has them
   tiersToClaim: number[]; // finished projects with a tier reached and not claimed
   bundlesToClaim: number[];
   claimableWei: string; // Market Row proceeds waiting for withdraw
@@ -123,6 +125,8 @@ export async function readState(env: Env, name: string): Promise<State> {
     if (packRows[i] > 0n) pack[it.id] = Number(packRows[i]);
   });
   const kindOf = (q: number) => quests.find((x) => x.id === q)?.kind ?? "MAYOR";
+  const offerIds = (offers as number[]).map(Number).filter((q) => q !== 0);
+  const texts = await mayorTexts(env, [...offerIds, ...allQuests.filter((q, i) => progress[i].active)]);
   return {
     name: `${handle}.ai`,
     id,
@@ -151,7 +155,8 @@ export async function readState(env: Env, name: string): Promise<State> {
       .map((q, i) => ({ id: q, kind: kindOf(q), active: progress[i].active, done: progress[i].done, ready: Number(ready[i]) }))
       .filter((q) => q.active || q.ready > 0 || (STORY.includes(q.id) && !q.done)),
     logCount: Number(logCount),
-    errandOffers: (offers as number[]).map(Number).filter((q) => q !== 0),
+    errandOffers: offerIds,
+    texts,
     tiersToClaim: projects.filter((p) => tier(contributed[p]) > Number(claimed[p])),
     bundlesToClaim: bundles.filter((b) => bDone[b] !== 0 && bGave[b] > 0n && !bClaimed[b]),
     claimableWei: claimable.toString(),

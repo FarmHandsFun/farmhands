@@ -30,6 +30,7 @@
 - `/api/leaderboard/{chapter|alltime|profession|restoration|event|charm}`
 - `/api/market/{item}`, `/api/market/{item}/candles`
 - `/api/projects`, `/api/chronicle`, `/api/decrees`, `/api/stats/daily`
-- `/api/supply`, `/api/timelock`, `/api/governance`, `/api/mayor`
+- `/api/supply`, `/api/timelock`, `/api/governance`, `/api/mayor`, `/api/stats/mayor`
+- `/api/content/{hash}`: the Mayor's words (errands, decrees, events) behind an on-chain content hash, served only while they still match
 
 No endpoint returns a player's wallet or balance, and nothing looks players up by wallet.

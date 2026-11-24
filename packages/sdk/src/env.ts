@@ -16,16 +16,18 @@ const BSC = [
   "https://bsc-dataseed.bnbchain.org", "https://bsc-dataseed1.bnbchain.org", "https://bsc-dataseed2.bnbchain.org",
   "https://bsc-dataseed1.defibit.io", "https://bsc-dataseed1.ninicoin.io", "https://bsc-rpc.publicnode.com",
 ];
-const BASE: Record<EnvName, { chainId: number; rpc: string[] }> = {
-  prod: { chainId: 56, rpc: BSC },
-  staging: { chainId: 56, rpc: BSC },
-  local: { chainId: 31337, rpc: ["http://127.0.0.1:8545"] },
+// the public API only adds the Mayor's words to quests; every number still comes from the chain
+const BASE: Record<EnvName, { chainId: number; rpc: string[]; api: string }> = {
+  prod: { chainId: 56, rpc: BSC, api: "https://api.farmhands.fun" },
+  staging: { chainId: 56, rpc: BSC, api: "https://api-staging.farmhands.fun" },
+  local: { chainId: 31337, rpc: ["http://127.0.0.1:8545"], api: "http://127.0.0.1:42069" },
 };
 
 export interface Env {
   name: EnvName;
   chainId: number;
   rpc: string[];
+  api: string;
   addresses: Record<ContractName, Address>;
 }
 
@@ -43,6 +45,7 @@ export function loadEnv(name: string): Env {
     name: env,
     chainId: BASE[env].chainId,
     rpc: process.env.FARMHANDS_RPC ? process.env.FARMHANDS_RPC.split(",") : BASE[env].rpc,
+    api: process.env.FARMHANDS_API ?? BASE[env].api,
     addresses,
   };
 }

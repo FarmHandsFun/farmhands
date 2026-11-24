@@ -11,11 +11,26 @@ const errands = [
   good("dorrit", "Forge Supplies", "flour", "coal", "plank"),
   { ...good("wren", "Locked Soup", "carrot_soup", "stone", "wood") }, // a Lv 3 good: must be dropped
 ];
+// the decree: one sound move, one the validator must drop (more than ±10%), one Notice Board weight
+const decree = {
+  summary: "A steady week: the valley is busy and the bakers are happy.",
+  params: [{ param: "SINK_SCALE", value: 10_500, reason: "Marks gather faster than they leave the valley." },
+    { param: "DROP_SCALE", value: 20_000, reason: "Rare finds should feel rarer than this." }],
+  weights: [{ item: "wheat", weightBps: 10_800, reason: "Hesper wants more wheat on the board." }],
+};
+// what the indexer's /api/stats/mayor would say
+const stats = { day: 0, activeLast7Days: 4, medianRank: 5, marks7d: { minted: "900000", burned: "300000" }, market7d: [],
+  boardPool: [{ item: 2, weightBps: 10_000, minRank: 1 }, { item: 20, weightBps: 10_000, minRank: 1 }] };
 let calls = 0;
 createServer((req, res) => {
   let body = "";
   req.on("data", (d) => (body += d)).on("end", () => {
+    if (req.url === "/stats") return res.end(JSON.stringify(stats));
     if (req.method !== "POST") return res.end("ok"); // readiness probes don't count as calls
+    if (body.includes("Economy Guard")) {
+      res.writeHead(200, { "content-type": "application/json" });
+      return res.end(JSON.stringify({ choices: [{ message: { content: JSON.stringify(decree) } }] }));
+    }
     calls++;
     const reply = { errands: calls === 1 ? errands : errands.slice(0, 2) };
     res.writeHead(200, { "content-type": "application/json" });

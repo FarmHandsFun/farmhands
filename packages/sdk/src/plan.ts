@@ -237,7 +237,7 @@ export function draft(s: State, strategy: Strategy = {}): { steps: Draft[]; note
   const offer = s.errandOffers.find((q) => !s.quests.some((x) => x.id === q && x.active));
   if (offer && strategy.errands === "accept" && s.logCount < QUEST_LOG) steps.push({ action: "accept", args: [String(offer)], ember: 0 });
   else if (s.errandOffers.length) {
-    notes.push(`Errands today: ${s.errandOffers.map((q) => `"${questTitle(q)}" (${q})`).join(", ")}. Take one with: encode accept <id>.`);
+    notes.push(`Errands today: ${s.errandOffers.map((q) => `"${s.texts?.[q]?.title ?? questTitle(q)}" (${q})`).join(", ")}. Take one with: encode accept <id>.`);
   }
   for (const q of s.quests) if (q.ready > 0) steps.push({ action: "submit", args: [String(q.id)], ember: 0 });
 

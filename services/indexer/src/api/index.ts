@@ -2,11 +2,12 @@ import { Hono } from "hono";
 import { db, publicClients } from "ponder:api";
 import schema from "ponder:schema";
 import { and, desc, eq, inArray, sql } from "ponder";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { itemInfo } from "../catalog";
 import * as abis from "@farmhands/cli/abis";
 import {
-  decodeFunctionResult, encodeFunctionData, maxUint256, toFunctionSelector, zeroAddress, type AbiFunction, type Address,
+  decodeFunctionResult, encodeFunctionData, keccak256, maxUint256, toBytes, toFunctionSelector, zeroAddress, type AbiFunction, type Address,
 } from "viem";
 
 // Public read API (TECHSPEC §12). Never returns an address or a BNB balance (red line #9): characters are looked
@@ -376,6 +377,43 @@ app.get("/api/mayor", async (c) => {
 app.get("/api/stats/daily", async (c) => {
   const rows = await db.select().from(schema.dailyStats).orderBy(desc(schema.dailyStats.day)).limit(limitOf(c.req.query("limit") ?? "30"));
   return c.json(json(rows.reverse()), 200, cache(60));
+});
+
+/** The Mayor's own inputs, numbers only (PRD AI-8: never player text): who's active, the valley's median Farm
+ *  Rank, Marks in and out, and the last 7 days of Market Row per item. */
+app.get("/api/stats/mayor", async (c) => {
+  const today = Math.floor(Date.now() / 86_400_000);
+  const since = BigInt((today - 6) * 86_400);
+  const [ranks, days, trades, pool] = await Promise.all([
+    db.select({ rank: schema.character.rank }).from(schema.character)
+      .where(inArray(schema.character.id, db.selectDistinct({ id: schema.dailyActive.charId }).from(schema.dailyActive).where(sql`${schema.dailyActive.day} >= ${today - 6}`))),
+    db.select().from(schema.dailyStats).where(sql`${schema.dailyStats.day} >= ${today - 6}`),
+    db.select({ item: schema.trade.item, fills: sql<number>`count(*)`, qty: sql<number>`sum(${schema.trade.qty})`, avgPriceWei: sql<string>`(sum(${schema.trade.price} * ${schema.trade.qty}) / sum(${schema.trade.qty}))::text` })
+      .from(schema.trade).where(sql`${schema.trade.ts} >= ${since}`).groupBy(schema.trade.item),
+    db.select().from(schema.poolItem),
+  ]);
+  const sorted = ranks.map((r) => r.rank).sort((a, b) => a - b);
+  const median = sorted.length ? sorted[Math.floor((sorted.length - 1) / 2)]! : 1;
+  const sum = (k: "marksMinted" | "marksBurned") => days.reduce((v, d) => v + BigInt(d[k]), 0n);
+  return c.json(json({
+    day: today, activeLast7Days: sorted.length, medianRank: median,
+    marks7d: { minted: sum("marksMinted"), burned: sum("marksBurned") },
+    market7d: trades.map((t) => ({ item: t.item, fills: Number(t.fills), qty: Number(t.qty), avgPriceWei: t.avgPriceWei })),
+    boardPool: pool.map((p) => ({ item: p.item, weightBps: p.weightBps, minRank: p.minRank })),
+  }), 200, cache(60));
+});
+
+/** The Mayor's published words (errand dialogue, decree reasons, event narratives) by the content hash recorded on
+ *  chain. Served only when the stored text still hashes to it, so nobody can swap the words after the fact. */
+app.get("/api/content/:hash", async (c) => {
+  const hash = c.req.param("hash").toLowerCase();
+  const dir = process.env.MAYOR_CONTENT_DIR;
+  if (!/^0x[0-9a-f]{64}$/.test(hash) || !dir) return c.json({ error: "not found" }, 404);
+  const file = join(dir, `${hash}.json`);
+  if (!existsSync(file)) return c.json({ error: "not found" }, 404);
+  const text = readFileSync(file, "utf8");
+  if (keccak256(toBytes(text)) !== hash) return c.json({ error: "not found" }, 404);
+  return c.json(JSON.parse(text), 200, cache(86_400));
 });
 
 /** A Keeper's recent activity (meals, discards, rerolls, NPC trades, rolls, rewards), by name. */

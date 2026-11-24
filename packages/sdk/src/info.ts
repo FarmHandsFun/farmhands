@@ -6,6 +6,7 @@ import * as abis from "./generated/abis.ts";
 import { events, item, itemName, items, npcs, PROFESSIONS, projects, quests, recipeName } from "./catalog.ts";
 import { clientFor, type Env } from "./env.ts";
 import { handleOf } from "./state.ts";
+import { mayorTexts } from "./mayor.ts";
 
 // the contracts' own constants (Shop, Homestead); kept here so a price needs no extra round trip
 const C = 0, F = 1; // EconomyConfig.Param
@@ -21,6 +22,7 @@ const STEP: ((n: number, w: string) => string)[] = [
 ];
 const KIND = ["tutorial", "main story", "bounty", "errand", "quest chain"];
 
+const npcName = (key: string) => Object.values(npcs).find((n) => n.toLowerCase().startsWith(key.replace(/_/g, " "))) ?? key;
 const marks = (milli: bigint | number) => `${(Number(milli) / 1000).toFixed(2)} Marks`;
 const energy = (id: number) => BigInt(item(id).energyMilli);
 
@@ -175,6 +177,7 @@ export async function quest(env: Env, idOrKey: string, name?: string) {
   const [q, steps] = await Promise.all([r(abis.QuestBookAbi, a.QuestBook, "quest", [id]), r(abis.QuestBookAbi, a.QuestBook, "steps", [id])]).catch(() => {
     throw new Error(`unknown quest "${idOrKey}"`);
   });
+  const said = (await mayorTexts(env, [id]))[id];
   const prof = name ? Number((await r(abis.CharacterRegistryAbi, a.CharacterRegistry, "character", [(await charId(env, name)).id])).profession) : 0;
   const profs = prof ? [prof] : [1, 2, 3];
   const what = (kind: number, ref: number) =>
@@ -194,8 +197,9 @@ export async function quest(env: Env, idOrKey: string, name?: string) {
   const cond = [Number(q.minRank) ? `Farm Rank ${q.minRank}` : "", Number(q.prereq) ? `after "${quests.find((x) => x.id === Number(q.prereq))?.title ?? `quest ${q.prereq}`}"` : "",
     Number(q.durationSec) ? `${Math.round(Number(q.durationSec) / 3600)} h to finish once accepted` : ""].filter(Boolean);
   return {
-    json: { id, title: known?.title ?? `quest ${id}`, kind: KIND[Number(q.kind)] ?? Number(q.kind), conditions: cond, rewards, steps: stepLines },
-    text: [`${known?.title ?? `Quest ${id}`} (${KIND[Number(q.kind)] ?? `kind ${q.kind}`})`, cond.length ? `Needs: ${cond.join("; ")}` : "", `Rewards: ${rewards}`, "Steps:", ...stepLines]
+    json: { id, title: known?.title ?? said?.title ?? `quest ${id}`, from: said ? npcName(said.npc) : null, says: said?.dialogue ?? null, kind: KIND[Number(q.kind)] ?? Number(q.kind), conditions: cond, rewards, steps: stepLines },
+    text: [`${known?.title ?? said?.title ?? `Quest ${id}`} (${KIND[Number(q.kind)] ?? `kind ${q.kind}`})`, said ? `${npcName(said.npc)}: "${said.dialogue}"` : "",
+      cond.length ? `Needs: ${cond.join("; ")}` : "", `Rewards: ${rewards}`, "Steps:", ...stepLines]
       .filter(Boolean).join("\n"),
   };
 }
