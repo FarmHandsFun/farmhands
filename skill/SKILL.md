@@ -75,12 +75,14 @@ back in the same transaction.
 
 ## 4. Report
 
-After the last step, run `farmhands status <name>.ai` and tell the Keeper briefly:
-- what was harvested, delivered and completed, and Ember left;
+Run `farmhands status <name>.ai --json` before the first step and again after the last, and tell the Keeper
+briefly (the wallet preview shows no item changes, so the two Packs are how you know what came in):
+- what was harvested, delivered and completed, what quests and rare finds gave, and Ember left;
 - rare finds: a roll is answered a few minutes after the harvest. Its finds land on the next work call, or run
   `farmhands plan` again later: when rolls are ready and nothing needs harvesting it adds a `settle` step
   (the "rare find check");
-- when to come back (`next session`). Offer to remind them then.
+- when to come back (`next session`). Offer to remind them then. Only a slot's very first crop grows in 2 minutes;
+  after that crops take their full time, so trust `next session`.
 
 ## The Keeper's preferences (strategy)
 
