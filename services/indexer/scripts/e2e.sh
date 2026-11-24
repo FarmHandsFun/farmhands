@@ -20,7 +20,7 @@ seed() { (cd "$C" && forge script script/SeedLocal.s.sol --sig "run(uint8)" "$1"
 
 echo "deploy";  (cd "$C" && forge script script/DeployLocal.s.sol --rpc-url $RPC --broadcast --private-key $OWNER_KEY >"$LOG/deploy.log" 2>&1) || { tail -30 "$LOG/deploy.log"; exit 1; }
 echo "seed 1-5"; seed 1; bump 130; seed 2; seed 3; bump 61; seed 4; bump 65; seed 5
-rm -rf "$C/broadcast"
+rm -rf "$C"/broadcast/*/31337 # local runs only: deploy records of real chains stay
 
 # rare drop: answer wren's VRF request (id 1) with a word whose first roll finds a Golden Seed, then settle
 DEP="$C/deployments/local.json"
@@ -55,3 +55,16 @@ echo "cli sessions (indexer stopped)"
 kill "$PONDER_PID"; wait "$PONDER_PID" 2>/dev/null || true
 bump 86400
 node scripts/e2e-cli.mjs
+
+# launch day: the guardian pauses every player action, then Launch.s.sol reopens them and starts the Chapter clock
+echo "pause and launch"
+run_script() { (cd "$C" && DEPLOY_ENV=local PAUSED="${2:-false}" forge script "script/$1" --rpc-url $RPC --broadcast --private-key $OWNER_KEY >"$LOG/$1.log" 2>&1) || { tail -30 "$LOG/$1.log"; exit 1; }; }
+all_paused() { for m in GameActions Workshop Board Shop Homestead ProjectBoard QuestBoard; do cast call "$(addr $m)" "paused()(bool)" --rpc-url $RPC; done; cast call "$(addr GameItems)" "newOrdersPaused()(bool)" --rpc-url $RPC; }
+run_script SetPaused.s.sol true
+[ "$(all_paused | sort -u)" = "true" ] || { echo "FAIL not everything paused"; exit 1; }
+run_script SetPaused.s.sol true # a rerun skips what is already paused
+run_script Launch.s.sol
+[ "$(all_paused | sort -u)" = "false" ] || { echo "FAIL not everything resumed"; exit 1; }
+[ "$(cast call "$(addr ProjectBoard)" "chapterStart()(uint40)" --rpc-url $RPC | cut -d' ' -f1)" != "0" ] || { echo "FAIL chapters not started"; exit 1; }
+rm -rf "$C"/broadcast/*/31337 # local runs only: deploy records of real chains stay
+echo "pause and launch ok"

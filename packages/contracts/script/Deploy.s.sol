@@ -3,6 +3,7 @@ pragma solidity 0.8.30;
 
 import {Script, console} from "forge-std/Script.sol";
 import {DeployBase} from "./DeployBase.sol";
+import {Pausing} from "./SetPaused.s.sol";
 import {IAgentID} from "../src/interfaces/IAgentID.sol";
 import {IVRFV2PlusWrapper} from "../src/RandomnessRouter.sol";
 
@@ -12,8 +13,8 @@ import {IVRFV2PlusWrapper} from "../src/RandomnessRouter.sol";
 ///   forge script script/Deploy.s.sol --rpc-url bsc --account farmhands-deployer --broadcast --verify
 ///
 /// Env: MAYOR and DEPLOY_ENV (staging | prod, names deployments/<env>.json) required; optional FEE_RECIPIENT (owner), FEE_BPS (250), EVENT_LENGTH (7 days),
-///      MIN_ORDER_VALUE (1e12 wei), TIMELOCK_DELAY (48h), AGENT_ID and VRF_WRAPPER (BNB Chain defaults).
-contract Deploy is Script, DeployBase {
+///      MIN_ORDER_VALUE (1e12 wei), TIMELOCK_DELAY (48h), AGENT_ID and VRF_WRAPPER (BNB Chain defaults), START_PAUSED (false).
+contract Deploy is Pausing, DeployBase {
     function run() external returns (Deployed memory d) {
         string memory json = vm.readFile(string.concat(vm.projectRoot(), "/../catalog/out/deploy-catalog.json"));
         Params memory p = Params({
@@ -29,6 +30,14 @@ contract Deploy is Script, DeployBase {
         });
         vm.startBroadcast();
         d = _deploy(p, json);
+        // prod opens later with Launch.s.sol: paused in the same broadcast, so nobody can play in between
+        if (vm.envOr("START_PAUSED", false)) {
+            address[7] memory modules = [
+                address(d.game), address(d.workshop), address(d.board), address(d.shop), address(d.home),
+                address(d.projects), address(d.quests)
+            ];
+            _setPaused(modules, d.items, true);
+        }
         vm.stopBroadcast();
 
         _record(d);
