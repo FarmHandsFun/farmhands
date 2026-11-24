@@ -5,16 +5,18 @@ import { parseArgs } from "node:util";
 import type { Hex } from "viem";
 import { decode } from "./decode.ts";
 import { ACTIONS, bnb, encode, hint, price, quote, SPECIAL } from "./encode.ts";
-import { api, CONTRACTS, loadEnv } from "./env.ts";
+import { CONTRACTS, loadEnv } from "./env.ts";
 import { item, PROFESSIONS } from "./catalog.ts";
 import { plan, renderPlan } from "./plan.ts";
+import { readState } from "./state.ts";
 
 const USAGE = `farmhands <command> [--env prod|staging|local] [--json]
 
   status <name>                    Ember, slots, orders and when to come back
-  plan <name> [--from <wallet>] [--policy <file>]
-                                   Session Plan: what to do now, as transactions to preview. --from simulates
-                                   quest submits from your wallet (read-only); --policy is your standing approval
+  plan <name> [--from <wallet>] [--strategy <file>] [--policy <file>]
+                                   Session Plan: what to do now, as transactions to preview. --from is your wallet
+                                   (gas estimates, read-only); --strategy your preferences; --policy your standing
+                                   approval
   encode <action> <args...>        one transaction { to, value, data } for baw contract-call
   decode <to> <data> [--value <wei>]  read a transaction back in words; refuses anything that isn't Farmhands
   hint <item> <bid|ask> <price BNB>   neighbouring price levels for a limit order
@@ -34,6 +36,7 @@ async function main() {
       "post-only": { type: "boolean", default: false },
       policy: { type: "string" },
       from: { type: "string" },
+      strategy: { type: "string" },
       help: { type: "boolean", short: "h" },
     },
   });
@@ -75,20 +78,19 @@ async function main() {
     case "status": {
       const name = args[0];
       if (!name) throw new Error("usage: farmhands status <name>");
-      const r = await api(env, `/api/farmhand/${encodeURIComponent(name)}/ready`);
-      const f = await api(env, `/api/farmhand/${encodeURIComponent(name)}`);
-      const next = new Date(r.nextSessionAt * 1000).toISOString().slice(11, 16);
-      return out({ ...f, ready: r }, [
-        `${f.name} — ${PROFESSIONS[f.profession - 1]}, Farm Rank ${f.rank}`,
-        `Ember ${r.ember.toFixed(1)}/100   slots ready ${r.readySlots}/${r.slots.length}, empty ${r.emptySlots}   orders ${r.orders.length}`,
-        `rare-drop rolls to settle: ${r.rollsToSettle}`,
-        `next session ~${next} UTC`,
+      const s = await readState(env, name);
+      const { owner, ...shown } = s; // the wallet stays out of the output (red line #9)
+      const ready = s.slots.filter((x) => x.item && x.readyAt <= s.now).length;
+      return out(shown, [
+        `${s.name} — ${PROFESSIONS[s.profession - 1]} Lv ${s.levels[s.profession - 1]}, Farm Rank ${s.rank}`,
+        `Ember ${s.ember.toFixed(1)}/100   slots ready ${ready}/${s.slots.length}, empty ${s.slots.filter((x) => !x.item).length}   orders ${s.orders.length}   Pack ${s.packSlots.used}/${s.packSlots.capacity}`,
+        `rare-drop rolls: ${s.rollsToSettle} answered, ${s.rollsWaiting} waiting   quests to submit: ${s.quests.filter((q) => q.ready).length}`,
       ].join("\n"));
     }
     case "plan": {
       const name = args[0];
-      if (!name) throw new Error("usage: farmhands plan <name> [--policy <file>]");
-      const p = await plan(env, name, { policy: o.policy, from: o.from as `0x${string}` | undefined });
+      if (!name) throw new Error("usage: farmhands plan <name> [--from <wallet>] [--strategy <file>] [--policy <file>]");
+      const p = await plan(env, name, { policy: o.policy, strategy: o.strategy, from: o.from as `0x${string}` | undefined });
       return out(p, renderPlan(p));
     }
     default:

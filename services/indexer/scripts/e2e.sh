@@ -50,7 +50,8 @@ synced() {
 synced
 node scripts/e2e-check.mjs
 
-# a whole Session Plan through the CLI, a day later: plan -> decode -> send each tx as wren (baw's place) -> re-plan
-echo "cli session"
-bump 86400; synced
+# the CLI reads the chain only: the indexer goes down first, then whole sessions run through it
+echo "cli sessions (indexer stopped)"
+kill "$PONDER_PID"; wait "$PONDER_PID" 2>/dev/null || true
+bump 86400
 node scripts/e2e-cli.mjs

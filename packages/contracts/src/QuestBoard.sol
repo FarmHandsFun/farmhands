@@ -182,7 +182,7 @@ contract QuestBoard is Initializable, AccessControlUpgradeable, PausableUpgradea
         QuestBook.Step[] memory s = book.steps(questId);
         uint8 prof = characters.professionOf(id);
         QuestBook.Step memory step = s[p.step];
-        if (step.kind != CONTRIBUTE || projects.activeProject() <= _project(p, step, prof)) revert NotDeliverAny(questId);
+        if (step.kind != CONTRIBUTE || projects.activeProject() <= _project(p.project, step, prof)) revert NotDeliverAny(questId);
         uint256 e;
         for (uint256 i; i < items.length; ++i) {
             IItemRegistry.Item memory it = itemRegistry.item(items[i]);
@@ -216,6 +216,29 @@ contract QuestBoard is Initializable, AccessControlUpgradeable, PausableUpgradea
 
     function progress(uint32 id, uint16 questId) external view returns (Progress memory) {
         return _progress[id][questId];
+    }
+
+    /// @notice How many of the next steps `submit` would clear right now, 0 when it would change nothing, so an
+    ///         agent submits only when it helps. Tutorial and Founders' Path quests count as started here, the way
+    ///         `submit` starts them. Two DELIVER steps of one item both count the same Pack: read it as "at least".
+    function readySteps(uint32 id, uint16 questId) external view returns (uint256 n) {
+        QuestBook.Quest memory q = book.quest(questId);
+        Progress memory p = _progress[id][questId];
+        bool fresh = !p.active;
+        if (fresh && (q.kind >= BOUNTY || p.done || !_open(id, questId, q))) return 0;
+        if (!fresh && q.durationSec != 0 && block.timestamp > p.acceptedAt + q.durationSec) return 0;
+        QuestBook.Step[] memory s = book.steps(questId);
+        uint8 prof = characters.professionOf(id);
+        address owner = characters.ownerOf(id);
+        if (fresh) (p.step, p.project, p.prof) = (0, projects.activeProject(), prof);
+        for (uint256 i = p.step; i < s.length; ++i) {
+            // a step counts from its baseline; one that is new for this character, or whose target changed with a
+            // profession switch, counts from now (submit takes that baseline in _begin / _rebase)
+            bool rebased = fresh || s[i].ref[p.prof - 1] != s[i].ref[prof - 1];
+            uint256 base = q.kind == TUTORIAL ? 0 : rebased ? _counter(id, owner, p.project, s[i], prof) : _snaps[id][questId][i];
+            if (!_ready(id, owner, p.project, s[i], prof, base)) break;
+            ++n;
+        }
     }
 
     /// @notice Weekly Marks budget for formula quests: QUEST_CAP × Notice Board Marks per active head over the
@@ -269,7 +292,7 @@ contract QuestBoard is Initializable, AccessControlUpgradeable, PausableUpgradea
         uint8 prof = characters.professionOf(id);
         p.prof = prof;
         for (uint256 i; i < s.length; ++i) {
-            _snaps[id][questId][i] = _counter(id, p, s[i], prof);
+            _snaps[id][questId][i] = _counter(id, msg.sender, p.project, s[i], prof);
         }
     }
 
@@ -277,7 +300,7 @@ contract QuestBoard is Initializable, AccessControlUpgradeable, PausableUpgradea
     ///      Stone for a Miner) count from now for the new one. Steps done stay done; shared targets keep counting.
     function _rebase(uint32 id, uint16 questId, Progress storage p, QuestBook.Step[] memory s, uint8 prof) private {
         for (uint256 i = p.step; i < s.length; ++i) {
-            if (s[i].ref[p.prof - 1] != s[i].ref[prof - 1]) _snaps[id][questId][i] = _counter(id, p, s[i], prof);
+            if (s[i].ref[p.prof - 1] != s[i].ref[prof - 1]) _snaps[id][questId][i] = _counter(id, msg.sender, p.project, s[i], prof);
         }
         p.prof = prof;
     }
@@ -286,35 +309,41 @@ contract QuestBoard is Initializable, AccessControlUpgradeable, PausableUpgradea
         private
         returns (bool)
     {
+        if (!_ready(id, msg.sender, p.project, s, prof, lifetime ? 0 : _snaps[id][questId][p.step])) return false; // keep progress
+        if (s.kind == DELIVER) gameItems.burn(msg.sender, s.ref[prof - 1], s.qty[prof - 1]);
+        return true;
+    }
+
+    /// @dev One step's condition, shared by submit and readySteps so the two can never disagree.
+    function _ready(uint32 id, address owner, uint8 project, QuestBook.Step memory s, uint8 prof, uint256 base)
+        private
+        view
+        returns (bool)
+    {
         uint256 need = s.qty[prof - 1];
         if (s.kind == VISIT) return true;
-        if (s.kind == DELIVER) {
-            uint16 item = s.ref[prof - 1];
-            if (IQuestSources(address(gameItems)).packOf(msg.sender, item) < need) return false; // not yet: keep progress
-            gameItems.burn(msg.sender, item, need);
-            return true;
-        }
-        uint256 have = _counter(id, p, s, prof) - (lifetime ? 0 : _snaps[id][questId][p.step]);
+        if (s.kind == DELIVER) return IQuestSources(address(gameItems)).packOf(owner, s.ref[prof - 1]) >= need;
+        uint256 have = _counter(id, owner, project, s, prof) - base;
         return have >= (s.kind == CONTRIBUTE ? need * 1000 : need);
     }
 
-    function _counter(uint32 id, Progress storage p, QuestBook.Step memory s, uint8 prof) private view returns (uint64) {
+    function _counter(uint32 id, address owner, uint8 project, QuestBook.Step memory s, uint8 prof) private view returns (uint64) {
         uint16 ref = s.ref[prof - 1];
         uint8 k = s.kind;
         if (k == GATHER) return game.gatherCount(id, ref);
         if (k == CRAFT) return workshop.craftCount(id, ref);
         if (k == EAT) return game.mealsEaten(id, ref);
         if (k == ORDER_DELIVER) return board.ordersDelivered(id);
-        if (k == MARKET_SELL) return IQuestSources(address(gameItems)).sellFills(msg.sender);
-        if (k == MARKET_BUY) return IQuestSources(address(gameItems)).buyFills(msg.sender);
-        if (k == CONTRIBUTE) return projects.contributedE(_project(p, s, prof), id);
+        if (k == MARKET_SELL) return IQuestSources(address(gameItems)).sellFills(owner);
+        if (k == MARKET_BUY) return IQuestSources(address(gameItems)).buyFills(owner);
+        if (k == CONTRIBUTE) return projects.contributedE(_project(project, s, prof), id);
         return 0;
     }
 
-    function _project(Progress storage p, QuestBook.Step memory s, uint8 prof) private view returns (uint8) {
+    function _project(uint8 current, QuestBook.Step memory s, uint8 prof) private pure returns (uint8) {
         uint16 ref = s.ref[prof - 1];
         // forge-lint: disable-next-line(unsafe-typecast) project indexes are small
-        return ref == CURRENT_PROJECT ? p.project : uint8(ref);
+        return ref == CURRENT_PROJECT ? current : uint8(ref);
     }
 
     function _finish(

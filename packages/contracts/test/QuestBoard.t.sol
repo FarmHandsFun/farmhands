@@ -128,6 +128,38 @@ contract QuestBoardTest is GameFixture {
         assertEq(items.balanceOf(alice, LANTERN), 1);
     }
 
+    /// @dev readySteps tells an agent whether submit would do anything: it must match what submit then clears.
+    function _submitMatchesReady(uint16 q) internal returns (uint256 cleared) {
+        uint256 ready = quests.readySteps(a, q);
+        uint8 before = quests.progress(a, q).step;
+        vm.prank(alice);
+        quests.submit(q);
+        QuestBoard.Progress memory p = quests.progress(a, q);
+        cleared = p.done && !p.active ? questBook.steps(q).length - before : p.step - before;
+        assertEq(cleared, ready, "readySteps == steps submit cleared");
+        assertEq(quests.readySteps(a, q), 0, "nothing left to clear right after");
+    }
+
+    function test_readyStepsPredictsSubmit() public {
+        assertEq(quests.readySteps(a, MARKET_DAY), 0, "rank too low: not open");
+        _tutorial();
+        _marketDay();
+        assertEq(_submitMatchesReady(ACT_1), 1, "visit the Mayor; 20 Wheat from now");
+        _harvestWheat(3);
+        _give(alice, CUT_STONE, 6);
+        vm.prank(alice);
+        projects.donate(CUT_STONE, 6);
+        _give(alice, FLOUR, 6);
+        vm.prank(alice);
+        workshop.craft(R_BREAD, 3);
+        assertEq(_submitMatchesReady(ACT_1), 4, "gather, contribute, craft, visit Lumen");
+        assertTrue(quests.progress(a, ACT_1).done);
+        (QuestBook.Quest memory q, QuestBook.Step[] memory st) = _errand(BREAD, 2);
+        vm.prank(mayor);
+        uint16 e = questBook.createQuest(q, st);
+        assertEq(quests.readySteps(a, e), 0, "an errand not accepted counts nothing");
+    }
+
     function test_switchingProfessionMidActOneCountsTheNewTarget() public {
         _tutorial();
         _marketDay();

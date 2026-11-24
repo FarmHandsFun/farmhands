@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { createPublicClient, http, type Address } from "viem";
+import { createPublicClient, fallback, http, type Address } from "viem";
 import { deployments } from "./generated/deployments.ts";
 
 export type EnvName = "prod" | "staging" | "local";
@@ -11,22 +11,26 @@ export const CONTRACTS = [
 ] as const;
 export type ContractName = (typeof CONTRACTS)[number];
 
-const BASE: Record<EnvName, { chainId: number; rpc: string; api: string }> = {
-  prod: { chainId: 56, rpc: "https://bsc-dataseed.bnbchain.org", api: "https://api.farmhands.fun" },
-  staging: { chainId: 56, rpc: "https://bsc-dataseed.bnbchain.org", api: "https://api-staging.farmhands.fun" },
-  local: { chainId: 31337, rpc: "http://127.0.0.1:8545", api: "http://127.0.0.1:42069" },
+// public BSC endpoints, tried in turn: one down or rate-limited moves the read to the next
+const BSC = [
+  "https://bsc-dataseed.bnbchain.org", "https://bsc-dataseed1.bnbchain.org", "https://bsc-dataseed2.bnbchain.org",
+  "https://bsc-dataseed1.defibit.io", "https://bsc-dataseed1.ninicoin.io", "https://bsc-rpc.publicnode.com",
+];
+const BASE: Record<EnvName, { chainId: number; rpc: string[] }> = {
+  prod: { chainId: 56, rpc: BSC },
+  staging: { chainId: 56, rpc: BSC },
+  local: { chainId: 31337, rpc: ["http://127.0.0.1:8545"] },
 };
 
 export interface Env {
   name: EnvName;
   chainId: number;
-  rpc: string;
-  api: string;
+  rpc: string[];
   addresses: Record<ContractName, Address>;
 }
 
 /** Contract addresses are pinned in the package for staging and prod, never taken from input or the API. The
- *  RPC and API URLs may be overridden (FARMHANDS_RPC / FARMHANDS_API): they only serve reads. */
+ *  RPC list may be overridden (FARMHANDS_RPC, comma-separated): it only serves reads, never transactions. */
 export function loadEnv(name: string): Env {
   if (!(name in BASE)) throw new Error(`unknown env "${name}" (prod, staging or local)`);
   const env = name as EnvName;
@@ -38,22 +42,20 @@ export function loadEnv(name: string): Env {
   return {
     name: env,
     chainId: BASE[env].chainId,
-    rpc: process.env.FARMHANDS_RPC ?? BASE[env].rpc,
-    api: process.env.FARMHANDS_API ?? BASE[env].api,
+    rpc: process.env.FARMHANDS_RPC ? process.env.FARMHANDS_RPC.split(",") : BASE[env].rpc,
     addresses,
   };
 }
 
-export const clientFor = (env: Env) => createPublicClient({ transport: http(env.rpc) });
+/** Reads go out as JSON-RPC batches (one plan is a few hundred view calls) over the RPC list, with a timeout so
+ *  a stalled endpoint moves on instead of hanging the agent's session. */
+export const clientFor = (env: Env) =>
+  createPublicClient({
+    batch: { multicall: false },
+    transport: fallback(env.rpc.map((url) => http(url, { batch: { batchSize: 100 }, timeout: 10_000, retryCount: 1 }))),
+  });
 
 /** The contract a `to` address belongs to, or undefined: anything else is refused. */
 export function contractAt(env: Env, to: string): ContractName | undefined {
   return CONTRACTS.find((c) => env.addresses[c]?.toLowerCase() === to.toLowerCase());
-}
-
-export async function api<T = any>(env: Env, path: string): Promise<T> {
-  const res = await fetch(env.api + path);
-  const body = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error((body as { error?: string }).error ?? `API ${res.status} on ${path}`);
-  return body as T;
 }

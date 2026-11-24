@@ -10,8 +10,7 @@ import { CONTRACTS, type Env } from "../src/env.ts";
 const env: Env = {
   name: "local",
   chainId: 31337,
-  rpc: "http://127.0.0.1:1",
-  api: "http://127.0.0.1:1",
+  rpc: ["http://127.0.0.1:1"],
   addresses: Object.fromEntries(CONTRACTS.map((c, i) => [c, `0x${(i + 1).toString(16).padStart(40, "0")}`])) as Env["addresses"],
 };
 
@@ -62,4 +61,9 @@ test("slippage limits snap to a valid tick toward the taker", async () => {
   assert.equal(snap(1_234_567n, false), 1_240_000n);
   assert.equal(snap(1_230_000n, false), 1_230_000n);
   assert.equal(snap(999n, false), 999n);
+});
+
+test("a work batch carrying more than the roll fee could ever be is refused", async () => {
+  const tx = await encode(env, "work", ["0:c"], { value: (10n ** 16n + 1n).toString() });
+  assert.throws(() => decode(env, tx.to, tx.data, tx.value), /REFUSE: a work batch carrying/);
 });

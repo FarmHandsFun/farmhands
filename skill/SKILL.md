@@ -29,6 +29,7 @@ Keeper's agent wallet) previews and sends. Neither of you ever holds a key.
 ## Tools
 
 - `npx -y @farmhands/cli@0.1.0 <command>` (call it `farmhands` below). Add `--json` when you parse the output.
+  It reads the game straight from the chain over public RPCs (no Farmhands server needed) and never signs.
 - `baw` (the agent wallet CLI). Always pass `--json`.
 
 ## 1. Preflight (once per conversation)
@@ -46,8 +47,8 @@ Run these and stop at the first problem with one clear instruction for the Keepe
 ## 2. Status and Session Plan
 
 1. `farmhands status <name>.ai`. If it says `no such farmhand`, go to **Claiming** below.
-2. `farmhands plan <name>.ai --from <address>`. Show the plan to the Keeper exactly as printed. Add the daily
-   quota left from preflight.
+2. `farmhands plan <name>.ai --from <address> --strategy ~/.farmhands/strategy.json` (drop `--strategy` if the
+   file doesn't exist). Show the plan to the Keeper exactly as printed. Add the daily quota left from preflight.
 3. Wait for an explicit yes. If the Keeper wants changes ("don't plant Pumpkin", "keep the Bread"), make them with
    `farmhands encode <action> ...` and show the new list before asking again.
 4. `farmhands plan <name>.ai --from <address> --json` gives the same steps as `{ to, value, data, text }`.
@@ -79,6 +80,28 @@ After the last step, run `farmhands status <name>.ai` and tell the Keeper briefl
   (the "rare find check");
 - when to come back (`next session`). Offer to remind them then.
 
+## The Keeper's preferences (strategy)
+
+When the Keeper tells you how they like to play, save it to `~/.farmhands/strategy.json` so every plan follows
+it. Preferences only change what the plan proposes; the Keeper still approves every plan. Fields (all optional):
+
+```json
+{
+  "plant": ["pumpkin", "wheat"],
+  "keep": { "bread": 4, "golden_pumpkin": 1 },
+  "craft": true,
+  "claim": true,
+  "repairBelow": 0.1,
+  "errands": "suggest",
+  "stash": true
+}
+```
+
+`plant`: crops to prefer, best first (locked ones are skipped). `keep`: never deliver, craft away, eat or store
+below these. `craft`: craft what an order is missing. `claim`: take finished projects' tier and bundle rewards.
+`repairBelow`: repair the tool below this share of its durability. `errands`: `accept` takes today's first
+errand, `suggest` only mentions it. `stash`: store spare goods when the harvest would overload the Pack.
+
 ## Claiming
 
 Ask which profession the Keeper wants: Farmer, Miner or Woodcutter (they can switch later for 500 Marks).
@@ -102,7 +125,7 @@ A Keeper may write their own policy file, for example `~/.farmhands/policy.json`
 { "actions": ["work", "deliver", "eat", "submit", "settle"], "maxBnbPerSession": "0.0005" }
 ```
 
-Pass it with `farmhands plan ... --policy <file>`.
+Pass it with `farmhands plan ... --from <address> --policy <file>` (it needs `--from` for real gas estimates).
 - A plan that ends with `Covered by your standing approval` may be sent without asking again (the Keeper's own standing approval).
 - Every step is still decoded and previewed, and any mismatch still stops you.
 - Market orders, donations, discards, profession switches and NPC sales are never covered.

@@ -27,15 +27,21 @@ for (const name of contracts) {
 }
 writeFileSync(join(outDir, "abis.ts"), abis);
 
-// ---- catalog: names for people, ids for the chain (quest ids follow generate.mts: catalog quests, then fallback)
-const items = read("packages/catalog/items.json").map((i) => ({
-  id: i.id, key: i.key, name: i.name, cls: i.class, profession: i.profession ?? null, stack: i.stack ?? 0,
+// ---- catalog: names for people plus the exact on-chain records (packages/catalog/out/deploy-catalog.json is what
+// the deploy wrote to ItemRegistry and RecipeBook); quest ids follow generate.mts: catalog quests, then fallback
+const chain = read("packages/catalog/out/deploy-catalog.json");
+const names = read("packages/catalog/items.json");
+const items = names.map((i, k) => ({
+  id: i.id, key: i.key, name: i.name, cls: i.class, profession: i.profession ?? null, ...chain.items[k].item, ...chain.items[k].details,
 }));
-const recipes = read("packages/catalog/recipes.json").map((r) => ({
-  id: r.id, key: r.key, output: r.output[0], outQty: r.output[1], inputs: r.inputs, station: r.station, profession: r.profession ?? null,
-}));
+const recipes = read("packages/catalog/recipes.json").map((r, k) => ({ id: r.id, key: r.key, ...chain.recipes[k] }));
+const itemName = (key) => names.find((i) => i.key === key)?.name ?? key;
 const q = read("packages/catalog/quests.json");
-const quests = [...q.quests, ...q.fallback].map((x, i) => ({ id: i + 1, key: x.key, title: x.title ?? x.key, kind: x.kind }));
+// untitled quests (fallback errands) read as who asks and what: "Hesper: deliver 2 Bread"
+const describe = (x) => `${x.giver ? x.giver[0].toUpperCase() + x.giver.slice(1).replace(/_/g, " ") + ": " : ""}${x.steps
+  .map((st) => `${st.kind.toLowerCase()} ${st.qty ?? ""} ${st.item ? itemName(st.item) : st.recipe ?? ""}`.replace(/\s+/g, " ").trim())
+  .join(", ")}`;
+const quests = [...q.quests, ...q.fallback].map((x, i) => ({ id: i + 1, key: x.key, title: x.title ?? describe(x), kind: x.kind }));
 writeFileSync(
   join(outDir, "catalog.ts"),
   `${head}export const items = ${JSON.stringify(items)} as const;\nexport const recipes = ${JSON.stringify(recipes)} as const;\nexport const quests = ${JSON.stringify(quests)} as const;\n`,

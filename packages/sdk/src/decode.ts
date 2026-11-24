@@ -14,6 +14,7 @@ export interface Decoded {
 const items = (ids: readonly number[], qtys: readonly bigint[]) => ids.map((id, i) => `${qtys[i]} × ${itemName(id)}`).join(", ");
 const prof = (p: number) => PROFESSIONS[p - 1] ?? `profession ${p}`;
 const ACT = ["", "collect", "start", "collect + restart"];
+const MAX_WORK_VALUE = 10n ** 16n; // 0.01 BNB
 
 /** Reads a transaction back into words. Throws for any `to` outside Farmhands and for any function that isn't a
  *  player action (roles, upgrades, admin), so a tampered or mistaken transaction is refused before signing. */
@@ -64,6 +65,8 @@ export function decode(env: Env, to: string, data: Hex, value: bigint | string =
   };
   // the BNB a transaction may carry: the VRF fee on work, the full budget on bids and market buys, else none
   const expect = fn === "placeLimit" && a[1] ? a[2] * BigInt(a[3]) : fn === "marketBuy" ? a[2] * BigInt(a[1]) : undefined;
+  // work carries only the rare-drop fee (a fraction of a cent, refunded beyond the quote): far more is a mistake
+  if (fn === "work" && v > MAX_WORK_VALUE) throw new Error(`REFUSE: a work batch carrying ${bnb(v)} (the roll fee is far below ${bnb(MAX_WORK_VALUE)})`);
   if (fn !== "work" && (expect ?? 0n) !== v) {
     throw new Error(`REFUSE: ${contract}.${fn} must carry ${bnb(expect ?? 0n)}, this one carries ${bnb(v)}`);
   }
