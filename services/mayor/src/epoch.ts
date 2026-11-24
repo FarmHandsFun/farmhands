@@ -11,7 +11,7 @@ import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { parseEventLogs, type Hex } from "viem";
 import * as abis from "@farmhands/cli/abis";
-import { itemName, quests as catalogQuests } from "@farmhands/cli/catalog";
+import { itemName, projects, quests as catalogQuests } from "@farmhands/cli/catalog";
 import { connect } from "./chain.ts";
 import { content, errandPrompt, toQuest, validate, type Errand } from "./errands.ts";
 import { checkEvent, eventContent, eventPrompt, isMonday } from "./events.ts";
@@ -44,15 +44,24 @@ const recent: State[] = readdirSync(dir).filter((f) => /^\d+\.json$/.test(f)).ma
   .filter((d) => d < day && d >= day - RECENT_DAYS).sort((a, b) => b - a)
   .map((d) => JSON.parse(readFileSync(join(dir, `${d}.json`), "utf8")));
 
-async function projectGoods(): Promise<string[]> {
-  const a = env.addresses;
-  const [b, chapter] = await Promise.all([
-    read.readContract({ abi: abis.ProjectBoardAbi, address: a.ProjectBoard, functionName: "activeBundle" }),
-    read.readContract({ abi: abis.ProjectBoardAbi, address: a.ProjectBoard, functionName: "chapterStart" }),
+/** The Restoration Project open now, named, so the model never guesses which building the valley is fixing. */
+async function openProject(): Promise<string> {
+  const a = { abi: abis.ProjectBoardAbi, address: env.addresses.ProjectBoard } as const;
+  const [p, b, chapter, count] = await Promise.all([
+    read.readContract({ ...a, functionName: "activeProject" }),
+    read.readContract({ ...a, functionName: "activeBundle" }),
+    read.readContract({ ...a, functionName: "chapterStart" }),
+    read.readContract({ ...a, functionName: "projectCount" }),
   ]);
-  if (Number(chapter) === 0) return [];
-  const def = await read.readContract({ abi: abis.ProjectBoardAbi, address: a.ProjectBoard, functionName: "bundleDef", args: [b] }).catch(() => null);
-  return def ? (def.items as readonly number[]).filter((i) => i !== 0).map((i) => itemName(i)) : [];
+  if (Number(chapter) === 0 || Number(p) >= Number(count)) return "";
+  const [def, pdef] = await Promise.all([
+    read.readContract({ ...a, functionName: "bundleDef", args: [b] }),
+    read.readContract({ ...a, functionName: "projectDef", args: [p] }),
+  ]);
+  const proj = projects[Number(p)];
+  const bundle = proj?.bundles[Number(b) - Number(pdef.firstBundle)] ?? "";
+  const goods = (def.items as readonly number[]).filter((i) => i !== 0).map((i) => itemName(i));
+  return `the ${proj?.name ?? "valley's project"}${bundle ? ` (its ${bundle})` : ""}, which needs ${goods.join(" and ")}`;
 }
 
 const system = readFileSync(join(import.meta.dirname, "../prompts/mayor.md"), "utf8");
@@ -79,7 +88,7 @@ async function ask<T>(prompt: string, judge: (raw: unknown) => { ok: T | null; i
 
 async function draftErrands(): Promise<{ errands: Errand[]; model: string }> {
   log("errands");
-  const prompt = errandPrompt(NEW_PER_DAY, recent.flatMap((s) => s.errands.map((e) => e.title)), await projectGoods());
+  const prompt = errandPrompt(NEW_PER_DAY, recent.flatMap((s) => s.errands.map((e) => e.title)), await openProject());
   // a draft is usable when at least half of the errands asked for pass; the bad ones are dropped, not sent
   const { ok, model } = await ask(prompt, (raw) => {
     const { errands, issues } = validate(raw);

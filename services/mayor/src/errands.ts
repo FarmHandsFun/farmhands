@@ -110,7 +110,7 @@ export function toQuest(e: Errand, contentHash: Hex) {
 }
 
 /** What the model is asked, with the goods each profession can actually make. Numbers only, never player text. */
-export function errandPrompt(count: number, recentTitles: string[], projectGoods: string[]): string {
+export function errandPrompt(count: number, recentTitles: string[], project: string): string {
   const goods = PROFS.map((p, k) => `${p}: ${[...START[k]!].map((g) => `${g} (${Number(byKey.get(g)!.energyMilli) / 1000}E)`).join(", ")}`);
   return [
     `Write ${count} errands for today. Each errand is one NPC asking every profession for its own goods, in 1-3 steps.`,
@@ -118,7 +118,7 @@ export function errandPrompt(count: number, recentTitles: string[], projectGoods
     ...goods.map((g) => `- ${g}`),
     `Rules: per profession the goods of one errand total ${ERRAND_MIN_MILLI_E / 1000}-${ERRAND_MAX_MILLI_E / 1000}E (qty × E). "gather" only for raw goods (crops, ores, logs); "deliver" for anything.`,
     `factor ${FACTOR_MIN}-${FACTOR_MAX} (bigger asks may pay up to ${FACTOR_MAX}); durationHours 24-72.`,
-    projectGoods.length ? `The valley is restoring a project that needs ${projectGoods.join(", ")}: one errand may point Keepers toward those goods.` : "",
+    project ? `The valley is restoring ${project}. Name only this project if an errand mentions the restoration; one errand may point Keepers toward its goods.` : "No Restoration Project is open yet: don't mention one.",
     recentTitles.length ? `Recent titles, don't repeat them: ${recentTitles.join("; ")}` : "",
     `JSON only: {"errands":[{"npc":"hesper|dorrit|wren|sage_mallow","title":"...","dialogue":"...","factor":1.0,"durationHours":48,"steps":[{"kind":"deliver","farmer":{"item":"<key>","qty":3},"miner":{"item":"<key>","qty":3},"woodcutter":{"item":"<key>","qty":3}}]}]}`,
   ].filter(Boolean).join("\n");
