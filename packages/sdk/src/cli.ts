@@ -21,6 +21,7 @@ const USAGE = `farmhands <command> [--env prod|staging|local] [--json]
   decode <to> <data> [--value <wei>]  read a transaction back in words; refuses anything that isn't Farmhands
   hint <item> <bid|ask> <price BNB>   neighbouring price levels for a limit order
   quote <item> <buy|sell>          best price on the book and a limit 2% past it (a valid tick)
+  item <id|name>                   name an item, e.g. a GameItems token id in a wallet preview
   contracts                        the pinned Farmhands contract addresses for --env
 
 actions:
@@ -41,8 +42,14 @@ async function main() {
     },
   });
   if (!cmd || o.help) return console.log(USAGE);
-  const env = loadEnv(o.env!);
   const out = (v: unknown, text: string) => console.log(o.json ? JSON.stringify(v, null, 2) : text);
+  if (cmd === "item") {
+    // the catalog is the same on every env, so this works before (and without) a deployment
+    const it = item(args[0] ?? "");
+    // Marks (item 1) are counted in thousandths on chain: a preview's 50000 is 50 Marks
+    return out(it, `${it.id} ${it.name}${it.id === 1 ? " (counted in thousandths: 1000 = 1 Mark)" : ""}`);
+  }
+  const env = loadEnv(o.env!);
 
   switch (cmd) {
     case "contracts":

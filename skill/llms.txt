@@ -16,6 +16,7 @@
 - `farmhands encode <action> ...`: one transaction `{ to, value, data }`
 - `farmhands decode <to> <data> --value <wei>`: a transaction in words; refuses anything outside Farmhands
 - `farmhands quote <item> <buy|sell>`: best Market Row price and a 2% limit
+- `farmhands item <id>`: name a GameItems token id seen in a wallet preview (item 1 is Marks, in thousandths)
 - `farmhands contracts`: the pinned contract addresses
 
 ## Public API (read-only, https://api.farmhands.fun)

@@ -19,7 +19,7 @@ export interface State {
   ember: number; // whole Ember (may be fractional)
   foodLeft: number; // Ember food may still restore today
   workSlots: number;
-  slots: { slot: number; item: number; readyAt: number; yieldMilli: number }[];
+  slots: { slot: number; item: number; readyAt: number; yieldMilli: number; used?: boolean }[]; // used: first cycle spent
   tools: { item: number; durability: number; maxDurability: number }[]; // per profession 1..3
   pack: Record<number, number>; // item => units in the Pack (Marks in milli-Marks)
   packSlots: { used: number; capacity: number };
@@ -135,7 +135,7 @@ export async function readState(env: Env, name: string): Promise<State> {
     ember: Number(emberMilli) / 1000,
     foodLeft: (Number(state.foodDay) === today ? FOOD_CAP - Number(state.foodToday) : FOOD_CAP) / 1000,
     workSlots: Number(state.workSlots),
-    slots: slots.map((s: any, i: number) => ({ slot: i, item: Number(s.item), readyAt: Number(s.readyAt), yieldMilli: Number(s.yieldMilli) })),
+    slots: slots.map((s: any, i: number) => ({ slot: i, item: Number(s.item), readyAt: Number(s.readyAt), yieldMilli: Number(s.yieldMilli), used: Boolean(s.used) })),
     tools: tools.map((t: any) => ({ item: Number(t.item), durability: Number(t.durability), maxDurability: Number(t.maxDurability) })),
     pack,
     packSlots: { used: Number(packSlotsUsed), capacity: Number(capacity) },

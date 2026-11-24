@@ -8,7 +8,7 @@ from the chain over public RPCs and never holds a key, signs or sends. The agent
 farmhands plan wren.ai --from <wallet> [--strategy strategy.json] [--policy policy.json]
 farmhands encode <action> <args...>       # { to, value, data } for one transaction
 farmhands decode <to> <data> --value <wei> # refuses anything outside Farmhands
-farmhands status | quote | hint | contracts
+farmhands status | quote | hint | item | contracts
 ```
 
 - `npm run gen` after a contract or catalog change: ABIs, catalog and the pinned staging/prod addresses

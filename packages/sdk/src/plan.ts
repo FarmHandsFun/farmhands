@@ -60,7 +60,7 @@ const QUEST_LOG = 5;
 
 /** This session's steps from the chain state, in the order they must run. Pure: no network, so it is unit tested
  *  branch by branch. */
-export function draft(s: State, strategy: Strategy = {}): { steps: Draft[]; notes: string[]; emberAfter: number } {
+export function draft(s: State, strategy: Strategy = {}): { steps: Draft[]; notes: string[]; emberAfter: number; nextSessionAt: number } {
   const steps: Draft[] = [];
   const notes: string[] = [];
   const prof = s.profession;
@@ -247,7 +247,17 @@ export function draft(s: State, strategy: Strategy = {}): { steps: Draft[]; note
   if (s.rollsWaiting > 0) notes.push(`${s.rollsWaiting} roll(s) still waiting for their random word: finds come next session.`);
   if (BigInt(s.claimableWei) > 0n) notes.push(`${bnb(s.claimableWei)} of Market Row proceeds wait: encode withdraw (needs its own yes).`);
   if (prof === 1 && have(GOLDEN_SEED) > 0) notes.push("A Golden Seed is in the Pack: encode golden-seed <slot> plants it on an empty slot (a day for a Golden Pumpkin).");
-  return { steps, notes, emberAfter: ember };
+  // come back when the first crop is ready, counting what this plan starts (a slot's very first cycle is 2 minutes,
+  // GameActions.FIRST_CYCLE; event and bonus speed-ups are left out, so this errs late), or when Ember is full
+  const readyAt = new Map(s.slots.filter((x) => x.item !== 0).map((x) => [x.slot, x.readyAt]));
+  for (const op of steps.find((x) => x.action === "work")?.args ?? []) {
+    const [slot, act, crop] = op.split(":");
+    if (!act!.includes("s")) readyAt.delete(Number(slot));
+    else readyAt.set(Number(slot), s.now + (s.slots[Number(slot)]!.used === false ? 120 : itemOf(Number(crop)).cycleSec));
+  }
+  const growing = [...readyAt.values()].filter((t) => t > s.now);
+  const nextSessionAt = Math.min(s.now + Math.ceil(((100 - ember) * 86_400) / 100), ...growing);
+  return { steps, notes, emberAfter: ember, nextSessionAt };
 }
 
 // conservative gas when a step can't be estimated on its own (it depends on an earlier step, or no --from)
@@ -281,8 +291,6 @@ export async function plan(env: Env, name: string, opts: { policy?: string; stra
   if (policy && !opts.from) d.notes.push("A standing approval needs --from (real gas estimates): asking as usual.");
   const prof = s.profession;
   const tool = s.tools[prof - 1]!;
-  const growing = s.slots.filter((x) => x.item !== 0 && x.readyAt > s.now).map((x) => x.readyAt);
-  const emberFullAt = s.now + Math.ceil(((100 - d.emberAfter) * 86_400) / 100);
   return {
     name: s.name,
     id: s.id,
@@ -294,7 +302,7 @@ export async function plan(env: Env, name: string, opts: { policy?: string; stra
     emberAfter: d.emberAfter,
     costWei: cost.toString(),
     notes: d.notes,
-    nextSessionAt: Math.min(emberFullAt, ...growing),
+    nextSessionAt: d.nextSessionAt,
     autoApprovable: auto,
   };
 }
@@ -309,7 +317,7 @@ export function renderPlan(p: Plan): string {
   const next = new Date(p.nextSessionAt * 1000).toISOString().slice(11, 16);
   lines.push(
     "",
-    `Ember after: ${p.emberAfter.toFixed(0)}/100   Cost: ~${bnb(p.costWei)} (gas + rare-drop roll, excess refunded)`,
+    `Ember after: ${p.emberAfter.toFixed(0)}/100   Cost: ~${bnb(p.costWei)} (${p.steps.some((x) => x.value !== "0") ? "gas + rare-drop roll, excess refunded" : "gas"})`,
     ...p.notes.map((n) => `Note: ${n}`),
     `Next session: ~${next} UTC`,
     p.autoApprovable ? "Covered by your standing approval." : "Proceed? (yes / change)",

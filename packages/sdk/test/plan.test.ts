@@ -149,3 +149,9 @@ test("a delivery that needs the harvest waits when the harvest may level up an u
   assert.deepEqual(two.steps.map((x) => x.action), ["deliver", "work", "deliver"]);
 });
 
+test("next session counts the crops this plan starts: a slot's first cycle is 2 minutes, then the crop's own", () => {
+  const fresh = farmer({ slots: farmer().slots.map((x) => ({ ...x, used: false })) });
+  assert.equal(draft(fresh).nextSessionAt, NOW + 120, "the tutorial harvest is right after planting");
+  assert.equal(draft(farmer({ ember: 20, slots: [readySlot(0)].map((x) => ({ ...x, used: true })) })).nextSessionAt, NOW + 14_400, "Wheat: 4 hours");
+  assert.equal(draft(farmer({ ember: 0, slots: [] })).nextSessionAt, NOW + 86_400, "nothing growing: when Ember is full");
+});
