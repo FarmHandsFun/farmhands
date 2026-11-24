@@ -321,7 +321,9 @@ abstract contract DeployBase is CommonBase {
         vm.serializeAddress(k, "ProjectBoard", address(d.projects));
         vm.serializeAddress(k, "QuestBook", address(d.questBook));
         string memory json = vm.serializeAddress(k, "QuestBoard", address(d.quests));
-        vm.writeJson(json, string.concat(vm.projectRoot(), "/deployments/", env, ".json"));
+        string memory dir = string.concat(vm.projectRoot(), "/deployments");
+        vm.createDir(dir, true); // a fresh checkout has no deployments/ yet (local.json is git-ignored)
+        vm.writeJson(json, string.concat(dir, "/", env, ".json"));
     }
 
     function _proxy(address impl, bytes memory init) private returns (address) {
