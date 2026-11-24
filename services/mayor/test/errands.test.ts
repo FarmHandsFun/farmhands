@@ -2,7 +2,7 @@
 // could write, and must never reach the chain.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { check, content, startGoods, toQuest, validate, type Errand } from "../src/errands.ts";
+import { check, content, poolFor, startGoods, toQuest, validate, type Errand } from "../src/errands.ts";
 
 const good: Errand = {
   npc: "hesper", title: "Morning Loaves", dialogue: "The oven is warm and the bins are bare. Could you bring a little something?",
@@ -63,4 +63,12 @@ test("one bad errand doesn't sink the others; duplicates are dropped", () => {
 
 test("the content hash covers the words, so a changed dialogue is a different hash", () => {
   assert.notEqual(content(good, "m", 1).hash, content({ ...good, dialogue: good.dialogue + "!" }, "m", 1).hash);
+});
+
+test("the pool is the Mayor's own errands once it has enough; the profession-blind fallbacks only fill in", () => {
+  const fallback = [11, 12, 13, 14];
+  assert.deepEqual(poolFor([27, 26, 25, 24], fallback), [27, 26, 25, 24]);
+  assert.deepEqual(poolFor([25, 24], fallback), [25, 24, 11, 12, 13, 14]);
+  assert.deepEqual(poolFor([], fallback), fallback, "no errands from the model: the catalog's");
+  assert.equal(poolFor(Array.from({ length: 30 }, (_, i) => 100 + i), fallback).length, 16);
 });

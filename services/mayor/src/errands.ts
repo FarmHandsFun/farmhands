@@ -109,6 +109,13 @@ export function toQuest(e: Errand, contentHash: Hex) {
   return { quest, steps };
 }
 
+/** The day's pool: the Mayor's own errands, newest first. The catalog's fallback errands ask every profession for
+ *  the same good (a Farmer for Plank), so they only fill in while the Mayor has fewer than `min` of its own. */
+export function poolFor(mine: number[], fallback: number[], max = 16, min = 4): number[] {
+  const own = [...new Set(mine)];
+  return (own.length >= min ? own : [...new Set([...own, ...fallback])]).slice(0, max);
+}
+
 /** What the model is asked, with the goods each profession can actually make. Numbers only, never player text. */
 export function errandPrompt(count: number, recentTitles: string[], project: string): string {
   const goods = PROFS.map((p, k) => `${p}: ${[...START[k]!].map((g) => `${g} (${Number(byKey.get(g)!.energyMilli) / 1000}E)`).join(", ")}`);

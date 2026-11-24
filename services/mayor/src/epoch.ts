@@ -13,7 +13,7 @@ import { parseEventLogs, type Hex } from "viem";
 import * as abis from "@farmhands/cli/abis";
 import { itemName, projects, quests as catalogQuests } from "@farmhands/cli/catalog";
 import { connect } from "./chain.ts";
-import { content, errandPrompt, toQuest, validate, type Errand } from "./errands.ts";
+import { content, errandPrompt, poolFor, toQuest, validate, type Errand } from "./errands.ts";
 import { checkEvent, eventContent, eventPrompt, isMonday } from "./events.ts";
 import { checkDecree, decreeContent, decreePrompt, medianRankTarget, PARAMS, type Bounded, type Stats } from "./guard.ts";
 import { chat, extractJson, llmFromEnv } from "./llm.ts";
@@ -127,10 +127,10 @@ if (state.errands.length === 0) {
   }
 }
 
-// ---- 2. the pool: today's errands, then recent days', then the catalog's own, newest first
+// ---- 2. the pool: today's and recent days' errands, newest first; the catalog's only while the Mayor has few
 if (!state.pool) {
   const fallback = catalogQuests.filter((q) => q.kind === "ERRAND").map((q) => q.id as number);
-  const pool = [...new Set([...state.errands, ...recent.flatMap((s) => s.errands)].map((e) => e.questId).concat(fallback))].slice(0, POOL_MAX);
+  const pool = poolFor([...state.errands, ...recent.flatMap((s) => s.errands)].map((e) => e.questId), fallback, POOL_MAX);
   if (DRY) log(`would publish pool for day ${day}: ${pool.join(", ")}`);
   else {
     try {
