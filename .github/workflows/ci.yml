@@ -1,0 +1,145 @@
+# CI only, no deploys (TECHSPEC §17): every push to main and every pull request runs the contract suite, the
+# symbolic proofs, Slither, the TypeScript packages and the end-to-end run. Actions are pinned by commit.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FOUNDRY_VERSION: v1.8.5
+  NODE_VERSION: 24.22.1
+  NPM_VERSION: 11.19.1
+
+jobs:
+  contracts:
+    name: contracts (build, tests 20k fuzz, invariants)
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: packages/contracts
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1.9.2
+        with:
+          version: ${{ env.FOUNDRY_VERSION }}
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: packages/contracts/lib
+          key: contracts-lib-${{ hashFiles('packages/contracts/scripts/deps.sh') }}
+      - run: ./scripts/deps.sh
+      - run: forge build --sizes # fails if a contract passes the 24 KB limit
+      - run: forge test
+        env:
+          FOUNDRY_PROFILE: ci
+
+  halmos:
+    name: contracts (Halmos proofs)
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: packages/contracts
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1.9.2
+        with:
+          version: ${{ env.FOUNDRY_VERSION }}
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: packages/contracts/lib
+          key: contracts-lib-${{ hashFiles('packages/contracts/scripts/deps.sh') }}
+      - run: ./scripts/deps.sh
+      - run: uv tool install halmos==0.3.3
+      - run: halmos --contract GameItemsHalmos
+        env:
+          FOUNDRY_DYNAMIC_TEST_LINKING: "false" # halmos 0.3.3 can't link dynamically
+
+  slither:
+    name: contracts (Slither, fails on any high finding)
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: packages/contracts
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1.9.2
+        with:
+          version: ${{ env.FOUNDRY_VERSION }}
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: packages/contracts/lib
+          key: contracts-lib-${{ hashFiles('packages/contracts/scripts/deps.sh') }}
+      - run: ./scripts/deps.sh
+      - run: uv tool install slither-analyzer==0.11.6
+      - run: slither . --fail-high # triaged exclusions: slither.config.json and README
+
+  packages:
+    name: TypeScript (generated files, CLI tests + SK-8 lint, types)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1.9.2
+        with:
+          version: ${{ env.FOUNDRY_VERSION }}
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: packages/contracts/lib
+          key: contracts-lib-${{ hashFiles('packages/contracts/scripts/deps.sh') }}
+      - run: npm install -g npm@${{ env.NPM_VERSION }}
+      - run: npm ci
+      - run: ./scripts/deps.sh && forge build
+        working-directory: packages/contracts
+      # generated files are committed: regenerating them must change nothing
+      - run: node packages/catalog/generate.mts && npm run gen --workspace @farmhands/cli
+      - run: git diff --exit-code -- packages/catalog/out packages/sdk/src/generated
+      - run: npm test --workspace @farmhands/cli
+      - run: npm run check-types --workspace @farmhands/cli
+      - run: npm run check-types --workspace @farmhands/indexer
+
+  e2e:
+    name: end to end (anvil, seed, indexer, CLI sessions)
+    needs: [contracts, packages]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1.9.2
+        with:
+          version: ${{ env.FOUNDRY_VERSION }}
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: packages/contracts/lib
+          key: contracts-lib-${{ hashFiles('packages/contracts/scripts/deps.sh') }}
+      - run: npm install -g npm@${{ env.NPM_VERSION }}
+      - run: npm ci
+      - run: ./scripts/deps.sh && forge build
+        working-directory: packages/contracts
+      - run: npm run e2e --workspace @farmhands/indexer

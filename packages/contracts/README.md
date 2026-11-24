@@ -17,9 +17,18 @@ More contracts (`CharacterRegistry`, `EconomyConfig`, `GameActions`, `QuestBoard
 
 ## Develop
 ```bash
-./scripts/deps.sh        # fetch pinned dependencies into lib/
+./scripts/deps.sh        # fetch pinned dependencies into lib/ (each tag checked against its pinned commit)
 forge build --sizes
-forge test               # unit, fuzz (10k runs), stateful invariants
-forge coverage --ir-minimum --report summary
-slither . --filter-paths "lib|test"
+forge test               # unit, fuzz (10k runs; 20k in CI), stateful invariants
+FOUNDRY_DYNAMIC_TEST_LINKING=false halmos --contract GameItemsHalmos
+slither . --fail-high    # settings in slither.config.json
 ```
+
+## Slither: triaged detectors
+CI fails on any high finding except these three, each read line by line in the pre-mainnet audits:
+
+| Detector | Why it is not a bug here |
+|---|---|
+| `weak-prng` | Notice Board orders, errand offers and Pim's cart use hash-based picks on purpose: guessing them only tells a Keeper which order comes next. Rare drops use VRF. |
+| `uninitialized-state` | `ItemRegistry._drops` and `Drops._pending` are mappings that start empty and are filled by their own functions. |
+| `arbitrary-send-eth` | `Drops.onCollect` refunds unspent BNB to the Keeper who sent it, last, behind `nonReentrant`. |
