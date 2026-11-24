@@ -25,8 +25,8 @@ contract GameActionsTest is GameFixture {
         GameActions.Tool memory t = game.toolOf(a, FARMER);
         assertEq(t.item, COPPER_HOE);
         assertEq(t.durability, 100);
-        assertEq(items.balanceOf(alice, BREAD), 3);
-        assertEq(items.balanceOf(alice, MARKS), 50_000, "50 Marks in milli-Marks");
+        assertEq(items.inventoryOf(alice, BREAD), 3);
+        assertEq(items.inventoryOf(alice, MARKS), 50_000, "50 Marks in milli-Marks");
         assertEq(game.toolOf(a, MINER).item, 0, "only the profession's own tool");
     }
 
@@ -52,7 +52,7 @@ contract GameActionsTest is GameFixture {
 
         vm.warp(block.timestamp + 120);
         _collectAll(alice, 6);
-        assertEq(items.balanceOf(alice, WHEAT), 12);
+        assertEq(items.inventoryOf(alice, WHEAT), 12);
         assertEq(game.gatherCount(a, WHEAT), 12);
         assertEq(game.carryMilli(a, WHEAT), 570, "fractions carry over, nothing is lost");
 
@@ -60,10 +60,10 @@ contract GameActionsTest is GameFixture {
         workshop.craft(R_FLOUR, 1);
         game.eat(BREAD, 1);
         vm.stopPrank();
-        assertEq(items.balanceOf(alice, FLOUR), 1);
+        assertEq(items.inventoryOf(alice, FLOUR), 1);
         assertEq(workshop.craftCount(a, R_FLOUR), 1);
         assertEq(game.mealsEaten(a, BREAD), 1);
-        assertEq(items.balanceOf(alice, BREAD), 2);
+        assertEq(items.inventoryOf(alice, BREAD), 2);
         assertEq(chars.character(a).farmXp, 39_600 + 1_000, "processing XP = Ember, no Hearth twice");
     }
 
@@ -116,7 +116,7 @@ contract GameActionsTest is GameFixture {
         _give(alice, STONE, 99 * 17); // 17 full stacks > 16 Pack slots
         vm.warp(block.timestamp + 120);
         _collectAll(alice, 1); // incoming items are never refused
-        assertEq(items.balanceOf(alice, WHEAT), 2);
+        assertEq(items.inventoryOf(alice, WHEAT), 2);
         vm.prank(alice);
         vm.expectRevert(GameActions.PackOverloaded.selector);
         game.work(_op(1, 2, WHEAT));
@@ -200,7 +200,7 @@ contract GameActionsTest is GameFixture {
         uint64 before = chars.character(a).farmXp;
         vm.prank(alice);
         workshop.craft(R_BREAD, 1);
-        assertEq(items.balanceOf(alice, BREAD), 4);
+        assertEq(items.inventoryOf(alice, BREAD), 4);
         assertEq(chars.character(a).farmXp - before, 21_000 / 5, "0.2 x E of the output");
         assertEq(chars.character(a).profXp[0], 0);
     }
@@ -219,7 +219,7 @@ contract GameActionsTest is GameFixture {
         _give(alice, WHEAT, 30);
         vm.prank(alice);
         workshop.craft(R_FLOUR, 10);
-        assertEq(items.balanceOf(alice, FLOUR), 11, "+10% water power");
+        assertEq(items.inventoryOf(alice, FLOUR), 11, "+10% water power");
         vm.prank(alice);
         vm.expectRevert();
         game.unlockEffect(1);
@@ -236,7 +236,7 @@ contract GameActionsTest is GameFixture {
         vm.prank(alice);
         game.eat(BREAD, 10);
         assertEq(game.emberOf(a), 100_000, "Ember is full: 36 Ember used of the 45 daily cap");
-        assertEq(items.balanceOf(alice, BREAD), 13 - 3, "3 breads (14.7 each), not 10");
+        assertEq(items.inventoryOf(alice, BREAD), 13 - 3, "3 breads (14.7 each), not 10");
         vm.prank(alice);
         vm.expectRevert(GameActions.NothingToRestore.selector);
         game.eat(BREAD, 1);
@@ -253,7 +253,7 @@ contract GameActionsTest is GameFixture {
         game.equip(IRON_HOE);
         GameActions.Tool memory t = game.toolOf(a, FARMER);
         assertEq(t.item, IRON_HOE);
-        assertEq(items.balanceOf(alice, IRON_HOE), 0, "the tool item is burned into the slot");
+        assertEq(items.inventoryOf(alice, IRON_HOE), 0, "the tool item is burned into the slot");
 
         _give(alice, REPAIR_KIT, 2);
         vm.prank(alice);
@@ -261,7 +261,7 @@ contract GameActionsTest is GameFixture {
         t = game.toolOf(a, FARMER);
         assertEq(t.maxDurability, t.durability, "already full: capped at the worn maximum");
         assertEq(uint256(t.maxDurability), uint256(150) * 9 / 10);
-        assertEq(items.balanceOf(alice, MARKS), 50_000 - 8_000, "repair fee");
+        assertEq(items.inventoryOf(alice, MARKS), 50_000 - 8_000, "repair fee");
         vm.prank(alice);
         vm.expectRevert(abi.encodeWithSelector(GameActions.NotATool.selector, BREAD));
         game.equip(BREAD);
@@ -276,7 +276,7 @@ contract GameActionsTest is GameFixture {
         workshop.discard(MARKS, 1);
         vm.prank(alice);
         workshop.discard(BREAD, 3);
-        assertEq(items.balanceOf(alice, BREAD), 0);
+        assertEq(items.inventoryOf(alice, BREAD), 0);
     }
 
     // ------------------------------------------------------------------ Golden Seed
@@ -292,11 +292,11 @@ contract GameActionsTest is GameFixture {
         game.plantGoldenSeed(0);
         vm.warp(block.timestamp + 1 days);
         _collectAll(alice, 1);
-        assertEq(items.balanceOf(alice, GOLDEN_PUMPKIN), 1);
+        assertEq(items.inventoryOf(alice, GOLDEN_PUMPKIN), 1);
         vm.prank(alice);
         game.work(_op(0, 2, WHEAT));
         assertEq(game.slotOf(a, 0).readyAt, block.timestamp + 14_400, "no second 2-minute first cycle");
-        assertEq(items.balanceOf(alice, GOLDEN_SEED), 0);
+        assertEq(items.inventoryOf(alice, GOLDEN_SEED), 0);
         assertGt(b, a);
     }
 

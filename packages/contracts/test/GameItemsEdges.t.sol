@@ -3,8 +3,7 @@ pragma solidity 0.8.30;
 
 import {GameItemsBase} from "./GameItemsBase.sol";
 import {GameItems} from "../src/GameItems.sol";
-import {IERC1155} from "@openzeppelin/contracts/token/ERC1155/IERC1155.sol";
-import {IERC1155MetadataURI} from "@openzeppelin/contracts/token/ERC1155/extensions/IERC1155MetadataURI.sol";
+import {Vm} from "forge-std/Vm.sol";
 
 /// @dev A trader that refuses BNB, to prove a failed withdrawal reverts without losing the balance.
 contract RejectingTrader {
@@ -34,34 +33,30 @@ contract RejectingTrader {
 contract GameItemsEdgesTest is GameItemsBase {
     function test_constructorRejectsBadConfig() public {
         vm.expectRevert(GameItems.FeeAboveCap.selector);
-        new GameItems(admin, guardian, chars, reg, cfg, feeTo, 251, "");
+        new GameItems(admin, guardian, chars, reg, cfg, feeTo, 251);
         vm.expectRevert(GameItems.ZeroAddress.selector);
-        new GameItems(admin, guardian, chars, reg, cfg, address(0), 250, "");
+        new GameItems(admin, guardian, chars, reg, cfg, address(0), 250);
     }
 
-    function test_erc1155Views() public {
-        address[] memory accts = new address[](2);
-        uint256[] memory ids = new uint256[](2);
-        accts[0] = alice;
-        accts[1] = bob;
-        ids[0] = ORE;
-        ids[1] = MARKS;
-        uint256[] memory bals = gi.balanceOfBatch(accts, ids);
-        assertEq(bals[0], 5_000);
-        assertEq(bals[1], 1_000_000);
-        vm.expectRevert(GameItems.BadQty.selector);
-        gi.balanceOfBatch(accts, new uint256[](1));
-
-        assertTrue(gi.supportsInterface(type(IERC1155).interfaceId));
-        assertTrue(gi.supportsInterface(type(IERC1155MetadataURI).interfaceId));
-        assertFalse(gi.supportsInterface(0xdeadbeef));
-        assertEq(gi.uri(ORE), "https://api.farmhands.fun/meta/{id}.json");
-        vm.prank(admin);
-        gi.setURI("ipfs://x/{id}.json");
-        assertEq(gi.uri(ORE), "ipfs://x/{id}.json");
+    /// Every change is one InventoryChanged event, and nothing a wallet reads as a token transfer.
+    function test_inventoryEvents() public {
+        assertEq(gi.inventoryOf(alice, ORE), 5_000);
+        assertEq(gi.inventoryOf(alice, MARKS), 1_000_000);
+        vm.recordLogs();
+        gi.mint(alice, ORE, 3);
+        gi.burn(alice, ORE, 2);
         vm.prank(alice);
-        vm.expectRevert();
-        gi.setURI("evil");
+        gi.placeLimit(ORE, false, 1e12, 1, false, 0, 0); // escrow move (Pack -> this contract) and the listing fee
+        Vm.Log[] memory logs = vm.getRecordedLogs();
+        bytes32 changed = keccak256("InventoryChanged(address,address,address,uint16,uint256)");
+        bytes32 transferSingle = keccak256("TransferSingle(address,address,address,uint256,uint256)");
+        uint256 n;
+        for (uint256 i; i < logs.length; ++i) {
+            assertTrue(logs[i].topics[0] != transferSingle, "no ERC-1155 events");
+            if (logs[i].topics[0] == changed) ++n;
+        }
+        assertEq(n, 4, "mint, burn, escrow, listing fee");
+        assertEq(gi.inventoryOf(alice, ORE), 5_000);
     }
 
     function test_burnBatchAndStorageErrors() public {

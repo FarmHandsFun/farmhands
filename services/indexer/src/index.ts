@@ -172,9 +172,8 @@ ponder.on("CharacterRegistry:BadgeAwarded", async ({ event, context }) => {
 
 // ------------------------------------------------------------------ items, supply, market
 
-ponder.on("GameItems:TransferSingle", async ({ event, context }) => {
-  const { operator, from, to, id, value } = event.args;
-  const item = Number(id);
+ponder.on("GameItems:InventoryChanged", async ({ event, context }) => {
+  const { by: operator, from, to, item, amount: value } = event.args;
   if (from === zeroAddress || to === zeroAddress) {
     const mint = from === zeroAddress;
     await context.db

@@ -62,7 +62,7 @@ contract DropsTest is GameFixture {
         vm.expectEmit(address(drops));
         emit Drops.RollSkipped(a, 6, 0);
         _collect(0);
-        assertEq(items.balanceOf(alice, WHEAT), 12);
+        assertEq(items.inventoryOf(alice, WHEAT), 12);
         assertEq(drops.pending(a)[0].collects, 0);
         vm.prank(alice);
         vm.expectRevert(GameActions.UnexpectedValue.selector);
@@ -76,7 +76,7 @@ contract DropsTest is GameFixture {
         assertFalse(chars.hasBadge(a, FIRST_RARE_BADGE));
         vm.prank(bob); // anyone may settle; drops go to the owner
         drops.settle(a);
-        assertGe(items.balanceOf(alice, GOLDEN_SEED), 1);
+        assertGe(items.inventoryOf(alice, GOLDEN_SEED), 1);
         assertTrue(chars.hasBadge(a, FIRST_RARE_BADGE), "Lucky Find");
         assertEq(drops.pending(a)[0].collects, 0, "settled once");
         drops.settle(a); // no-op
@@ -141,7 +141,7 @@ contract DropsTest is GameFixture {
             }
             t += 1 days;
             vm.warp(t);
-            uint256 wheat = items.balanceOf(alice, WHEAT); // empty the Pack so it never caps the harvest
+            uint256 wheat = items.inventoryOf(alice, WHEAT); // empty the Pack so it never caps the harvest
             vm.prank(admin);
             items.burn(alice, WHEAT, wheat);
             vm.recordLogs();
@@ -216,7 +216,7 @@ contract DropsTest is GameFixture {
         drops.setRouter(next);
         _fulfill(1, _wordHitting(0, 5_000)); // the old router gets the answer
         drops.settle(a);
-        assertGe(items.balanceOf(alice, GOLDEN_SEED), 1);
+        assertGe(items.inventoryOf(alice, GOLDEN_SEED), 1);
         assertEq(address(drops.pending(a)[0].router), address(0));
         assertTrue(address(old) != address(next));
     }

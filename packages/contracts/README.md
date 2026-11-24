@@ -13,7 +13,10 @@ More contracts (`CharacterRegistry`, `EconomyConfig`, `GameActions`, `QuestBoard
 - `FEE_ADMIN_ROLE` (timelock): set the market fee, never above the immutable 2.5% cap, and the fee recipient.
 - `GUARDIAN_ROLE`: pause **new** orders in an emergency. `cancel` and `withdraw` always work.
 - `MINTER_ROLE` (game contracts): mint and burn items for game actions. Cannot touch market escrow.
-- Item transfers and approvals are disabled for everyone. Items move only through game actions and the market.
+- Items and Marks are each farmhand's inventory in `GameItems`, not wallet tokens (no ERC-1155 interface): they
+  cannot be sent between wallets and have no approvals. They change only through game actions (`MINTER_ROLE`) and
+  Market Row trades for BNB, and every change emits `InventoryChanged(by, from, to, item, amount)`. Granting
+  `MINTER_ROLE` to a new game contract goes through the 48h timelock.
 
 ## Develop
 ```bash

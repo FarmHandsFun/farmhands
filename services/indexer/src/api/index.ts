@@ -387,16 +387,4 @@ app.get("/api/farmhand/:name/activity", async (c) => {
   return c.json(json(rows), 200, cache(10));
 });
 
-/** ERC-1155 metadata (GameItems.uri). */
-app.get("/meta/:file", async (c) => {
-  const id = Number(c.req.param("file").replace(/\.json$/, ""));
-  const info = itemInfo.get(id);
-  if (!info) return c.json({ error: "unknown item" }, 404);
-  return c.json(
-    json({ name: info.name, description: `Farmhands item: ${info.name}`, properties: { key: info.key, class: info.cls, energy: Number(info.energyMilli) / 1000 } }),
-    200,
-    cache(3600),
-  );
-});
-
 export default app;

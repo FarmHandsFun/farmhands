@@ -38,7 +38,7 @@ abstract contract GameItemsBase is Test {
 
         chars = new MockCharacters();
         cfg = new MockMarketConfig();
-        gi = new GameItems(admin, guardian, chars, reg, cfg, feeTo, 250, "https://api.farmhands.fun/meta/{id}.json");
+        gi = new GameItems(admin, guardian, chars, reg, cfg, feeTo, 250);
         bytes32 minter = gi.MINTER_ROLE();
         vm.prank(admin);
         gi.grantRole(minter, address(this));

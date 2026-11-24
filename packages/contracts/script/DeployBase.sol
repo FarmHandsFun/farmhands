@@ -50,7 +50,6 @@ abstract contract DeployBase is CommonBase {
         IVRFV2PlusWrapper vrfWrapper;
         address feeRecipient;
         uint16 feeBps;
-        string uri;
         uint32 eventLength; // 7 days in production, shorter on staging
         uint256 minOrderValue;
         uint256 timelockDelay; // 48h
@@ -114,7 +113,7 @@ abstract contract DeployBase is CommonBase {
         for (uint256 i; i < events.length; ++i) {
             d.cfg.addEvent(events[i]);
         }
-        d.items = new GameItems(p.owner, p.owner, d.chars, d.reg, d.cfg, p.feeRecipient, p.feeBps, p.uri);
+        d.items = new GameItems(p.owner, p.owner, d.chars, d.reg, d.cfg, p.feeRecipient, p.feeBps);
     }
 
     function _drops(Deployed memory d, Params memory p, IGameItems gi, string memory json) private {

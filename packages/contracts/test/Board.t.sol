@@ -47,10 +47,10 @@ contract BoardTest is GameFixture {
         assertEq(b[2].item, 0, "the next one comes in 4.8h");
 
         _give(alice, WHEAT, 2);
-        uint256 marks = items.balanceOf(alice, MARKS);
+        uint256 marks = items.inventoryOf(alice, MARKS);
         vm.prank(alice);
         board.deliver(0, WHEAT, 2);
-        assertEq(items.balanceOf(alice, MARKS) - marks, 6_000 * 15_000 / 10_000, "2 x 3E x m 1.5 (no demand yet)");
+        assertEq(items.inventoryOf(alice, MARKS) - marks, 6_000 * 15_000 / 10_000, "2 x 3E x m 1.5 (no demand yet)");
         assertEq(board.ordersDelivered(a), 1);
         assertEq(chars.character(a).farmXp, 3_000, "0.5 x E");
         assertEq(board.boardOf(a)[0].item, 0, "slot is empty until the next refill");
@@ -110,10 +110,10 @@ contract BoardTest is GameFixture {
     }
 
     function test_rerollCostsTheFeeAndSkipsBulkAndEvent() public {
-        uint256 marks = items.balanceOf(alice, MARKS);
+        uint256 marks = items.inventoryOf(alice, MARKS);
         vm.prank(alice);
         board.reroll(1);
-        assertEq(marks - items.balanceOf(alice, MARKS), 15_000);
+        assertEq(marks - items.inventoryOf(alice, MARKS), 15_000);
         vm.startPrank(alice);
         vm.expectRevert(abi.encodeWithSelector(Board.CannotReroll.selector, 2));
         board.reroll(2); // empty
@@ -145,16 +145,16 @@ contract BoardTest is GameFixture {
         assertGt(o.item, 0, "two event orders while the event runs");
         uint256 e = uint256(reg.item(o.item).energyMilli) * o.qty;
         assertApproxEqAbs(e, 20_000, reg.item(o.item).energyMilli, "about 20E");
-        uint256 marks = items.balanceOf(alice, MARKS);
+        uint256 marks = items.inventoryOf(alice, MARKS);
         _deliver(alice, 7);
-        assertEq(items.balanceOf(alice, TICKET_RAINY), e / 1000, "one ticket per E");
-        assertEq(items.balanceOf(alice, MARKS), marks, "event orders pay tickets, not Marks");
+        assertEq(items.inventoryOf(alice, TICKET_RAINY), e / 1000, "one ticket per E");
+        assertEq(items.inventoryOf(alice, MARKS), marks, "event orders pay tickets, not Marks");
 
         _give(alice, TICKET_RAINY, 60 - e / 1000);
         vm.prank(alice);
         shop.eventShopBuy();
-        assertEq(items.balanceOf(alice, RAIN_BARREL), 1, "60 tickets: one Rain Barrel");
-        assertEq(items.balanceOf(alice, TICKET_RAINY), 0);
+        assertEq(items.inventoryOf(alice, RAIN_BARREL), 1, "60 tickets: one Rain Barrel");
+        assertEq(items.inventoryOf(alice, TICKET_RAINY), 0);
         _warp(7 days);
         assertEq(board.boardOf(a)[8].item, 0, "event orders lapse with the event");
         _give(alice, TICKET_RAINY, 60);
@@ -190,10 +190,10 @@ contract BoardTest is GameFixture {
     // ------------------------------------------------------------------ Shop
 
     function test_npcShopCeilingAndCollectorFloorCap() public {
-        uint256 marks = items.balanceOf(alice, MARKS);
+        uint256 marks = items.inventoryOf(alice, MARKS);
         vm.prank(alice);
         shop.npcBuy(WHEAT, 2);
-        assertEq(marks - items.balanceOf(alice, MARKS), 2 * 3_000 * 2, "c = 2.0 x E");
+        assertEq(marks - items.inventoryOf(alice, MARKS), 2 * 3_000 * 2, "c = 2.0 x E");
         vm.prank(alice);
         vm.expectRevert(abi.encodeWithSelector(Shop.NotSoldHere.selector, BREAD));
         shop.npcBuy(BREAD, 1);
@@ -214,10 +214,10 @@ contract BoardTest is GameFixture {
         uint16[3] memory offer = shop.pimOffer();
         assertTrue(offer[0] != offer[1] && offer[1] != offer[2] && offer[0] != offer[2]);
         _give(alice, MARKS, 1_000_000);
-        uint256 marks = items.balanceOf(alice, MARKS);
+        uint256 marks = items.inventoryOf(alice, MARKS);
         vm.prank(alice);
         shop.pimBuy(offer[0]);
-        assertEq(marks - items.balanceOf(alice, MARKS), uint256(reg.item(offer[0]).energyMilli) * 25 / 10);
+        assertEq(marks - items.inventoryOf(alice, MARKS), uint256(reg.item(offer[0]).energyMilli) * 25 / 10);
         vm.prank(alice);
         vm.expectRevert(abi.encodeWithSelector(Shop.NotOffered.selector, offer[0]));
         shop.pimBuy(offer[0]);

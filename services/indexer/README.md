@@ -46,7 +46,7 @@ every endpoint (`scripts/e2e-check.mjs`), including that no response ever carrie
 - Valley: `/api/projects`, `/api/chronicle`, `/api/decrees`, `/api/stats/daily`
 - Transparency (layer C): `/api/supply`, `/api/timelock`, `/api/governance` (role holders, upgrades, pauses, Guard
   switches), `/api/mayor` (the AI's quests, errand pools and decrees)
-- `/meta/:id.json` (ERC-1155 metadata), `/ready` and `/status` (Ponder built-ins)
+- `/ready` and `/status` (Ponder built-ins)
 
 Every event the contracts emit is indexed except `GameItems.Withdrawn` (BNB, red line #9), `Homestead.Stored`
 (same data as `GameItems.Stashed`) and slot/tool events (`Started` is only used for activity; slots, tools and

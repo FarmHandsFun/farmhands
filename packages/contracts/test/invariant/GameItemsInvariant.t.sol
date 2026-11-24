@@ -192,7 +192,7 @@ contract GameItemsInvariantTest is GameItemsBase {
         for (uint256 k; k < 2; ++k) {
             uint256 sum = gi.packOf(address(gi), items[k]);
             for (uint256 i; i < actors.length; ++i) {
-                sum += gi.balanceOf(actors[i], items[k]);
+                sum += gi.inventoryOf(actors[i], items[k]);
             }
             assertEq(sum, gi.totalSupply(items[k]), "supply");
         }

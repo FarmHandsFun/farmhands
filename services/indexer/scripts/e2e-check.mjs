@@ -56,7 +56,6 @@ check(["claimed", "rare_find", "badge"].every((k) => kinds.has(k)), "chronicle: 
 check((await get("/api/decrees")).body.some((d) => d.applied === false), "decrees: the shadow proposal");
 check((await get("/api/projects")).body.bundles.length >= 1, "projects: the open bundle");
 check((await get("/api/neighborhood/0")).body.length === 2, "neighborhood 0: two farmhands");
-check((await get("/meta/49.json")).body.name === "Bread", "item metadata");
 check((await fetch(B + "/ready")).status === 200, "/ready for Uptime Kuma");
 
 // ---- full coverage: governance, the Mayor, daily economy, catalog sync, recipes, story quests, activity

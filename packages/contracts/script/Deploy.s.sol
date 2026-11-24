@@ -11,7 +11,7 @@ import {IVRFV2PlusWrapper} from "../src/RandomnessRouter.sol";
 ///
 ///   forge script script/Deploy.s.sol --rpc-url bsc --account farmhands-deployer --broadcast --verify
 ///
-/// Env: MAYOR and DEPLOY_ENV (staging | prod, names deployments/<env>.json) required; optional FEE_RECIPIENT (owner), FEE_BPS (250), URI, EVENT_LENGTH (7 days),
+/// Env: MAYOR and DEPLOY_ENV (staging | prod, names deployments/<env>.json) required; optional FEE_RECIPIENT (owner), FEE_BPS (250), EVENT_LENGTH (7 days),
 ///      MIN_ORDER_VALUE (1e12 wei), TIMELOCK_DELAY (48h), AGENT_ID and VRF_WRAPPER (BNB Chain defaults).
 contract Deploy is Script, DeployBase {
     function run() external returns (Deployed memory d) {
@@ -23,7 +23,6 @@ contract Deploy is Script, DeployBase {
             vrfWrapper: IVRFV2PlusWrapper(vm.envOr("VRF_WRAPPER", address(0x471506e6ADED0b9811D05B8cAc8Db25eE839Ac94))),
             feeRecipient: vm.envOr("FEE_RECIPIENT", msg.sender),
             feeBps: uint16(vm.envOr("FEE_BPS", uint256(250))),
-            uri: vm.envOr("URI", string("https://api.farmhands.fun/meta/{id}.json")),
             eventLength: uint32(vm.envOr("EVENT_LENGTH", uint256(7 days))),
             minOrderValue: vm.envOr("MIN_ORDER_VALUE", uint256(1e12)),
             timelockDelay: vm.envOr("TIMELOCK_DELAY", uint256(48 hours))

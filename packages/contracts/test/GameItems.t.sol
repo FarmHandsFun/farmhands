@@ -5,16 +5,23 @@ import {GameItemsBase} from "./GameItemsBase.sol";
 import {GameItems} from "../src/GameItems.sol";
 
 contract GameItemsTokenTest is GameItemsBase {
-    function test_transfersAndApprovalsAlwaysRevert() public {
-        vm.startPrank(alice);
-        vm.expectRevert(GameItems.TransfersDisabled.selector);
-        gi.safeTransferFrom(alice, bob, ORE, 1, "");
-        vm.expectRevert(GameItems.TransfersDisabled.selector);
-        gi.safeBatchTransferFrom(alice, bob, new uint256[](1), new uint256[](1), "");
-        vm.expectRevert(GameItems.TransfersDisabled.selector);
-        gi.setApprovalForAll(bob, true);
-        vm.stopPrank();
-        assertFalse(gi.isApprovedForAll(alice, bob));
+    /// Items are game records, not wallet tokens: no transfer, approval or ERC-1155 entry point exists at all.
+    function test_noTransfersOrApprovals() public {
+        bytes[4] memory calls = [
+            abi.encodeWithSignature("safeTransferFrom(address,address,uint256,uint256,bytes)", alice, bob, ORE, 1, ""),
+            abi.encodeWithSignature(
+                "safeBatchTransferFrom(address,address,uint256[],uint256[],bytes)", alice, bob, new uint256[](1), new uint256[](1), ""
+            ),
+            abi.encodeWithSignature("setApprovalForAll(address,bool)", bob, true),
+            abi.encodeWithSignature("balanceOf(address,uint256)", alice, ORE)
+        ];
+        for (uint256 i; i < calls.length; ++i) {
+            vm.prank(alice);
+            (bool ok,) = address(gi).call(calls[i]);
+            assertFalse(ok, "no ERC-1155 entry point");
+        }
+        assertFalse(gi.supportsInterface(0xd9b67a26), "not ERC-1155");
+        assertFalse(gi.supportsInterface(0x0e89341c), "no ERC-1155 metadata");
     }
 
     function test_onlyMinterCanMintAndBurn() public {
@@ -49,7 +56,7 @@ contract GameItemsTokenTest is GameItemsBase {
         gi.stash(d, ORE, 100);
         assertEq(gi.packOf(d, ORE), 50);
         assertEq(gi.storedOf(d, ORE), 100);
-        assertEq(gi.balanceOf(d, ORE), 150);
+        assertEq(gi.inventoryOf(d, ORE), 150);
         assertEq(gi.slotsUsed(d), 1);
         gi.unstash(d, ORE, 100);
         assertEq(gi.slotsUsed(d), 2);

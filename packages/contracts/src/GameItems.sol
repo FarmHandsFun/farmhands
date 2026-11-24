@@ -3,21 +3,20 @@ pragma solidity 0.8.30;
 
 import {AccessControl} from "@openzeppelin/contracts/access/AccessControl.sol";
 import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
-import {IERC1155} from "@openzeppelin/contracts/token/ERC1155/IERC1155.sol";
-import {IERC1155MetadataURI} from "@openzeppelin/contracts/token/ERC1155/extensions/IERC1155MetadataURI.sol";
-import {IERC165} from "@openzeppelin/contracts/utils/introspection/IERC165.sol";
 import {IItemRegistry} from "./interfaces/IItemRegistry.sol";
 import {ICharacterRegistry} from "./interfaces/ICharacterRegistry.sol";
 import {IMarketConfig} from "./interfaces/IMarketConfig.sol";
 
 /// @title GameItems
-/// @notice Holds every item, Marks, and all Market Row funds (TECHSPEC §6). Immutable: no proxy, no upgrade.
-/// @dev Items only move through game contracts (MINTER_ROLE) and the order book below. Direct transfers and
-///      approvals always revert, so there is no approval to phish and no way around the market fee.
+/// @notice Holds every farmhand's inventory (items and Marks) and all Market Row funds (TECHSPEC §6). Immutable: no
+///         proxy, no upgrade.
+/// @dev Items are game records, not wallet tokens: they cannot be sent between wallets, only earned and used through
+///      game contracts (MINTER_ROLE) and traded for BNB on the order book below. There are no transfers or approvals
+///      to phish. Every change emits InventoryChanged.
 ///      Escrowed asks are held as this contract's own pack balance; escrowed bids as native BNB.
 ///      Invariants (see test/invariant): address(this).balance == bidEscrowTotal + claimableTotal + feeAccrued,
 ///      and pack[this][id] == Σ remaining qty of resting asks for id.
-contract GameItems is AccessControl, ReentrancyGuard, IERC1155, IERC1155MetadataURI {
+contract GameItems is AccessControl, ReentrancyGuard {
     // ------------------------------------------------------------------ roles & constants
     bytes32 public constant MINTER_ROLE = keccak256("MINTER_ROLE");
     bytes32 public constant GUARDIAN_ROLE = keccak256("GUARDIAN_ROLE");
@@ -38,7 +37,6 @@ contract GameItems is AccessControl, ReentrancyGuard, IERC1155, IERC1155Metadata
     mapping(address => mapping(uint256 => uint256)) private _stored;
     mapping(address => uint256) public slotsUsed;
     mapping(uint256 => uint256) public totalSupply;
-    string private _uri;
 
     struct ItemMeta {
         uint16 stack;
@@ -102,8 +100,10 @@ contract GameItems is AccessControl, ReentrancyGuard, IERC1155, IERC1155Metadata
     event FeeRecipientChanged(address recipient);
     event NewOrdersPaused(bool paused);
     event Stashed(address indexed owner, uint256 indexed id, int256 delta); // + into storage, − out
+    /// @notice Every inventory change. from == 0: earned (minted by `by`, a game contract); to == 0: used up (burned);
+    ///         otherwise moved between a Pack and the Market Row escrow (this contract) by `by`, the trader.
+    event InventoryChanged(address indexed by, address indexed from, address indexed to, uint16 item, uint256 amount);
 
-    error TransfersDisabled();
     error NotTrader();
     error NotTradable(uint16 item);
     error Paused();
@@ -135,8 +135,7 @@ contract GameItems is AccessControl, ReentrancyGuard, IERC1155, IERC1155Metadata
         IItemRegistry items_,
         IMarketConfig config_,
         address feeRecipient_,
-        uint16 feeBps_,
-        string memory uri_
+        uint16 feeBps_
     ) {
         if (feeBps_ > FEE_CAP_BPS) revert FeeAboveCap();
         if (feeRecipient_ == address(0)) revert ZeroAddress();
@@ -148,22 +147,13 @@ contract GameItems is AccessControl, ReentrancyGuard, IERC1155, IERC1155Metadata
         config = config_;
         feeRecipient = feeRecipient_;
         feeBps = feeBps_;
-        _uri = uri_;
     }
 
-    // ================================================================== ERC-1155 surface (read-only)
+    // ================================================================== inventory (read-only)
 
     /// @notice Pack + storage. Items escrowed in resting asks belong to this contract until the order ends.
-    function balanceOf(address account, uint256 id) public view returns (uint256) {
+    function inventoryOf(address account, uint256 id) external view returns (uint256) {
         return _pack[account][id] + _stored[account][id];
-    }
-
-    function balanceOfBatch(address[] calldata accounts, uint256[] calldata ids) external view returns (uint256[] memory out) {
-        if (accounts.length != ids.length) revert BadQty();
-        out = new uint256[](accounts.length);
-        for (uint256 i; i < accounts.length; ++i) {
-            out[i] = balanceOf(accounts[i], ids[i]);
-        }
     }
 
     function packOf(address account, uint256 id) external view returns (uint256) {
@@ -174,30 +164,6 @@ contract GameItems is AccessControl, ReentrancyGuard, IERC1155, IERC1155Metadata
         return _stored[account][id];
     }
 
-    function setApprovalForAll(address, bool) external pure {
-        revert TransfersDisabled();
-    }
-
-    function isApprovedForAll(address, address) external pure returns (bool) {
-        return false;
-    }
-
-    function safeTransferFrom(address, address, uint256, uint256, bytes calldata) external pure {
-        revert TransfersDisabled();
-    }
-
-    function safeBatchTransferFrom(address, address, uint256[] calldata, uint256[] calldata, bytes calldata) external pure {
-        revert TransfersDisabled();
-    }
-
-    function uri(uint256) external view returns (string memory) {
-        return _uri;
-    }
-
-    function supportsInterface(bytes4 id) public view override(AccessControl, IERC165) returns (bool) {
-        return id == type(IERC1155).interfaceId || id == type(IERC1155MetadataURI).interfaceId || super.supportsInterface(id);
-    }
-
     // ================================================================== game contracts (MINTER_ROLE)
 
     /// @notice Incoming items are never refused, even if the Pack goes over capacity (ECONOMY §4).
@@ -205,7 +171,7 @@ contract GameItems is AccessControl, ReentrancyGuard, IERC1155, IERC1155Metadata
         if (to == address(this) || to == address(0)) revert EscrowAccount();
         _addPack(to, id, amount);
         totalSupply[id] += amount;
-        emit TransferSingle(msg.sender, address(0), to, id, amount);
+        emit InventoryChanged(msg.sender, address(0), to, id, amount);
     }
 
     /// @notice Burns from the Pack only (storage must be moved back first).
@@ -213,7 +179,7 @@ contract GameItems is AccessControl, ReentrancyGuard, IERC1155, IERC1155Metadata
         if (from == address(this)) revert EscrowAccount();
         _subPack(from, id, amount);
         totalSupply[id] -= amount;
-        emit TransferSingle(msg.sender, from, address(0), id, amount);
+        emit InventoryChanged(msg.sender, from, address(0), id, amount);
     }
 
     function burnBatch(address from, uint16[] calldata ids, uint256[] calldata amounts) external onlyRole(MINTER_ROLE) {
@@ -222,7 +188,7 @@ contract GameItems is AccessControl, ReentrancyGuard, IERC1155, IERC1155Metadata
         for (uint256 i; i < ids.length; ++i) {
             _subPack(from, ids[i], amounts[i]);
             totalSupply[ids[i]] -= amounts[i];
-            emit TransferSingle(msg.sender, from, address(0), ids[i], amounts[i]);
+            emit InventoryChanged(msg.sender, from, address(0), ids[i], amounts[i]);
         }
     }
 
@@ -361,10 +327,6 @@ contract GameItems is AccessControl, ReentrancyGuard, IERC1155, IERC1155Metadata
         emit NewOrdersPaused(paused);
     }
 
-    function setURI(string calldata uri_) external onlyRole(DEFAULT_ADMIN_ROLE) {
-        _uri = uri_;
-    }
-
     // ------------------------------------------------------------------ views
 
     function order(uint64 id) external view returns (Order memory) {
@@ -439,7 +401,7 @@ contract GameItems is AccessControl, ReentrancyGuard, IERC1155, IERC1155Metadata
         if (fee == 0) return;
         _subPack(msg.sender, MARKS_ID, fee);
         totalSupply[MARKS_ID] -= fee;
-        emit TransferSingle(msg.sender, msg.sender, address(0), MARKS_ID, fee);
+        emit InventoryChanged(msg.sender, msg.sender, address(0), MARKS_ID, fee);
     }
 
     function _crosses(uint16 item, bool takerIsBid, uint96 limit) private view returns (bool) {
@@ -604,7 +566,7 @@ contract GameItems is AccessControl, ReentrancyGuard, IERC1155, IERC1155Metadata
     function _moveItems(address from, address to, uint16 id, uint256 amount) private {
         _subPack(from, id, amount);
         _addPack(to, id, amount);
-        emit TransferSingle(msg.sender, from, to, id, amount);
+        emit InventoryChanged(msg.sender, from, to, id, amount);
     }
 
     function _addPack(address account, uint16 id, uint256 amount) private {

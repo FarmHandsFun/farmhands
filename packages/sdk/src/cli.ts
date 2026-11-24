@@ -21,7 +21,7 @@ const USAGE = `farmhands <command> [--env prod|staging|local] [--json]
   decode <to> <data> [--value <wei>]  read a transaction back in words; refuses anything that isn't Farmhands
   hint <item> <bid|ask> <price BNB>   neighbouring price levels for a limit order
   quote <item> <buy|sell>          best price on the book and a limit 2% past it (a valid tick)
-  item <id|name>                   name an item, e.g. a GameItems token id in a wallet preview
+  item <id|name>                   name an item id (Marks are item 1, counted in thousandths)
   contracts                        the pinned Farmhands contract addresses for --env
 
 actions:

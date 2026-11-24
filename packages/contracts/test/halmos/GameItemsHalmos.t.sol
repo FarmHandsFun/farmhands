@@ -29,7 +29,7 @@ contract GameItemsHalmos is Test {
         vm.prank(admin);
         reg.addItems(1, items, detailsFor(items));
         MockCharacters chars = new MockCharacters();
-        gi = new GameItems(admin, admin, chars, reg, new MockMarketConfig(), address(0xFEE), 250, "");
+        gi = new GameItems(admin, admin, chars, reg, new MockMarketConfig(), address(0xFEE), 250);
         bytes32 minter = gi.MINTER_ROLE();
         vm.prank(admin);
         gi.grantRole(minter, address(this));

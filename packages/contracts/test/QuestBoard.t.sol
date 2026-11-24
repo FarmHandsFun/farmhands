@@ -75,12 +75,12 @@ contract QuestBoardTest is GameFixture {
     // ------------------------------------------------------------------ tutorial
 
     function test_tocksTutorialFitsTheFirstSession() public {
-        uint256 marks = items.balanceOf(alice, MARKS);
+        uint256 marks = items.inventoryOf(alice, MARKS);
         _tutorial();
         for (uint16 q = TUT_HARVEST; q <= TUT_TOUR; ++q) {
             assertTrue(quests.progress(a, q).done);
         }
-        assertEq(items.balanceOf(alice, MARKS) - marks, 15_000 + 20_000 + 9_000, "Notice Board 15 + Tour 20 (+ Tock's order 9)");
+        assertEq(items.inventoryOf(alice, MARKS) - marks, 15_000 + 20_000 + 9_000, "Notice Board 15 + Tour 20 (+ Tock's order 9)");
         assertEq(quests.logCount(a), 0, "tutorials stay outside the Quest Log");
     }
 
@@ -125,7 +125,7 @@ contract QuestBoardTest is GameFixture {
         quests.submit(ACT_1);
         assertTrue(quests.progress(a, ACT_1).done, "act I done");
         assertTrue(chars.hasBadge(a, BARN_OATH), "Barn Oath");
-        assertEq(items.balanceOf(alice, LANTERN), 1);
+        assertEq(items.inventoryOf(alice, LANTERN), 1);
     }
 
     /// @dev readySteps tells an agent whether submit would do anything: it must match what submit then clears.
@@ -268,10 +268,10 @@ contract QuestBoardTest is GameFixture {
         quests.accept(o[0]);
         assertEq(quests.logCount(a), 1);
         uint256 e = _giveErrandGoods(o[0]);
-        uint256 marks = items.balanceOf(alice, MARKS);
+        uint256 marks = items.inventoryOf(alice, MARKS);
         vm.prank(alice);
         quests.submit(o[0]);
-        assertEq(items.balanceOf(alice, MARKS) - marks, _min(e * 11_000 / 10_000, quests.weeklyQuestBudget()), "E x 1.1");
+        assertEq(items.inventoryOf(alice, MARKS) - marks, _min(e * 11_000 / 10_000, quests.weeklyQuestBudget()), "E x 1.1");
         assertEq(quests.logCount(a), 0);
     }
 
@@ -284,10 +284,10 @@ contract QuestBoardTest is GameFixture {
             vm.prank(alice);
             quests.accept(o[i]);
             _giveErrandGoods(o[i]);
-            uint256 m = items.balanceOf(alice, MARKS);
+            uint256 m = items.inventoryOf(alice, MARKS);
             vm.prank(alice);
             quests.submit(o[i]);
-            paid += items.balanceOf(alice, MARKS) - m;
+            paid += items.inventoryOf(alice, MARKS) - m;
         }
         assertLe(paid, budget, "never above the weekly budget");
         assertEq(quests.questMarksWeek(a, uint32(t / 7 days)), paid);

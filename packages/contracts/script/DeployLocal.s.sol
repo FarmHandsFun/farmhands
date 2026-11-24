@@ -30,7 +30,6 @@ contract DeployLocal is Script, DeployBase {
                 vrfWrapper: IVRFV2PlusWrapper(address(vrf)),
                 feeRecipient: msg.sender,
                 feeBps: 250,
-                uri: "http://127.0.0.1:42069/meta/{id}.json",
                 eventLength: 1 days,
                 minOrderValue: 1e12,
                 timelockDelay: 60

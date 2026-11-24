@@ -62,8 +62,8 @@ For each step, in order:
    - `--value` is in wei, exactly as the step gives it. Never pass gas settings.
    - Read `data.parsedTx`, `data.risks` and `data.simulationResult`. If the preview failed, the simulation
      reverted, or anything disagrees with the plan, stop and show the Keeper.
-   - The preview lists game items as GameItems token ids. Name them with `farmhands item <id>` (item 1 is Marks,
-     counted in thousandths: 50000 is 50 Marks).
+   - Items and Marks are the farmhand's inventory in the game contract, not tokens in the wallet, so the preview
+     shows no item changes: the step's decoded `text` is what it uses or earns. Only BNB moves show in the preview.
 3. `baw contract-call execute --requestId <data.requestId> --json`
    - `BROADCASTED` with `txHash`: done, move on.
    - `PENDING_CONFIRMATION`: tell the Keeper to confirm it in their wallet app, and wait for them before the next

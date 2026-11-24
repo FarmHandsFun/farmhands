@@ -81,13 +81,13 @@ contract HomesteadTest is GameFixture {
 
     function test_decorFeeCharmAndRemoval() public {
         _give(alice, LANTERN, 1);
-        uint256 marks = items.balanceOf(alice, MARKS);
+        uint256 marks = items.inventoryOf(alice, MARKS);
         vm.prank(alice);
         home.placeDecor(LANTERN, 0);
         uint256 fee = uint256(reg.item(LANTERN).energyMilli) * 3_000 / 10_000;
-        assertEq(marks - items.balanceOf(alice, MARKS), fee, "30% of E");
+        assertEq(marks - items.inventoryOf(alice, MARKS), fee, "30% of E");
         assertEq(game.charState(a).charm, 4);
-        assertEq(items.balanceOf(alice, LANTERN), 0);
+        assertEq(items.inventoryOf(alice, LANTERN), 0);
 
         vm.prank(alice);
         vm.expectRevert(abi.encodeWithSelector(Homestead.BadPlot.selector, 0));
@@ -101,7 +101,7 @@ contract HomesteadTest is GameFixture {
 
         vm.prank(alice);
         home.removeDecor(0);
-        assertEq(items.balanceOf(alice, LANTERN), 1, "decor comes back");
+        assertEq(items.inventoryOf(alice, LANTERN), 1, "decor comes back");
         assertEq(game.charState(a).charm, 0);
     }
 
@@ -145,7 +145,7 @@ contract HomesteadTest is GameFixture {
         home.upgradeSlots();
         assertEq(game.charState(a).workSlots, 9);
         assertEq(home.decorPlots(a), 12, "+4 decor plots per work upgrade");
-        assertEq(items.balanceOf(alice, PLANK), 0);
+        assertEq(items.inventoryOf(alice, PLANK), 0);
         vm.prank(alice);
         game.work(_op(8, 2, WHEAT)); // the new slot works
     }
@@ -190,7 +190,7 @@ contract HomesteadTest is GameFixture {
         vm.prank(alice);
         home.switchProfession(MINER);
         assertEq(chars.professionOf(a), MINER);
-        assertEq(items.balanceOf(alice, MARKS), 50_000, "500 Marks");
+        assertEq(items.inventoryOf(alice, MARKS), 50_000, "500 Marks");
         vm.prank(alice);
         game.work(_op(0, 2, STONE)); // works as a Miner (bare-handed until a pickaxe is equipped)
     }
@@ -199,11 +199,11 @@ contract HomesteadTest is GameFixture {
         vm.prank(admin);
         chars.enableProfessions(4); // the timelock opened it first, before the GameActions upgrade
         _give(alice, MARKS, 500_000);
-        uint256 marks = items.balanceOf(alice, MARKS);
+        uint256 marks = items.inventoryOf(alice, MARKS);
         vm.prank(alice);
         vm.expectRevert(Homestead.BadAmount.selector);
         home.switchProfession(4);
-        assertEq(items.balanceOf(alice, MARKS), marks, "no Marks burned");
+        assertEq(items.inventoryOf(alice, MARKS), marks, "no Marks burned");
         assertEq(chars.professionOf(a), FARMER);
     }
 }

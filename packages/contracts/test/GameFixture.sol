@@ -83,7 +83,6 @@ abstract contract GameFixture is Test, DeployBase {
                 vrfWrapper: IVRFV2PlusWrapper(address(vrf)),
                 feeRecipient: owner,
                 feeBps: 250,
-                uri: "",
                 eventLength: 7 days,
                 minOrderValue: 1e12,
                 timelockDelay: 48 hours

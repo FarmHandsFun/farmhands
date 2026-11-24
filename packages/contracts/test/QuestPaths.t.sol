@@ -98,11 +98,11 @@ contract QuestPathsTest is GameFixture {
         _give(alice, CUT_STONE, 6);
         vm.prank(alice);
         projects.donate(CUT_STONE, 6); // 60E to whatever project is open (the Grand Barn)
-        uint256 marks = items.balanceOf(alice, MARKS);
+        uint256 marks = items.inventoryOf(alice, MARKS);
         vm.prank(alice);
         quests.submit(BOUNTY_CURRENT);
         assertTrue(quests.progress(a, BOUNTY_CURRENT).done);
-        assertEq(items.balanceOf(alice, MARKS) - marks, 20_000);
+        assertEq(items.inventoryOf(alice, MARKS) - marks, 20_000);
     }
 
     function test_errandsComeBackOnAnotherDayAndStartOver() public {
@@ -132,10 +132,10 @@ contract QuestPathsTest is GameFixture {
         vm.prank(alice);
         quests.accept(e);
         assertEq(quests.progress(a, e).step, 0, "starts over: no free completion");
-        uint256 bread = items.balanceOf(alice, BREAD);
+        uint256 bread = items.inventoryOf(alice, BREAD);
         vm.prank(alice);
         quests.submit(e);
-        assertEq(bread - items.balanceOf(alice, BREAD), 2, "the second run costs the bread again");
+        assertEq(bread - items.inventoryOf(alice, BREAD), 2, "the second run costs the bread again");
     }
 
     function test_reentryThroughTheVrfRefundCannotQueueASecondRoll() public {

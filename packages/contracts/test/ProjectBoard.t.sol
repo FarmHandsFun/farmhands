@@ -46,14 +46,14 @@ contract ProjectBoardTest is GameFixture {
 
     function test_firstBundleOpensAtTheMinimumValley() public {
         _give(alice, CUT_STONE, 20);
-        uint256 marks = items.balanceOf(alice, MARKS);
+        uint256 marks = items.inventoryOf(alice, MARKS);
         vm.prank(alice);
         uint256 given = projects.donate(CUT_STONE, 20);
         ProjectBoard.Live memory l = projects.live();
         assertEq(l.requiredMilli[0], 1_286 * 10, "kappa x max(A_7d, 10)");
         assertEq(given, 13, "only what the bundle still needs");
-        assertEq(items.balanceOf(alice, CUT_STONE), 7, "the rest stays in the Pack");
-        assertEq(items.balanceOf(alice, MARKS) - marks, 13 * 10_000 / 2, "0.5 x E in Marks at once");
+        assertEq(items.inventoryOf(alice, CUT_STONE), 7, "the rest stays in the Pack");
+        assertEq(items.inventoryOf(alice, MARKS) - marks, 13 * 10_000 / 2, "0.5 x E in Marks at once");
         assertEq(chars.character(a).farmXp, 13 * 10_000 * 3 / 2, "1.5 x E Farm Rank XP");
         assertEq(projects.contributedE(0, a), 130_000);
 
@@ -86,7 +86,7 @@ contract ProjectBoardTest is GameFixture {
         vm.prank(alice);
         projects.claimBundleReward(0);
         assertTrue(chars.knows(a, R_STONE_STATUE), "Foundation teaches the Stone Statue");
-        assertEq(items.balanceOf(alice, BREAD), 3 + 3);
+        assertEq(items.inventoryOf(alice, BREAD), 3 + 3);
         vm.prank(alice);
         vm.expectRevert(ProjectBoard.NothingToClaim.selector);
         projects.claimBundleReward(0);
@@ -134,7 +134,7 @@ contract ProjectBoardTest is GameFixture {
         projects.claimTier(1);
         assertTrue(chars.hasBadge(a, 8), "Old Mill Gold");
         assertEq(game.charState(a).workSlots, 7, "Gold: +1 work slot");
-        assertEq(items.balanceOf(alice, MINIATURE_MILL), 1, "and the exclusive decor");
+        assertEq(items.inventoryOf(alice, MINIATURE_MILL), 1, "and the exclusive decor");
         assertEq(workshop.projects().activeProject(), 2);
     }
 
