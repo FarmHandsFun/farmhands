@@ -15,13 +15,19 @@
 }
 
 .kicker {
-  color: var(--sprout);
+  color: var(--forest);
   margin: 0 0 8px;
 }
 
 .sub {
   margin: 10px 0 0;
   color: var(--ink-plum);
+}
+
+.side {
+  display: grid;
+  gap: 12px;
+  justify-items: end;
 }
 
 .badges {
@@ -158,6 +164,9 @@
   }
   .badges {
     justify-content: flex-start;
+  }
+  .side {
+    justify-items: start;
   }
   .head h1 {
     font-size: 32px;

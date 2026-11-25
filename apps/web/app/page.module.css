@@ -7,7 +7,7 @@
 }
 
 .kicker {
-  color: var(--sprout);
+  color: var(--forest);
   margin: 0 0 12px;
 }
 
@@ -72,10 +72,11 @@
 }
 
 .stats dt {
-  color: var(--straw);
+  color: var(--paper-aged);
 }
 
 .stats dd {
+  font-variant-numeric: tabular-nums;
   margin: 8px 0 0;
   font-size: 32px;
   line-height: 1;
@@ -193,7 +194,7 @@
 
 .feedList li {
   display: grid;
-  grid-template-columns: 180px 1fr auto;
+  grid-template-columns: 1fr auto;
   gap: 16px;
   align-items: center;
   padding: 10px 4px;
@@ -225,11 +226,5 @@
   }
   .step:nth-child(even) {
     margin-top: 0;
-  }
-  .feedList li {
-    grid-template-columns: 1fr auto;
-  }
-  .feedList li > :first-child {
-    grid-column: 1 / -1;
   }
 }

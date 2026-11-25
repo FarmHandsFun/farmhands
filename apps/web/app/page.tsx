@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { ButtonLink, Note, Says, Stamp } from "../components/ui/note";
+import { ButtonLink, Note, Says } from "../components/ui/note";
 import { WorldScene } from "../components/world/world-scene";
 import { landingFarm } from "../components/world/scenes";
 import { api, soft } from "../lib/api";
-import { ago, npcName, npcPortrait } from "../lib/game";
+import { ago, chronicleLine, npcName, npcPortrait } from "../lib/game";
 import { valley, latestErrand } from "../lib/valley";
 import styles from "./page.module.css";
 
@@ -94,13 +94,12 @@ export default async function Home() {
       <section className={`container ${styles.feed}`} aria-labelledby="chronicle">
         <div className={styles.feedHead}>
           <h2 id="chronicle" className="pixel">The Chronicle</h2>
-          <Link className="label" href="/chronicle">All news</Link>
+          <Link className="label" href="/chronicle">All Chronicle news</Link>
         </div>
         <ul className={styles.feedList}>
           {chronicle.map((c, i) => (
             <li key={i}>
-              <Stamp tone="ink" tilt={i % 2 ? 1 : -1}>{c.kind.replace(/_/g, " ")}</Stamp>
-              <span>{c.name ? <Link href={`/farm/${c.name.replace(/\.ai$/, "")}`}>{c.name}</Link> : "The valley"}</span>
+              <span>{c.name ? <Link href={`/farm/${c.name.replace(/\.ai$/, "")}`}>{chronicleLine(c)}</Link> : chronicleLine(c)}</span>
               <span className="faded num">{ago(c.ts)}</span>
             </li>
           ))}

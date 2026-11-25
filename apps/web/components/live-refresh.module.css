@@ -1,0 +1,22 @@
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  padding: 0 10px;
+  background: var(--paper);
+  color: var(--ink);
+  border: 2px solid var(--paper-aged);
+  cursor: pointer;
+}
+
+.dot,
+.dotLive {
+  width: 8px;
+  height: 8px;
+  background: var(--ink-faded);
+}
+
+.dotLive {
+  background: var(--forest);
+}

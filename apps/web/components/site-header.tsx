@@ -13,8 +13,8 @@ const NAV = [
 
 export function SiteHeader() {
   return (
-    <header className={styles.bar}>
-      <a className="sr-only" href="#main">Skip to the valley</a>
+    <header className={`on-dark ${styles.bar}`}>
+      <a className="label skip" href="#main">Skip to the valley</a>
       <div className={styles.inner}>
         <Link href="/" className={styles.logo} aria-label="Farmhands home">
           <img src="/game/brand/logo.png" alt="" width={136} height={42} />

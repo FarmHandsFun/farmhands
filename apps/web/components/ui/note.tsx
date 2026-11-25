@@ -21,11 +21,11 @@ export function Stamp({ children, tone = "sprout", tilt = -2 }: { children: Reac
 }
 
 /** Item Chip: 32 px icon and a quantity in monospace. */
-export function ItemChip({ src, name, qty }: { src: string; name: string; qty?: number | string }) {
+export function ItemChip({ src, name, qty, showName = false }: { src: string; name: string; qty?: number | string; showName?: boolean }) {
   return (
-    <span className={styles.chip} title={name}>
+    <span className={styles.chip}>
       <img src={src} alt="" width={32} height={32} />
-      <span className="sr-only">{name}</span>
+      <span className={showName ? styles.chipName : "sr-only"}>{name}</span>
       {qty !== undefined ? <span className="num">{qty}</span> : null}
     </span>
   );

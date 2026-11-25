@@ -18,3 +18,20 @@
   flex: none;
   image-rendering: pixelated;
 }
+
+.frame {
+  position: relative;
+}
+
+.toggle {
+  position: absolute;
+  inset-inline-end: 12px;
+  bottom: 12px;
+  min-height: 32px;
+  padding: 0 10px;
+  background: var(--paper);
+  color: var(--ink);
+  border: 2px solid var(--bark);
+  box-shadow: 0 2px 0 var(--bark);
+  cursor: pointer;
+}

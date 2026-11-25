@@ -31,7 +31,7 @@
   background: color-mix(in srgb, var(--parchment) 80%, transparent);
 }
 
-.stamp_sprout { color: var(--sprout); }
+.stamp_sprout { color: var(--forest); }
 .stamp_gold { color: var(--bark); background: var(--gold); border-color: var(--bark); }
 .stamp_stamp { color: var(--stamp); }
 .stamp_teal { color: var(--teal); }
@@ -44,6 +44,10 @@
   padding: 2px 8px 2px 2px;
   background: var(--parchment);
   border: 2px solid var(--paper-aged);
+}
+
+.chipName {
+  white-space: nowrap;
 }
 
 .chip img {
@@ -120,8 +124,13 @@
   box-shadow: inset 0 -4px 0 var(--stamp), 0 4px 0 var(--soil);
 }
 
-.btnPrimary:hover {
-  background: var(--ember-light);
+@media (hover: hover) {
+  .btnPrimary:hover {
+    background: var(--ember-light);
+  }
+  .btnPlank:hover {
+    background: var(--parchment);
+  }
 }
 
 .btnPlank {
@@ -131,6 +140,4 @@
   box-shadow: 0 4px 0 var(--bark);
 }
 
-.btnPlank:hover {
-  background: var(--parchment);
-}
+

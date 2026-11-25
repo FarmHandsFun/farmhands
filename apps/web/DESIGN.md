@@ -43,11 +43,17 @@ All colors come from the locked 45-color Farmhands palette (`assets/palette/farm
 - **Butter** (#f4e2a1) and **Parchment** on wood or night: text inside wooden frames (8.4:1 on Bark).
 
 **The one accent**
-- **Ember** (#e0702e): the single action color. Primary buttons ("Start farming"), focus rings, the Ember bar,
-  the active tab. Text on Ember is always Ink (5.3:1). Named for the game's energy, so the color means "act".
+- **Ember** (#e0702e): the single action color. Primary buttons ("Start farming"), the Ember bar, the active
+  tab. Never a focus ring: Ember is under 3:1 on every light surface (2.8 on Parchment, 2.4 on Paper). Text on Ember is always Ink (5.3:1). Named for the game's energy, so the color means "act".
+
+**Focus ring** (one rule, `:focus-visible` in `globals.css`): 2 px Ink with a 2 px offset (15:1 on Parchment,
+12.6:1 on Paper). Inside wood or night chrome (`.on-dark`) it turns Butter (7.4:1 on Bark). The skip link is the
+first stop on every page and slides into view on focus.
 
 **Game states** (meaning only, never decoration)
-- **Sprout Green** (#457a3c): growing, healthy, a done step. 4.5:1 on Parchment.
+- **Sprout Green** (#457a3c): growing, healthy, a done step. Fill and art only: as text it sits at 4.496:1, just
+  under the line.
+- **Forest** (#2f5a36): Sprout's text color (kickers, the "Can fill" stamp). 7.0:1 on Parchment, 5.9:1 on Paper.
 - **Harvest Gold** (#e8c872): ready to harvest, rewards, Gold tier. Fill only, with Ink text.
 - **Stamp Red** (#b8432a): risks, warnings, errors, "sold", overloaded. 4.8:1 on Parchment.
 - **Well Teal** (#2d5b6e): links, Market Row bids, information. 6.5:1 on Parchment.
@@ -85,11 +91,12 @@ All colors come from the locked 45-color Farmhands palette (`assets/palette/farm
 - **Wood Panel** (frame): `assets/ui/panel_wood.png` 9-slice for the HUD, the world frame and modals.
 - **Ink Stamp** (badge): small rotated (-3° to 3°, fixed per item, never random per render) stamp with a 2 px
   border in the state color; "READY", "SOLD", "NEW", tier names.
-- **Item Chip:** 32 px icon (16 px art at 2×) + quantity in monospace. Tooltip on hover/focus shows the item name.
+- **Item Chip:** 32 px icon (16 px art at 2×) + quantity in monospace. The item name is written beside the icon wherever
+  space allows (Pack); a bare icon keeps the name for screen readers. Never a hover-only tooltip.
 - **Slot Tile:** a work slot drawn from `assets/slots` at its growth stage, a thin progress rail under it (Sprout
   Green growing, Harvest Gold ready) and the time left in monospace.
 - **Ember Bar:** segmented pixel bar, Ember fill on Soil, 10 segments, current/100 in monospace beside it.
-- **Inputs:** label above in Kenney Mini, Paper Note field with a Bark 2 px border, focus ring 2 px Ember,
+- **Inputs:** label above in Kenney Mini, Paper Note field with a Bark 2 px border, the shared focus ring,
   helper below in Faded Ink, error below in Stamp Red with an icon. No floating labels.
 - **Tables (Market Row, leaderboards):** ruled ledger lines in Aged Paper, monospace numbers right-aligned,
   bids in Well Teal, asks in Clay, sticky header on wood.
@@ -128,6 +135,9 @@ All colors come from the locked 45-color Farmhands palette (`assets/palette/farm
   (PixiJS particles from `vfx_workbench` sprites), each under 1.2 s.
 - **Reduced motion:** with `prefers-reduced-motion`, sprites hold their first frame, particles are off and UI
   transitions become instant fades. Sound only after the first interaction, with a saved mute.
+- **Pause anything that runs on its own** (WCAG 2.2.2): every world scene carries a "Pause animation" / "Play
+  animation" button, and every page that re-reads live data carries "Live: pause updates". Reduced motion starts
+  scenes paused.
 
 ## 7. Voice
 

@@ -54,3 +54,19 @@ export function ago(ts: number | string, now = Date.now() / 1000): string {
 
 export const npcPortrait = (key: string) => `/game/portraits/${key}.png`;
 export const npcName = (key: string) => Object.values(npcs).find((n) => n.toLowerCase().startsWith(key.replace(/_/g, " "))) ?? key;
+
+/** One Chronicle entry as a sentence, the way the valley's paper would print it. */
+export function chronicleLine(e: { kind: string; name: string | null; [k: string]: unknown }): string {
+  const who = e.name ?? "Someone";
+  const project = projects[Number(e.project)]?.name ?? "the Restoration";
+  switch (e.kind) {
+    case "claimed": return `${who} woke up as a ${PROFESSION[Number(e.profession)] ?? "farmhand"}`;
+    case "rank": return `${who}'s farm reached Rank ${e.rank}`;
+    case "badge": return `${who} earned the ${badges.find((b) => b.id === Number(e.badge))?.name ?? "new"} badge`;
+    case "bundle": return `The ${projects[Number(e.project)]?.bundles[Number(e.bundle)] ?? "next"} bundle of ${project} is complete`;
+    case "project": return `${project} is restored`;
+    case "rare_find": return `${who} found a ${itemName(Number(e.item))}`;
+    case "gold_contributor": return `${who} became a Gold contributor to ${project}`;
+    default: return `${who}: ${e.kind.replace(/_/g, " ")}`;
+  }
+}

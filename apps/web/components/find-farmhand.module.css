@@ -32,6 +32,10 @@
 
 @media (max-width: 639px) {
   .input {
-    width: 120px;
+    width: 100%;
+    min-width: 0;
+  }
+  .form {
+    min-width: 0;
   }
 }

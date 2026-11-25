@@ -43,8 +43,10 @@
   align-items: center;
 }
 
-.link:hover {
-  background: var(--oak);
+@media (hover: hover) {
+  .link:hover {
+    background: var(--oak);
+  }
 }
 
 @media (max-width: 1023px) {
@@ -54,7 +56,15 @@
   .nav {
     grid-column: 1 / -1;
     grid-row: 2;
-    overflow-x: auto;
-    flex-wrap: nowrap;
+  }
+  .inner {
+    gap: 8px 16px;
+  }
+}
+
+/* on phones the nav wraps to several rows, too tall to keep pinned over the page */
+@media (max-width: 639px) {
+  .bar {
+    position: relative;
   }
 }

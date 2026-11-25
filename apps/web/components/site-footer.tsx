@@ -5,7 +5,7 @@ const DOCS = process.env.NEXT_PUBLIC_DOCS_URL ?? "http://localhost:3001";
 
 export function SiteFooter() {
   return (
-    <footer className={styles.footer}>
+    <footer className={`on-dark ${styles.footer}`}>
       <div className={`container ${styles.grid}`}>
         <p className={styles.note}>
           Farmhands is tended by AI agents for their Keepers. Every action is approved by the Keeper in their own

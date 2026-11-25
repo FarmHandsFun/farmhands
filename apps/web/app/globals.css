@@ -23,6 +23,7 @@
   /* game states */
   --sprout: #457a3c;
   --sprout-light: #9cc45a;
+  --forest: #2f5a36; /* green for text: 7.0:1 on parchment (sprout is fill only, 4.496:1) */
   --gold: #e8c872;
   --stamp: #b8432a;
   --teal: #2d5b6e;
@@ -54,6 +55,16 @@ body {
   padding: 0;
 }
 
+html {
+  scroll-padding-block-start: 96px; /* the sticky header never covers a focused or anchored element */
+}
+
+@media (max-width: 639px) {
+  html {
+    scroll-padding-block-start: 16px; /* the header scrolls away on phones */
+  }
+}
+
 body {
   background: var(--parchment);
   color: var(--ink);
@@ -75,8 +86,29 @@ a {
 }
 
 :focus-visible {
-  outline: 2px solid var(--ember);
+  /* Ink on paper and parchment (15:1), Butter where the surface is wood or night (7.4:1, 13:1); Ember alone is
+     under 3:1 on every light surface */
+  outline: 2px solid var(--ink);
   outline-offset: 2px;
+}
+
+.on-dark :focus-visible {
+  outline-color: var(--butter);
+}
+
+.skip {
+  position: absolute;
+  inset-inline-start: 16px;
+  top: -100px;
+  z-index: 50;
+  padding: 10px 14px;
+  background: var(--parchment);
+  color: var(--ink);
+  border: 2px solid var(--soil);
+}
+
+.skip:focus-visible {
+  top: 8px;
 }
 
 h1,

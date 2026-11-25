@@ -10,6 +10,16 @@ import styles from "./world-scene.module.css";
 export function WorldScene({ scene, label, maxScale = 4 }: { scene: SceneSpec; label: string; maxScale?: number }) {
   const host = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0);
+  // null until mounted: reduced motion starts still, everyone can pause or play (WCAG 2.2.2)
+  const [playing, setPlaying] = useState<boolean | null>(null);
+  const moving = useRef<import("pixi.js").AnimatedSprite[]>([]);
+  const playingRef = useRef(false);
+  playingRef.current = !!playing;
+
+  useEffect(() => setPlaying(!window.matchMedia("(prefers-reduced-motion: reduce)").matches), []);
+  useEffect(() => {
+    for (const s of moving.current) if (playing) s.play(); else s.stop();
+  }, [playing]);
   const w = scene.cols * TILE, h = scene.rows * TILE;
 
   // the scale follows the frame's width: 2x on phones, up to maxScale on wide screens
@@ -28,7 +38,6 @@ export function WorldScene({ scene, label, maxScale = 4 }: { scene: SceneSpec; l
     let app: import("pixi.js").Application | undefined;
     (async () => {
       const PIXI = await import("pixi.js");
-      const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       app = new PIXI.Application();
       await app.init({ width: w * scale, height: h * scale, background: scene.background ?? "#457a3c", antialias: false, roundPixels: true, resolution: 1 });
       if (destroyed) return app.destroy(true);
@@ -59,6 +68,7 @@ export function WorldScene({ scene, label, maxScale = 4 }: { scene: SceneSpec; l
       }
       app.stage.addChild(ground);
 
+      moving.current = [];
       // sprites, drawn back to front by their feet so nearer things cover farther ones
       for (const s of [...scene.sprites].sort((a, b) => a.y - b.y)) {
         const list = (Array.isArray(s.src) ? s.src : [s.src]).map((u) => loaded[u] as import("pixi.js").Texture);
@@ -68,7 +78,8 @@ export function WorldScene({ scene, label, maxScale = 4 }: { scene: SceneSpec; l
         if (s.flipX) sprite.scale.x = -1;
         if (sprite instanceof PIXI.AnimatedSprite) {
           sprite.animationSpeed = (s.fps ?? 8) / 60;
-          if (!still) sprite.play();
+          moving.current.push(sprite);
+          if (playingRef.current) sprite.play();
         }
         app.stage.addChild(sprite);
       }
@@ -80,8 +91,13 @@ export function WorldScene({ scene, label, maxScale = 4 }: { scene: SceneSpec; l
   }, [scene, scale, w, h]);
 
   return (
-    <div className={styles.frame} role="img" aria-label={label}>
-      <div ref={host} className={styles.host} style={{ aspectRatio: `${w} / ${h}` }} />
+    <div className={styles.frame}>
+      <div ref={host} className={styles.host} style={{ aspectRatio: `${w} / ${h}` }} role="img" aria-label={label} />
+      {playing === null ? null : (
+        <button type="button" className={`label ${styles.toggle}`} onClick={() => setPlaying(!playing)}>
+          {playing ? "Pause animation" : "Play animation"}
+        </button>
+      )}
     </div>
   );
 }

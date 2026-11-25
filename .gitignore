@@ -46,3 +46,6 @@ yarn-error.log*
 /assets/test/
 /HACKATHON.md
 .dev-valley/
+
+# playwright-cli session logs
+.playwright-cli/

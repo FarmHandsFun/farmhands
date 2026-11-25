@@ -38,7 +38,6 @@ export default async function FarmPage({ params }: PageProps<"/farm/[name]">) {
 
   return (
     <div className={`container ${styles.page}`}>
-      <LiveRefresh seconds={30} />
       <header className={styles.head}>
         <div>
           <p className={`label ${styles.kicker}`}>{PROFESSION[prof]} · Neighborhood {f.neighborhood + 1}</p>
@@ -47,11 +46,14 @@ export default async function FarmPage({ params }: PageProps<"/farm/[name]">) {
             Farm Rank <b className="num">{f.rank}</b> · {PROFESSION[prof]} level <b className="num">{level}</b> · Charm <b className="num">{f.charm}</b>
           </p>
         </div>
+        <div className={styles.side}>
+        <LiveRefresh seconds={30} />
         <div className={styles.badges} aria-label="Badges">
           {f.badges.map((b, i) => {
             const def = badges.find((x) => x.id === b);
             return def ? <img key={b} src={`/game/icons/badge_${def.key}.png`} alt={def.name} title={`${def.name}: ${def.rule}`} width={48} height={48} style={{ transform: `rotate(${i % 2 ? 2 : -2}deg)` }} /> : null;
           })}
+        </div>
         </div>
       </header>
 
@@ -95,7 +97,7 @@ export default async function FarmPage({ params }: PageProps<"/farm/[name]">) {
 
           <Note title="Pack">
             <div className={styles.pack}>
-              {goods.length ? goods.map((g) => <ItemChip key={g.item} src={icon(g.item)} name={itemName(g.item)} qty={Number(g.pack) + Number(g.stored)} />) : <p className="faded">Empty, for now.</p>}
+              {goods.length ? goods.map((g) => <ItemChip key={g.item} src={icon(g.item)} name={itemName(g.item)} qty={Number(g.pack) + Number(g.stored)} showName />) : <p className="faded">Empty, for now.</p>}
             </div>
           </Note>
         </aside>
