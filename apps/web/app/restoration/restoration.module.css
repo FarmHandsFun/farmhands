@@ -1,0 +1,219 @@
+.page {
+  padding-top: clamp(1.5rem, 4vw, 3rem);
+  padding-bottom: clamp(2rem, 6vw, 4rem);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+}
+
+.head {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 24px;
+  align-items: center;
+}
+
+.head h1 {
+  font-size: 48px;
+}
+
+.sub {
+  margin: 12px 0 14px;
+  max-width: 58ch;
+  color: var(--ink-plum);
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+  gap: 32px;
+  align-items: start;
+}
+
+.projects {
+  display: grid;
+  gap: 24px;
+}
+
+/* a project is a paper ledger page; the one being rebuilt gets the ember rule */
+.project {
+  display: grid;
+  gap: 16px;
+  padding: 18px 20px;
+  background: var(--paper);
+  border: 2px solid var(--paper-aged);
+}
+
+.open {
+  border-inline-start: 6px solid var(--ember);
+}
+
+.projectHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.projectHead h2 {
+  font-size: 32px;
+}
+
+.bundles {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: 12px;
+}
+
+.bundles > li {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  padding: 12px;
+  background: var(--parchment);
+  border: 2px solid var(--paper-aged);
+}
+
+.doneBundle {
+  opacity: 1;
+}
+
+.openBundle {
+  border-color: var(--bark) !important;
+}
+
+.lockedBundle {
+  border-style: dashed !important;
+}
+
+.bundleHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.bundleHead h3 {
+  margin: 0;
+  color: var(--bark);
+}
+
+.bundleHead span {
+  font-size: 14px;
+}
+
+.needs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.needs li {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+}
+
+.needs img {
+  image-rendering: pixelated;
+}
+
+.progress {
+  display: grid;
+  justify-items: end;
+  gap: 2px;
+  font-size: 14px;
+}
+
+/* a pixel bar: soil track, sprout fill, the count in ink beside it carries the number */
+.bar {
+  display: block;
+  width: 96px;
+  height: 10px;
+  background: var(--soil);
+  border: 2px solid var(--bark);
+}
+
+.bar span {
+  display: block;
+  height: 100%;
+  background: var(--sprout-light);
+}
+
+.later {
+  font-size: 14px;
+  text-align: end;
+}
+
+.reward {
+  margin: 0;
+  font-size: 14px;
+  color: var(--ink-plum);
+}
+
+.unlocks h3 {
+  margin: 0 0 6px;
+  color: var(--bark);
+}
+
+.unlocks ul {
+  margin: 0;
+  padding-inline-start: 20px;
+  display: grid;
+  gap: 4px;
+}
+
+.side {
+  display: grid;
+  gap: 10px;
+  position: sticky;
+  top: 96px;
+}
+
+.side h2 {
+  font-size: 32px;
+}
+
+.side p {
+  margin: 0;
+}
+
+.givers {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 2px solid var(--paper-aged);
+}
+
+.givers li {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto auto;
+  gap: 10px;
+  align-items: center;
+  padding: 8px 2px;
+  border-bottom: 2px solid var(--paper-aged);
+}
+
+.givers a {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 899px) {
+  .head,
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .head h1 {
+    font-size: 32px;
+  }
+  .side {
+    position: static;
+  }
+}

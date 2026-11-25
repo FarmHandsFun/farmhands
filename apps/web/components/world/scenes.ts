@@ -48,3 +48,27 @@ export function marketStreet(): SceneSpec {
     ],
   };
 }
+
+/** A Restoration site at its stage, for the Restoration page's banner: the building (or its ruin), building
+ *  stock waiting beside it, and the Mayor who leads the work. */
+export function restorationSite(project: number, stage: number): SceneSpec {
+  const cols = 16, rows = 8;
+  const art = project === 1
+    ? `/game/buildings/old_mill/${["stage0_ruin", "stage1_millrace", "stage2_waterwheel", "stage3_millstones", "stage4_complete"][stage]}.png`
+    : `/game/buildings/grand_barn/${["stage0_site", "stage1_foundation", "stage2_walls", "stage3_roof", "stage4_complete"][stage]}.png`;
+  return {
+    cols, rows, tileset: "grass_soil",
+    corners: cornersWith(cols, rows, []),
+    // the banner crops its top and bottom to a whole-number scale, so the building stands in the middle rows
+    layers: [{ tileset: "grass_dirt", corners: cornersWith(cols, rows, [{ x: 5, y: 4, w: 6, h: 1 }]) }],
+    sprites: [
+      { src: art, x: 8 * TILE, y: 5.2 * TILE },
+      { src: "/game/chars/npc_mayor_bramble/south-west.png", x: 12.4 * TILE, y: 5.6 * TILE },
+      { src: "/game/decor/crate.png", x: 3.8 * TILE, y: 5.4 * TILE },
+      { src: "/game/props/barrel.png", x: 2.8 * TILE, y: 5 * TILE },
+      { src: "/game/props/town/tree_young.png", x: 1.6 * TILE, y: 4 * TILE },
+      { src: "/game/props/town/tree_young.png", x: 14.6 * TILE, y: 4.2 * TILE },
+      { src: "/game/props/town/bush.png", x: 14 * TILE, y: 5.8 * TILE },
+    ],
+  };
+}

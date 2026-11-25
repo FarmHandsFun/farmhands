@@ -5,10 +5,13 @@
   padding: 4px;
 }
 
+/* flex, not grid: a canvas wider than the frame then overflows both sides equally, so the crop stays centred
+   (a grid track grows to the canvas and pushes all the overflow to the right) */
 .host {
   width: 100%;
-  display: grid;
-  place-items: center;
+  display: flex;
+  justify-content: center;
+  align-items: center;
   background: var(--sprout);
   overflow: hidden;
 }

@@ -1,8 +1,8 @@
 // Names, art paths and formats shared by every page. The catalog is the same one the contracts and the CLI use.
-import { badges, events, item, itemName, items, npcs, PROFESSIONS, projects, quests, recipes } from "@farmhands/cli/catalog";
+import { badges, events, item, itemName, items, npcs, PROFESSIONS, projectDetails, projects, quests, recipes } from "@farmhands/cli/catalog";
 import { formatEther } from "viem";
 
-export { badges, events, item, itemName, items, npcs, projects, quests, recipes };
+export { badges, events, item, itemName, items, npcs, projectDetails, projects, quests, recipes };
 /** An event by its on-chain id (1-based). */
 export const eventName = (id: number) => events[id - 1] ?? "a festival";
 
