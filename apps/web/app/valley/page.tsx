@@ -4,7 +4,7 @@ import { LiveRefresh } from "../../components/live-refresh";
 import { HudPanels } from "../../components/hud/hud-panels";
 import hud from "../../components/hud/hud.module.css";
 import { Says } from "../../components/ui/note";
-import { ValleyMap } from "../../components/world/valley-map";
+import { WorldMap } from "../../components/world/world-map";
 import { SQUARE, stageOf, valleyScene } from "../../components/world/valley-scene";
 import { api, soft } from "../../lib/api";
 import { activityLine, ago, PROFESSION, projects as PROJECTS } from "../../lib/game";
@@ -105,14 +105,14 @@ export default async function ValleyPage() {
 
   return (
     <div className={styles.game}>
-      <ValleyMap scene={valleyScene(v, projects, recent)} label={label} focus={SQUARE}>
+      <WorldMap scene={valleyScene(v, projects, recent)} label={label} focus={SQUARE}>
         <section className={`on-dark ${hud.status}`} aria-label="The valley today">
           <h1 className="pixel">Loamwick Valley</h1>
           <div className={hud.wide}>{today}</div>
           <div className={styles.live}><LiveRefresh seconds={30} /></div>
         </section>
         <HudPanels panels={panels} />
-      </ValleyMap>
+      </WorldMap>
     </div>
   );
 }

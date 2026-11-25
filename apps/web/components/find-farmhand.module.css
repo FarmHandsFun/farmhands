@@ -39,3 +39,9 @@
     min-width: 0;
   }
 }
+
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .input {
+    width: 116px;
+  }
+}

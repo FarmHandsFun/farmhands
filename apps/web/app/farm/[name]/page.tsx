@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { HudPanels } from "../../../components/hud/hud-panels";
+import hud from "../../../components/hud/hud.module.css";
 import { LiveRefresh } from "../../../components/live-refresh";
-import { EmberBar, ItemChip, Note, Stamp } from "../../../components/ui/note";
-import { farmScene } from "../../../components/world/farm-scene";
-import { WorldScene } from "../../../components/world/world-scene";
+import { EmberBar, ItemChip, Stamp } from "../../../components/ui/note";
+import { farmFocus, farmScene } from "../../../components/world/farm-scene";
+import { WorldMap } from "../../../components/world/world-map";
 import { api, NotFound, soft } from "../../../lib/api";
 import { activityLine, ago, badges, icon, itemName, marks, PROFESSION, until } from "../../../lib/game";
 import styles from "./farm.module.css";
@@ -25,92 +27,96 @@ export default async function FarmPage({ params }: PageProps<"/farm/[name]">) {
     if (err instanceof NotFound) notFound();
     throw err;
   }
-  const activity = await soft(api.activity(name, 12), []);
+  const activity = await soft(api.activity(name, 16), []);
   const prof = f.profession;
   const level = f.levels[prof - 1] ?? 1;
   const marksHeld = f.items.find((i) => i.item === 1);
   const goods = f.items.filter((i) => i.item !== 1).sort((a, b) => Number(b.pack) - Number(a.pack));
+  const earned = f.badges.map((b) => badges.find((x) => x.id === b)).filter((b) => !!b);
+
+  const today = (
+    <dl className={hud.stats}>
+      <div><dt className="label">Ember</dt><dd><EmberBar value={ready.ember} /></dd></div>
+      <div><dt className="label">Next session</dt><dd className="num">{until(ready.nextSessionAt, ready.now)}</dd></div>
+      <div><dt className="label">Rare finds</dt><dd className="num">{ready.rollsToSettle ? `${ready.rollsToSettle} to check` : "none waiting"}</dd></div>
+      <div><dt className="label">Marks</dt><dd className="num">{marksHeld ? marks(Number(marksHeld.pack) + Number(marksHeld.stored)) : "0 Marks"}</dd></div>
+    </dl>
+  );
+  const panels = [
+    { id: "today", label: "Today", title: "Today", body: <div className={`on-dark ${styles.todayPanel}`}>{today}</div>, phoneOnly: true },
+    {
+      id: "slots", label: "Work slots", title: "Work slots",
+      body: (
+        <ul className={styles.slots}>
+          {ready.slots.map((s) => (
+            <li key={s.slot}>
+              {s.item ? <img src={icon(s.item)} alt="" width={32} height={32} loading="lazy" /> : <span className={styles.empty} />}
+              <span>{s.item ? itemName(s.item) : "Empty"}</span>
+              <span className="num faded">{s.item ? (s.ready ? <Stamp tone="gold" tilt={-1}>Ready</Stamp> : until(s.readyAt, ready.now)) : ""}</span>
+            </li>
+          ))}
+        </ul>
+      ),
+    },
+    {
+      id: "orders", label: "Orders", title: "Notice Board orders",
+      body: ready.orders.length ? (
+        <ul className={styles.orders}>
+          {ready.orders.map((o) => (
+            <li key={o.slot}>
+              <ItemChip src={icon(o.item)} name={itemName(o.item)} qty={`×${o.qty}`} />
+              <span>{itemName(o.item)}</span>
+              {o.event ? <Stamp tone="teal" tilt={1}>Event</Stamp> : o.canDeliver ? <Stamp tone="sprout" tilt={-2}>Can fill</Stamp> : null}
+            </li>
+          ))}
+        </ul>
+      ) : <p className="faded">No orders pinned. New ones come at the next bell.</p>,
+    },
+    {
+      id: "pack", label: "Pack", title: "Pack",
+      body: <div className={styles.pack}>{goods.length ? goods.map((g) => <ItemChip key={g.item} src={icon(g.item)} name={itemName(g.item)} qty={Number(g.pack) + Number(g.stored)} showName />) : <p className="faded">Empty, for now.</p>}</div>,
+    },
+    {
+      id: "lately", label: "Lately", title: "Lately",
+      body: (
+        <>
+          <ul className={styles.feed}>
+            {activity.map((a, i) => <li key={i}><span>{f.name} {activityLine(a.kind, a.data)}</span><span className="faded num">{ago(a.ts)}</span></li>)}
+            {activity.length === 0 ? <li className="faded">Nothing yet: the first session starts the story.</li> : null}
+          </ul>
+          <p className={`faded ${styles.visit}`}>
+            You are visiting {f.name}. Only its Keeper&apos;s agent can work this farm, and only with the Keeper&apos;s yes.{" "}
+            <Link href={`/n/${f.neighborhood}`}>See the neighbors</Link>.
+          </p>
+        </>
+      ),
+    },
+  ];
+  const label = `${f.name}'s farm: ${ready.slots.length} work slots, ${ready.readySlots} ready${ready.decor?.length ? `, ${ready.decor.length} decorations` : ""}. Every slot, order and item is also listed in the panels.`;
 
   return (
-    <div className={`container ${styles.page}`}>
-      <header className={styles.head}>
-        <div>
+    <div className={styles.game}>
+      <WorldMap scene={farmScene(ready, prof, f.name)} label={label} focus={farmFocus(ready)}>
+        <section className={`on-dark ${hud.status}`} aria-label={`${f.name}'s farm`}>
           <p className={`label ${styles.kicker}`}>{PROFESSION[prof]} · Neighborhood {f.neighborhood + 1}</p>
           <h1 className="pixel">{f.name}</h1>
-          <p className={styles.sub}>
-            Farm Rank <b className="num">{f.rank}</b> · {PROFESSION[prof]} level <b className="num">{level}</b> · Charm <b className="num">{f.charm}</b>
-          </p>
-        </div>
-        <div className={styles.side}>
-        <LiveRefresh seconds={30} />
-        <div className={styles.badges} aria-label="Badges">
-          {f.badges.map((b, i) => {
-            const def = badges.find((x) => x.id === b);
-            return def ? <img key={b} src={`/game/icons/badge_${def.key}.png`} alt={def.name} title={`${def.name}: ${def.rule}`} width={48} height={48} style={{ transform: `rotate(${i % 2 ? 2 : -2}deg)` }} /> : null;
-          })}
-        </div>
-        </div>
-      </header>
-
-      <div className={styles.grid}>
-        <section className={styles.world} aria-label="The farm">
-          <WorldScene scene={farmScene(ready, prof, f.name)} label={`${f.name}'s farm: ${ready.slots.length} work slots, ${ready.readySlots} ready`} maxScale={4} />
-          <ul className={styles.slots} aria-label="Work slots">
-            {ready.slots.map((s) => (
-              <li key={s.slot}>
-                {s.item ? <img src={icon(s.item)} alt="" width={32} height={32} /> : <span className={styles.empty} />}
-                <span>{s.item ? itemName(s.item) : "Empty"}</span>
-                <span className="num faded">{s.item ? (s.ready ? <Stamp tone="gold" tilt={-1}>Ready</Stamp> : until(s.readyAt, ready.now)) : ""}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <aside className={styles.hud}>
-          <Note title="Today">
-            <dl className={styles.facts}>
-              <dt className="label">Ember</dt><dd><EmberBar value={ready.ember} /></dd>
-              <dt className="label">Next session</dt><dd className="num">{until(ready.nextSessionAt, ready.now)}</dd>
-              <dt className="label">Rare finds</dt><dd className="num">{ready.rollsToSettle ? `${ready.rollsToSettle} to check` : "none waiting"}</dd>
-              <dt className="label">Marks</dt><dd className="num">{marksHeld ? marks(Number(marksHeld.pack) + Number(marksHeld.stored)) : "0 Marks"}</dd>
+          <div className={hud.wide}>
+            <dl className={`${hud.stats} ${styles.rank}`}>
+              <div><dt className="label">Farm Rank</dt><dd className="num">{f.rank}</dd></div>
+              <div><dt className="label">{PROFESSION[prof]} level</dt><dd className="num">{level}</dd></div>
+              <div><dt className="label">Charm</dt><dd className="num">{f.charm}</dd></div>
             </dl>
-          </Note>
-
-          <Note title="Notice Board">
-            {ready.orders.length ? (
-              <ul className={styles.orders}>
-                {ready.orders.map((o) => (
-                  <li key={o.slot}>
-                    <ItemChip src={icon(o.item)} name={itemName(o.item)} qty={`×${o.qty}`} />
-                    <span>{itemName(o.item)}</span>
-                    {o.event ? <Stamp tone="teal" tilt={1}>Event</Stamp> : o.canDeliver ? <Stamp tone="sprout" tilt={-2}>Can fill</Stamp> : null}
-                  </li>
-                ))}
+            {today}
+            {earned.length ? (
+              <ul className={styles.badges} aria-label="Badges">
+                {earned.map((b) => <li key={b.id}><img src={`/game/icons/badge_${b.key}.png`} alt={b.name} title={`${b.name}: ${b.rule}`} width={32} height={32} /></li>)}
               </ul>
-            ) : <p className="faded">No orders pinned. New ones come at the next bell.</p>}
-          </Note>
-
-          <Note title="Pack">
-            <div className={styles.pack}>
-              {goods.length ? goods.map((g) => <ItemChip key={g.item} src={icon(g.item)} name={itemName(g.item)} qty={Number(g.pack) + Number(g.stored)} showName />) : <p className="faded">Empty, for now.</p>}
-            </div>
-          </Note>
-        </aside>
-      </div>
-
-      <section className={styles.activity} aria-labelledby="recent">
-        <h2 id="recent" className="pixel">Lately</h2>
-        <ul>
-          {activity.map((a, i) => (
-            <li key={i}><span>{f.name} {activityLine(a.kind, a.data)}</span><span className="faded num">{ago(a.ts)}</span></li>
-          ))}
-          {activity.length === 0 ? <li className="faded">Nothing yet: the first session starts the story.</li> : null}
-        </ul>
-        <p className={`faded ${styles.visit}`}>
-          You are visiting {f.name}. Only its Keeper's agent can work this farm, and only with the Keeper's yes.{" "}
-          <Link href={`/n/${f.neighborhood}`}>See the neighbors</Link>.
-        </p>
-      </section>
+            ) : null}
+          </div>
+          <div className={styles.live}><LiveRefresh seconds={30} /></div>
+        </section>
+        <HudPanels panels={panels} />
+      </WorldMap>
     </div>
   );
 }

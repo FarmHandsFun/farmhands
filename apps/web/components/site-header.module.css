@@ -68,3 +68,16 @@
     position: relative;
   }
 }
+
+/* laptops: the six links, the logo and the search fit one row only when they sit closer together */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .inner {
+    gap: 12px;
+  }
+  .nav {
+    gap: 0;
+  }
+  .link {
+    padding: 8px 7px;
+  }
+}

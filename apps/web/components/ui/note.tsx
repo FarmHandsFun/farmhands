@@ -24,7 +24,7 @@ export function Stamp({ children, tone = "sprout", tilt = -2 }: { children: Reac
 export function ItemChip({ src, name, qty, showName = false }: { src: string; name: string; qty?: number | string; showName?: boolean }) {
   return (
     <span className={styles.chip}>
-      <img src={src} alt="" width={32} height={32} />
+      <img src={src} alt="" width={32} height={32} loading="lazy" />
       <span className={showName ? styles.chipName : "sr-only"}>{name}</span>
       {qty !== undefined ? <span className="num">{qty}</span> : null}
     </span>

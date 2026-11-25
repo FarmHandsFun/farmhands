@@ -1,70 +1,60 @@
-.page {
-  padding-top: clamp(1.5rem, 4vw, 3rem);
-}
-
-.head {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: end;
-  gap: 16px;
-  margin-bottom: 20px;
-}
-
-.head h1 {
-  font-size: 48px;
+/* the farm takes the whole screen under the site bar, like the valley */
+.game {
+  height: calc(100dvh - 76px);
+  min-height: 480px;
 }
 
 .kicker {
-  color: var(--forest);
-  margin: 0 0 8px;
+  margin: 0 0 4px;
+  color: var(--butter);
 }
 
-.sub {
-  margin: 10px 0 0;
-  color: var(--ink-plum);
+.game h1 {
+  font-size: 32px;
+  margin-bottom: 10px;
 }
 
-.side {
-  display: grid;
-  gap: 12px;
-  justify-items: end;
+.rank {
+  margin-bottom: 10px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid var(--oak);
 }
 
 .badges {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
   display: flex;
-  gap: 6px;
   flex-wrap: wrap;
-  justify-content: flex-end;
+  gap: 4px;
 }
 
 .badges img {
-  width: 48px;
-  height: 48px;
+  display: block;
+  image-rendering: pixelated;
 }
 
-.grid {
-  display: grid;
-  grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
-  gap: 24px;
-  align-items: start;
+.live {
+  margin-top: 10px;
 }
 
-.world {
-  min-width: 0;
+.todayPanel {
+  padding: 12px 16px;
+  background: var(--bark);
+  color: var(--parchment);
 }
 
 .slots {
   list-style: none;
   padding: 0;
-  margin: 16px 0 0;
+  margin: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
   gap: 8px;
 }
 
 .slots li {
   display: grid;
-  grid-template-columns: 32px 1fr auto;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
   gap: 8px;
   align-items: center;
   padding: 6px 8px;
@@ -79,28 +69,6 @@
   display: block;
 }
 
-.hud {
-  display: grid;
-  gap: 20px;
-}
-
-.facts {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 10px 16px;
-  margin: 0;
-  align-items: center;
-}
-
-.facts dt {
-  color: var(--ink-faded);
-}
-
-.facts dd {
-  margin: 0;
-  justify-self: end;
-}
-
 .orders {
   list-style: none;
   margin: 0;
@@ -111,7 +79,7 @@
 
 .orders li {
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   gap: 10px;
   align-items: center;
 }
@@ -126,49 +94,37 @@
   margin: 0;
 }
 
-.activity {
-  margin-top: clamp(2rem, 6vw, 4rem);
-  max-width: 820px;
-}
-
-.activity h2 {
-  font-size: 32px;
-  margin-bottom: 12px;
-}
-
-.activity ul {
+.feed {
   list-style: none;
   padding: 0;
   margin: 0;
-  border-top: 2px solid var(--paper-aged);
+  display: grid;
+  gap: 10px;
 }
 
-.activity li {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 8px 4px;
-  border-bottom: 2px solid var(--paper-aged);
+.feed li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: baseline;
 }
 
 .visit {
   margin-top: 16px;
 }
 
-@media (max-width: 899px) {
-  .grid {
-    grid-template-columns: 1fr;
+@media (max-width: 639px) {
+  .game {
+    height: 82dvh;
   }
-  .head {
-    grid-template-columns: 1fr;
+  .kicker {
+    display: none; /* phones keep a one-line strip: the name and the live switch */
   }
-  .badges {
-    justify-content: flex-start;
+  .game h1 {
+    font-size: 16px;
+    margin: 0;
   }
-  .side {
-    justify-items: start;
-  }
-  .head h1 {
-    font-size: 32px;
+  .live {
+    margin-top: 0;
   }
 }

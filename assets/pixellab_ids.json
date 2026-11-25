@@ -130,7 +130,8 @@
     "tree_oak": "246dbd0b-35a8-4488-86ea-9ce866100209",
     "tree_pine": "6b3ae7d3-c8ac-4c59-ba86-165eba76f3be",
     "tree_young": "f55fdfca-ef0a-4fbc-a32e-8e224cbe7c80",
-    "bush": "bf8925da-7488-42d6-be75-00dda2617fe0"
+    "bush": "bf8925da-7488-42d6-be75-00dda2617fe0",
+    "tool_shed": "248e19e8-c4a0-4326-8358-9a3f60b46498"
   },
   "buildings_front": {
     "ledger_hall": "afcf3d37-47d2-407b-a967-597adcc1e8db",
@@ -152,7 +153,8 @@
       "mill1": "5e7c4dbd-3c29-4f54-8453-3c569accf960",
       "mill2": "d9f86d2b-1133-4a40-b8ed-74ee8182450c",
       "mill3": "38e4f259-ead0-443f-b804-af2159e9f648"
-    }
+    },
+    "farm_cottage": "519ef7c4-1c82-4c53-bedd-eb328d98e6ca"
   },
   "decals": {
     "pack": "c8d47ec7-3972-4a3b-9005-8058c71f4f0b",
@@ -196,5 +198,18 @@
     "npc_juniper": "d2439c58-0b63-4d77-8eff-ba7da4197266",
     "npc_quartermaster": "1e51ddd3-fd4d-4c33-876c-b25678095ae3",
     "npc_hollis": "2d936bfc-9e9f-4622-98eb-521558d92386"
+  },
+  "portraits": {
+    "mayor_bramble": "1fbd13bf-a2f8-4bfc-88b2-96b6605292e2",
+    "hesper": "9143119c-90d1-44b6-811e-590e372d7a9d",
+    "wren": "ba53a0c8-ce0f-416b-b7ee-75c4f3b14a56",
+    "sage_mallow": "08861d4f-696d-4694-9c03-04f15a8fe58d",
+    "lumen": "d047285a-95b0-4cb9-9aa3-25e2b253476a",
+    "tock": "bb5ceeb6-72a5-4929-ae5e-5387b16662d5",
+    "pim": "30e13a1c-fede-420b-8f36-aa8485332e75",
+    "juniper": "f20a3b2d-e351-4fdc-86c8-1e9e64de363f",
+    "hollis": "bcad1a6e-fbd2-4db1-bcc9-9d535c7bd091",
+    "dorrit": "head crop of the sprite, 2x nearest",
+    "quartermaster": "head crop of the sprite, 2x nearest"
   }
 }

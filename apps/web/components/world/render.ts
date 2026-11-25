@@ -112,8 +112,14 @@ export async function buildWorld(PIXI: Pixi, app: Application, scene: SceneSpec)
   const terrains: { tileset: string; corners: number[][]; skip?: string }[] = [{ tileset: scene.tileset, corners: scene.corners }, ...(scene.layers ?? [])];
   const urls = new Set<string>(terrains.map((t) => `/game/tiles/${t.tileset}.png`));
   for (const s of scene.sprites) for (const u of Array.isArray(s.src) ? s.src : [s.src]) urls.add(u);
-  const [loaded, index] = await Promise.all([PIXI.Assets.load([...urls]), wang(), document.fonts.ready]);
-  for (const t of Object.values(loaded) as Texture[]) t.source.scaleMode = "nearest";
+  // one missing picture leaves a gap, never an empty world
+  const [settled, index] = await Promise.all([
+    Promise.all([...urls].map((u) => PIXI.Assets.load<Texture>(u).then((t) => [u, t] as const, () => (console.warn(`missing art: ${u}`), [u, null] as const)))),
+    wang(),
+    document.fonts.ready,
+  ]);
+  const loaded: Record<string, Texture> = {};
+  for (const [u, t] of settled) if (t) { t.source.scaleMode = "nearest"; loaded[u] = t; }
 
   const root = new PIXI.Container();
   // terrain: each tile picks its Wang variant from its four corners; a layer only draws where its own terrain shows
@@ -160,6 +166,7 @@ export async function buildWorld(PIXI: Pixi, app: Application, scene: SceneSpec)
   const hotspots: World["hotspots"] = [];
   for (const s of [...scene.sprites].sort((a, b) => a.y - b.y)) {
     const urls = Array.isArray(s.src) ? s.src : [s.src];
+    if (urls.some((u) => !loaded[u])) continue;
     const list = urls.map((u) => (s.fabric ? cloth(PIXI, u, loaded[u] as Texture, s.fabric) : (loaded[u] as Texture)));
     const sprite = list.length > 1 ? new PIXI.AnimatedSprite(list) : new PIXI.Sprite(list[0]);
     sprite.anchor.set(...(s.anchor ?? [0.5, 1]));

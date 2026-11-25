@@ -22,7 +22,7 @@ const many = (src: string, at: readonly (readonly [number, number])[], extra: Pa
   at.map(([x, y]) => ({ src, ...foot(x, y), ...extra }));
 
 /** Natural things never stand on a grid: each is nudged a little, the same way on every load. */
-const jitter = (src: string, at: readonly (readonly [number, number])[], seed: number, amount = 0.35) => {
+export const jitter = (src: string, at: readonly (readonly [number, number])[], seed: number, amount = 0.35) => {
   const rnd = seeded(seed);
   return at.map(([x, y]) => ({ src, ...foot(x + (rnd() - 0.5) * 2 * amount, y + (rnd() - 0.5) * 2 * amount), flipX: rnd() < 0.5 }));
 };
@@ -66,15 +66,16 @@ const frontage = (src: string, x: number, label: string, tag: string, extra: Par
 // small things on the ground, by where they grow: grass and flowers on lawns, stones on the quarry floor,
 // leaves and mushrooms under the pines (files in /game/props/decals, named by their pool)
 const decal = (names: string[]) => names.map((n) => `/game/props/decals/${n}.png`);
-export const DECALS: Record<"lawn" | "stone" | "wood", string[]> = {
+export const DECALS: Record<"lawn" | "stone" | "wood" | "paving", string[]> = {
+  paving: decal(["stone_pebbles", "stone_dirt", "wood_leaves_autumn", "wood_leaf_twig", "stone_brown"]),
   lawn: decal(["lawn_buttercups", "lawn_clover", "lawn_clover_flower", "lawn_daisies", "lawn_dandelion", "lawn_forgetmenot", "lawn_grass_short", "lawn_grass_tall", "lawn_pinkflowers", "lawn_violets", "lawn_weed", "lawn_worn"]),
   stone: decal(["stone_brown", "stone_dirt", "stone_mossy", "stone_pebbles", "stone_stepping"]),
   wood: decal(["wood_fern", "wood_leaf_twig", "wood_leaves_autumn", "wood_moss", "wood_mushroom_red", "wood_mushrooms", "wood_twig"]),
 };
 
 /** Scatters ground detail in small clusters, never on roads, the square, water, fields or under the grove. */
-function decals(base: number[][], layers: NonNullable<SceneSpec["layers"]>, cols: number, rows: number): SpriteSpec[] {
-  const rnd = seeded(42);
+export function decals(base: number[][], layers: NonNullable<SceneSpec["layers"]>, cols: number, rows: number, seed = 42, clusters = 190): SpriteSpec[] {
+  const rnd = seeded(seed);
   const key = (c: number[][], x: number, y: number) => `${c[y]![x]}${c[y]![x + 1]}${c[y + 1]![x]}${c[y + 1]![x + 1]}`;
   const zone = (x: number, y: number): keyof typeof DECALS | null => {
     if (key(base, x, y) !== "1111") return null; // Sunfield's soil
@@ -83,17 +84,18 @@ function decals(base: number[][], layers: NonNullable<SceneSpec["layers"]>, cols
       if (key(l.corners, x, y) === (l.skip ?? "1111")) continue;
       if (l.tileset === "grass_quarry") found = "stone";
       else if (l.tileset === "grass_forest") found = "wood";
+      else if (l.tileset === "grass_plaza" && key(l.corners, x, y) === "0000") found = "paving";
       else return null;
     }
     return found;
   };
   const out: SpriteSpec[] = [];
-  for (let i = 0; i < 150; i++) {
+  for (let i = 0; i < clusters; i++) {
     const cx = 1 + rnd() * (cols - 2), cy = 1 + rnd() * (rows - 2);
     const z = zone(Math.floor(cx), Math.floor(cy));
     const pool = z && DECALS[z];
     if (!pool?.length) continue;
-    const n = 1 + Math.floor(rnd() * 3);
+    const n = z === "paving" ? 1 : 1 + Math.floor(rnd() * 3); // the square is swept: single leaves and pebbles
     for (let k = 0; k < n; k++) {
       const x = cx + (rnd() - 0.5) * 1.6, y = cy + (rnd() - 0.5) * 1.2;
       if (zone(Math.floor(x), Math.floor(y)) !== z) continue;

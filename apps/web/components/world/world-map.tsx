@@ -5,15 +5,15 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { buildWorld } from "./render";
 import type { SceneSpec } from "./scene";
 import { TILE } from "./scene";
-import styles from "./valley-map.module.css";
+import styles from "./world-map.module.css";
 
 const ELASTIC = 0.2; // how far past the edge a drag may pull, as a share of the overshoot
 const STEPS = 3; // zoom levels above the one that fills the frame
 const TAP = 6; // CSS px a pointer may travel and still count as a tap
 
-/** The valley as a full-screen map with a camera (the HUD rides on top as children): drag to look around, wheel or pinch to zoom in whole steps (pixel art stays
+/** A world (the valley, a farm) as a full-screen map with a camera (the HUD rides on top as children): drag to look around, wheel or pinch to zoom in whole steps (pixel art stays
  *  crisp), arrow keys and the buttons do the same without a pointer. Places with a page open on tap. */
-export function ValleyMap({ scene, label, focus, children }: { scene: SceneSpec; label: string; focus: [number, number]; children?: React.ReactNode }) {
+export function WorldMap({ scene, label, focus, children }: { scene: SceneSpec; label: string; focus: [number, number]; children?: React.ReactNode }) {
   const router = useRouter();
   const host = useRef<HTMLDivElement>(null);
   const [playing, setPlaying] = useState<boolean | null>(null);
@@ -253,12 +253,12 @@ export function ValleyMap({ scene, label, focus, children }: { scene: SceneSpec;
         role="region"
         aria-roledescription="map"
         aria-label={label}
-        aria-describedby="valley-map-keys"
+        aria-describedby="world-map-keys"
         onKeyDown={onKey}
       >
         {tip ? <span className={`label ${styles.tip}`} style={{ left: tip.left, top: tip.top }}>{tip.text}</span> : null}
       </div>
-      <p id="valley-map-keys" className="sr-only">Arrow keys move around the valley, plus and minus zoom, zero resets the view. Every place on the map is also listed under Places.</p>
+      <p id="world-map-keys" className="sr-only">Arrow keys move around the map, plus and minus zoom, zero resets the view. Every place on the map is also listed in the panels.</p>
       <div className={`on-dark ${styles.bar}`}>
         <span className={`num ${styles.level}`} role="status">{zoom.of ? `Zoom ${zoom.level} of ${zoom.of}` : ""}</span>
         <button type="button" className={`label ${styles.btn}`} onClick={() => controls.current?.zoomBy(1)} disabled={zoom.level >= zoom.of}>Zoom in</button>
