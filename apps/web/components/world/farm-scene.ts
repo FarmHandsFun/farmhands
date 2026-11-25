@@ -3,11 +3,12 @@
 import type { Ready } from "../../lib/api";
 import { icon, item, itemKey, professionKey, slotArt } from "../../lib/game";
 import { cornersWith, frames, type SceneSpec, type SpriteSpec, TILE } from "./scene";
+import { fabricOf } from "./valley-scene";
 
 const TERRAIN = ["grass_soil", "grass_soil", "grass_quarry", "grass_forest"] as const; // by profession
 const FIRST_CYCLE = 120; // GameActions.FIRST_CYCLE: a slot's first crop grows in 2 minutes
 
-export function farmScene(ready: Ready, profession: number): SceneSpec {
+export function farmScene(ready: Ready, profession: number, name = ""): SceneSpec {
   const perRow = 6;
   const rows = Math.ceil(Math.max(ready.slots.length, 1) / perRow);
   const cols = perRow + 6, sceneRows = rows + 4;
@@ -26,7 +27,7 @@ export function farmScene(ready: Ready, profession: number): SceneSpec {
   const working = ready.slots.some((s) => s.item !== 0);
   const who = `farmhand_${professionKey(profession)}`;
   sprites.push({
-    src: frames(who, working ? "work" : "idle", "east", working ? 9 : 5), fps: working ? 10 : 6,
+    src: frames(who, working ? "work" : "idle", "east", working ? 9 : 5), fps: working ? 10 : 6, fabric: fabricOf(name),
     x: (bed.x - 1) * TILE + TILE / 2, y: (bed.y + Math.ceil(rows / 2) + 1) * TILE - 6,
   });
   // decor along the right and bottom edge, in plot order

@@ -54,7 +54,7 @@ export default async function FarmPage({ params }: PageProps<"/farm/[name]">) {
 
       <div className={styles.grid}>
         <section className={styles.world} aria-label="The farm">
-          <WorldScene scene={farmScene(ready, prof)} label={`${f.name}'s farm: ${ready.slots.length} work slots, ${ready.readySlots} ready`} maxScale={4} />
+          <WorldScene scene={farmScene(ready, prof, f.name)} label={`${f.name}'s farm: ${ready.slots.length} work slots, ${ready.readySlots} ready`} maxScale={4} />
           <ul className={styles.slots} aria-label="Work slots">
             {ready.slots.map((s) => (
               <li key={s.slot}>

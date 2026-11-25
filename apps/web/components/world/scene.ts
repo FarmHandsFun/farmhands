@@ -19,6 +19,10 @@ export interface SpriteSpec {
   tagOn?: boolean;
   /** art px above the feet where the tag sits, for art whose top is mostly empty (an unbuilt site) */
   tagAt?: number;
+  /** lies on the ground (pebbles, clover): drawn under every shadow and never over anyone's feet */
+  ground?: boolean;
+  /** a farmhand's fabric: 0 the cream they were sewn from, 1-3 other cloths (see FABRICS in render.ts) */
+  fabric?: number;
 }
 
 export interface SceneSpec {
@@ -48,3 +52,35 @@ export function cornersWith(cols: number, rows: number, patches: { x: number; y:
 /** The frames of a character animation: /game/chars/<who>/anim/<kind>/<dir>/frame_000.png … */
 export const frames = (who: string, kind: "idle" | "work", dir: "south" | "east" | "north" | "west", count: number) =>
   Array.from({ length: count }, (_, i) => `/game/chars/${who}/anim/${kind}/${dir}/frame_${String(i).padStart(3, "0")}.png`);
+
+/** A seeded random source: the same map every load, without a visible pattern. */
+export function seeded(seed: number) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** Patches with a natural edge: each is an ellipse inside its box whose rim wobbles, for ground that was never
+ *  laid out by hand (a quarry floor, a forest floor, a clearing). `fill` as in cornersWith. */
+export function cornersOrganic(cols: number, rows: number, patches: { x: number; y: number; w: number; h: number }[], fill: 0 | 1 = 0, seed = 7): number[][] {
+  const c = Array.from({ length: rows + 1 }, () => Array.from({ length: cols + 1 }, () => 1 - fill));
+  const rnd = seeded(seed);
+  for (const p of patches) {
+    const cx = p.x + p.w / 2, cy = p.y + p.h / 2, rx = p.w / 2 + 0.5, ry = p.h / 2 + 0.5;
+    const wobble = Array.from({ length: 16 }, () => 0.78 + rnd() * 0.3); // rim radius by direction
+    for (let y = Math.floor(p.y - 1); y <= p.y + p.h + 1; y++) {
+      for (let x = Math.floor(p.x - 1); x <= p.x + p.w + 1; x++) {
+        if (c[y]?.[x] === undefined) continue;
+        const dx = (x - cx) / rx, dy = (y - cy) / ry;
+        const dir = Math.round(((Math.atan2(dy, dx) + Math.PI) / (2 * Math.PI)) * 16) % 16;
+        if (dx * dx + dy * dy <= wobble[dir]! ** 2 * 1.15) c[y]![x] = fill;
+      }
+    }
+  }
+  return c;
+}

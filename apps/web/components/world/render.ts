@@ -32,6 +32,45 @@ export interface World {
 }
 
 const DARK = 0x1e1a24;
+const PAVED = new Set(["grass_plaza", "grass_road", "grass_cobble"]);
+
+// A farmhand's cloth is one four-tone ramp; each Keeper's farmhand gets its own, so a crowd is not a row of twins.
+// The overalls (the profession's colour) are never touched. Every tone is from the Farmhands palette.
+const CREAM = [0xf7f0dc, 0xe9dcc0, 0xcbc3ae, 0xa89f8a];
+export const FABRICS = [
+  CREAM,
+  [0xfbf7ef, 0xf4e2a1, 0xe8c872, 0xc9a26b], // oat
+  [0xfbf7ef, 0xd8dde6, 0xc4bfc2, 0x98939a], // linen grey
+  [0xe9dcc0, 0xc9a26b, 0xa3784c, 0x7d5838], // tan
+]; // faces stay warm or neutral: a cool cloth reads as sickly on a doll's face
+const recolored = new Map<string, Texture>();
+
+/** The same frame sewn from another cloth, swapped pixel by pixel on a canvas so it stays crisp. Cached. */
+function cloth(PIXI: Pixi, url: string, tex: Texture, fabric: number): Texture {
+  const key = `${url}#${fabric}`;
+  const hit = recolored.get(key);
+  if (hit) return hit;
+  const canvas = document.createElement("canvas");
+  canvas.width = tex.width;
+  canvas.height = tex.height;
+  const ctx = canvas.getContext("2d")!;
+  ctx.drawImage(tex.source.resource as CanvasImageSource, 0, 0);
+  const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  const to = FABRICS[fabric]!;
+  for (let i = 0; i < img.data.length; i += 4) {
+    const rgb = (img.data[i]! << 16) | (img.data[i + 1]! << 8) | img.data[i + 2]!;
+    const k = CREAM.indexOf(rgb);
+    if (k < 0) continue;
+    img.data[i] = to[k]! >> 16;
+    img.data[i + 1] = (to[k]! >> 8) & 0xff;
+    img.data[i + 2] = to[k]! & 0xff;
+  }
+  ctx.putImageData(img, 0, 0);
+  const out = PIXI.Texture.from(canvas);
+  out.source.scaleMode = "nearest";
+  recolored.set(key, out);
+  return out;
+}
 
 /** next/font hashes the family name; the real one lives in the CSS variable the layout sets. */
 const miniFont = () =>
@@ -40,7 +79,7 @@ const miniFont = () =>
 /** Flat things cast no shadow, people a blob, everything standing a slanted one. */
 function shadowOf(src: string): "cast" | "blob" | "none" {
   if (src.includes("/chars/")) return "blob";
-  if (/\/slots\/|grass_tuft|flowers_|brick_path|caravan_rug|leaf_pile|mushroom_ring/.test(src)) return "none";
+  if (/\/slots\/|\/decals\/|grass_tuft|flowers_|brick_path|caravan_rug|leaf_pile|mushroom_ring/.test(src)) return "none";
   return "cast";
 }
 
@@ -94,12 +133,20 @@ export async function buildWorld(PIXI: Pixi, app: Application, scene: SceneSpec)
         const [fx, fy] = pos;
         const tile = new PIXI.Sprite(new PIXI.Texture({ source: sheet, frame: new PIXI.Rectangle(fx, fy, TILE, TILE) }));
         tile.position.set(x * TILE, y * TILE);
+        // a tile of one terrain all over is mirrored on a hash of its place, so a field of grass never repeats
+        // (only natural ground: paving has seams that must meet)
+        if (!set["*"] && !PAVED.has(t.tileset) && /^(0000|1111)$/.test(key) && ((x * 73856093) ^ (y * 19349663)) & 1) {
+          tile.scale.x = -1;
+          tile.x += TILE;
+        }
         ground.addChild(tile);
       }
     }
     root.addChild(ground);
   });
 
+  const groundLayer = new PIXI.Container();
+  root.addChild(groundLayer);
   // shadows share one layer drawn at one alpha, so where two overlap the ground is not darkened twice
   const shadows = new PIXI.Container();
   shadows.filters = [new PIXI.AlphaFilter({ alpha: 0.32 })];
@@ -112,7 +159,8 @@ export async function buildWorld(PIXI: Pixi, app: Application, scene: SceneSpec)
   const moving: AnimatedSprite[] = [];
   const hotspots: World["hotspots"] = [];
   for (const s of [...scene.sprites].sort((a, b) => a.y - b.y)) {
-    const list = (Array.isArray(s.src) ? s.src : [s.src]).map((u) => loaded[u] as Texture);
+    const urls = Array.isArray(s.src) ? s.src : [s.src];
+    const list = urls.map((u) => (s.fabric ? cloth(PIXI, u, loaded[u] as Texture, s.fabric) : (loaded[u] as Texture)));
     const sprite = list.length > 1 ? new PIXI.AnimatedSprite(list) : new PIXI.Sprite(list[0]);
     sprite.anchor.set(...(s.anchor ?? [0.5, 1]));
     sprite.position.set(Math.round(s.x), Math.round(s.y));
@@ -122,6 +170,10 @@ export async function buildWorld(PIXI: Pixi, app: Application, scene: SceneSpec)
       moving.push(sprite);
     }
     if (s.href) hotspots.push({ sprite, spec: s });
+    if (s.ground) {
+      groundLayer.addChild(sprite);
+      continue;
+    }
     things.addChild(sprite);
 
     const kind = s.shadow ?? shadowOf(Array.isArray(s.src) ? s.src[0]! : s.src);

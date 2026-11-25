@@ -158,6 +158,15 @@ first stop on every page and slides into view on focus.
   the same thing on one map is a defect.
 - **Stages share a footprint.** Restoration stages are drawn from the finished building, so the site, the
   foundation, the walls and the roof all sit on the same ground and the same feet.
+- **One family of people.** Every NPC is an Old Hand: drawn with the farmhand base as the style reference
+  (PixelLab pro, `style_character_id`), so all share the cream cloth face, button eyes and rosy cheeks, while each
+  has its own build, clothes and props. A human face, a dark or eerie doll, or a body copied from the farmhand is
+  rejected. Farmhands differ by cloth (cream, oat, linen, tan, chosen from the name); faces stay warm or neutral.
+- **Placed like a place, not a template.** Man-made things keep their order (lamps staggered every four tiles,
+  buildings square to the road, orchards in offset rows); natural things are nudged and mixed (trees, bushes,
+  flowers), ground detail is scattered in small clusters by zone, wild ground has a wavy edge, and brooks bend.
+  Props face the way their art faces: a bench looks south, so it stands north of what it looks at. People idle in
+  twos and threes turned toward each other, never in a ring.
 - **Candidates, then a pick.** Generate two or three per asset and keep only the ones that meet this bible,
   compared side by side on a road with a farmhand at the door before they go in.
 

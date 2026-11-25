@@ -4,17 +4,17 @@
     "farmhand_farmer": "c8688da9-9f68-41eb-b40a-d336c8767c0e",
     "farmhand_miner": "21e9fed8-5c73-441a-9dc9-26f7bcc3f61e",
     "farmhand_woodcutter": "7f58b022-b92a-44b0-94aa-3f65e21764b1",
-    "npc_mayor_bramble": "0793f2cf-7c66-4eaa-8fc9-6b0b82647d10",
-    "npc_tock": "346d786e-636d-4790-86fa-a99becb49789",
-    "npc_hesper": "af34bd66-cdf6-4f7f-98eb-eaf95d604d08",
-    "npc_dorrit": "2bb75271-ba95-45d3-b332-3bfc282ba5fa",
-    "npc_wren": "5e2a0573-ffd4-4678-8c83-fd3e019cc56d",
-    "npc_sage_mallow": "439c970e-d862-43d3-a36a-fb2f8b992e00",
-    "npc_pim": "84644834-10ea-4942-9cca-b8d2f7580794",
-    "npc_lumen": "cde5ac7c-66ce-48a6-9b2d-4a2fc8bbda04",
-    "npc_juniper": "d2439c58-0b63-4d77-8eff-ba7da4197266",
-    "npc_quartermaster": "1e51ddd3-fd4d-4c33-876c-b25678095ae3",
-    "npc_hollis": "2d936bfc-9e9f-4622-98eb-521558d92386"
+    "npc_mayor_bramble": "89cb9415-d897-4828-bf29-27d161e0efb9",
+    "npc_tock": "fc131183-163b-4aa8-896e-ebdc296bf763",
+    "npc_hesper": "febc4663-3ac5-42d7-b517-eba4e162eb2d",
+    "npc_dorrit": "cac11775-c253-4bde-9781-4ec42bf94051",
+    "npc_wren": "d66346f0-86e1-46bd-b1df-af2b09f2ce79",
+    "npc_sage_mallow": "15abe3a9-86ac-4fc6-a8be-274dffe69f2a",
+    "npc_pim": "3c228ab2-07bf-47b5-b9db-b6032184233a",
+    "npc_lumen": "c5fe3f17-935e-4c9e-ac28-eec24da76894",
+    "npc_juniper": "8312c479-b7c0-477d-a290-52207e8eae43",
+    "npc_quartermaster": "8ff822ec-0c9f-4d16-9f17-6b5c0a6fa4d0",
+    "npc_hollis": "15d47ed7-486f-48d7-b968-bdf585888374"
   },
   "tilesets": {
     "grass_dirt": "30e5a576-fe1b-41fa-8052-73100fbb5f5b",
@@ -153,5 +153,48 @@
       "mill2": "d9f86d2b-1133-4a40-b8ed-74ee8182450c",
       "mill3": "38e4f259-ead0-443f-b804-af2159e9f648"
     }
+  },
+  "decals": {
+    "pack": "c8d47ec7-3972-4a3b-9005-8058c71f4f0b",
+    "lawn_grass_tall": "741efa81-0d1d-4896-9573-f4e4427c42d8",
+    "lawn_grass_short": "9ce7f221-dbfd-4f2f-887c-bc4c08d861e2",
+    "lawn_clover": "19c05209-6364-4921-8589-44fbf9942a91",
+    "lawn_clover_flower": "d1995792-367d-4499-892a-8ee1625c5417",
+    "lawn_daisies": "53252d8d-d2de-4ec1-b016-df372ab52098",
+    "lawn_buttercups": "fd732fae-f07b-4261-8528-7ca875519837",
+    "lawn_violets": "52acf86b-aad9-4557-b246-8da52aa63157",
+    "lawn_pinkflowers": "b643f98f-e961-44ea-98bb-ba6391e6443d",
+    "stone_pebbles": "bc18b55d-7ae5-4285-9e39-ffb7b495aa05",
+    "stone_stepping": "48fbc22b-699e-4a7e-a855-2af094969bee",
+    "stone_mossy": "e67dbd50-d415-4760-9bd4-b71e392d4e1a",
+    "stone_brown": "852e8bc6-7cbb-49b7-89a1-c4f0bd7ce47f",
+    "wood_leaves_autumn": "9e7907a3-0b32-4f1a-bfd8-2ddfd64d49f6",
+    "wood_leaf_twig": "931d1719-5ee4-46d7-b69a-394e1f11dc13",
+    "wood_twig": "64f6fb62-cff1-4314-8108-6f762e8279f1",
+    "wood_mushrooms": "1677ebf3-7727-407f-90d5-c47a79dc7c9a",
+    "wood_mushroom_red": "93a965b8-4fe2-4559-871c-76145006b882",
+    "wood_fern": "d87fb6e4-5502-4aa4-b375-8d8c3f384e62",
+    "lawn_dandelion": "ed9f0367-f849-4957-89fe-17dea95c52ed",
+    "lawn_weed": "e4ff1a53-393f-4d22-a202-2bf62331b515",
+    "wood_moss": "af2954f1-33d2-4b86-8fca-dad9e4c957ca",
+    "stone_dirt": "21442b93-3651-450b-87e3-f8507bb5e3a0",
+    "lawn_worn": "38bcb695-8cfc-4725-b167-95d9f597b680",
+    "lawn_forgetmenot": "120ee094-3183-49ee-b1cc-7a9b1f5528f6"
+  },
+  "rejected": {
+    "grass_plaza_irregular": "aa834ab7-9945-45e9-966d-96559496ef79 (one irregular tile repeats into a visible wallpaper)"
+  },
+  "characters_old": {
+    "npc_mayor_bramble": "0793f2cf-7c66-4eaa-8fc9-6b0b82647d10",
+    "npc_tock": "346d786e-636d-4790-86fa-a99becb49789",
+    "npc_hesper": "af34bd66-cdf6-4f7f-98eb-eaf95d604d08",
+    "npc_dorrit": "2bb75271-ba95-45d3-b332-3bfc282ba5fa",
+    "npc_wren": "5e2a0573-ffd4-4678-8c83-fd3e019cc56d",
+    "npc_sage_mallow": "439c970e-d862-43d3-a36a-fb2f8b992e00",
+    "npc_pim": "84644834-10ea-4942-9cca-b8d2f7580794",
+    "npc_lumen": "cde5ac7c-66ce-48a6-9b2d-4a2fc8bbda04",
+    "npc_juniper": "d2439c58-0b63-4d77-8eff-ba7da4197266",
+    "npc_quartermaster": "1e51ddd3-fd4d-4c33-876c-b25678095ae3",
+    "npc_hollis": "2d936bfc-9e9f-4622-98eb-521558d92386"
   }
 }
