@@ -126,6 +126,32 @@
     "bench": "399be7b2-78ea-4d09-a4b2-0ab7aed840a1",
     "signboard": "5379a332-ade3-4946-9a50-6e1a6aa7552f",
     "planter": "2405c108-dde1-477c-8731-9e0b9f5246df",
-    "rail_fence": "dc3a5a2e-bd1a-410a-a3ad-94ebfd71e63e"
+    "rail_fence": "dc3a5a2e-bd1a-410a-a3ad-94ebfd71e63e",
+    "tree_oak": "246dbd0b-35a8-4488-86ea-9ce866100209",
+    "tree_pine": "6b3ae7d3-c8ac-4c59-ba86-165eba76f3be",
+    "tree_young": "f55fdfca-ef0a-4fbc-a32e-8e224cbe7c80",
+    "bush": "bf8925da-7488-42d6-be75-00dda2617fe0"
+  },
+  "buildings_front": {
+    "ledger_hall": "afcf3d37-47d2-407b-a967-597adcc1e8db",
+    "bakery": "b7e391b1-a35a-4de0-910b-4be9df5e676d",
+    "workshop": "c5b05915-21b0-432e-84fb-6a226ac4a3a6",
+    "archive": "1b6f6188-562e-4058-8f5e-a734c6f607b3",
+    "waking_hall": "73227b25-8f9d-4a2b-85e9-feee87217aa0",
+    "market_stall": "ba5f1ba3-44ac-4c49-a4eb-423408708608",
+    "market_stall_b": "c9aafe55-26be-43e5-9838-2f7163c7f549",
+    "pim_cart": "1e72d25a-4b22-4317-845e-031dc6f22846",
+    "grand_barn_complete": "0cdbb29b-5d13-467f-8faa-57e96295bd5e",
+    "old_mill_complete": "ff799bee-8fbe-4d0a-922d-9ac5382341d6",
+    "_stage_edits": {
+      "barn0": "07fb0196-1850-4481-9a3b-12178ab5fa66",
+      "barn1": "3ae667c6-f34e-4d1a-814f-20be8f85a9f1",
+      "barn2": "b77de76d-5d06-49cb-ad8b-1946c6e69db9",
+      "barn3": "33d6873b-b91c-4a41-90f7-2a055beb6510",
+      "mill0": "3fbcd573-0266-49d2-8d1f-eb9a8b300fe1",
+      "mill1": "5e7c4dbd-3c29-4f54-8453-3c569accf960",
+      "mill2": "d9f86d2b-1133-4a40-b8ed-74ee8182450c",
+      "mill3": "38e4f259-ead0-443f-b804-af2159e9f648"
+    }
   }
 }

@@ -1,5 +1,6 @@
 // Copies the game art from the repo's assets/ into public/game (git-ignored), so the web serves exactly the files
-// the art pipeline produced. Runs before dev and build. Test sheets and review crops stay out.
+// the art pipeline produced. Runs before dev and build. Test sheets, review crops and archived art (folders named
+// _something, such as _iso for the old angled buildings) stay out.
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -9,7 +10,7 @@ const parts = ["brand", "buildings", "chars", "decor", "icons", "portraits", "pr
 rmSync(to, { recursive: true, force: true });
 mkdirSync(to, { recursive: true });
 for (const p of parts) {
-  if (existsSync(join(from, p))) cpSync(join(from, p), join(to, p), { recursive: true, filter: (src) => !/\/_v1(\/|$)|_sheet\.png$|\/test\//.test(src) });
+  if (existsSync(join(from, p))) cpSync(join(from, p), join(to, p), { recursive: true, filter: (src) => !/\/_[a-z0-9]+(\/|$)|_sheet\.png$|\/test\//.test(src) });
 }
 // Wang tilesets: corners (NW NE SW SE, 0 = lower terrain, 1 = upper) -> the tile's x,y in its sheet. Sets with a
 // raised wall (25 tiles) are picked by their 4x4 vertex pattern instead, under "*": [pattern, x, y] with 0 lower,

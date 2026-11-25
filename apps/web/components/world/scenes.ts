@@ -15,7 +15,7 @@ export function landingFarm(): SceneSpec {
       ...crops,
       { src: frames("farmhand_farmer", "work", "east", 9), fps: 10, ...at(1, 3), label: "A farmhand harvesting wheat" },
       { src: "/game/buildings/notice_board.png", ...at(8, 2) },
-      { src: "/game/props/extra/tree.png", ...at(10, 2) },
+      { src: "/game/props/town/tree_oak.png", ...at(10, 2) },
       { src: "/game/props/haystack.png", ...at(7, 4) },
       { src: "/game/decor/scarecrow.png", ...at(6, 1) },
       { src: "/game/props/well.png", ...at(10, 4) },

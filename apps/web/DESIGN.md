@@ -144,6 +144,23 @@ first stop on every page and slides into view on focus.
 - **Names live in the world:** NPCs and farmhands carry a small dark name plate; places have their name painted
   on a signboard. Hover and the Places panel repeat them for pointer and keyboard.
 
+### Art bible (every world asset obeys it; anything that breaks it is regenerated, not placed)
+- **One camera: front-facing, seen slightly from above.** Every building's front wall runs parallel to the bottom
+  edge of the screen, its side walls hidden, the roof's top visible. Never isometric, never a 45 degree corner
+  toward the viewer: the roads and tiles are straight, so the buildings must be too.
+- **One light:** from the front left. Shadows fall back and to the right (drawn by the renderer, not in the art).
+- **One scale.** A tile is 32 px; a farmhand stands about 34 px tall on a 48 px canvas. A door is about a farmhand
+  tall (36 to 44 px). Small buildings (bakery, workshop, Waking Hall) are 160 px wide (5 tiles), tall ones
+  (Archive) 160 x 192, the town's landmarks (Ledger Hall, Grand Barn, Old Mill) 192 to 224 px. Stalls and carts
+  96 px, props 32 to 64 px.
+- **No words in the art.** Generated lettering comes out misspelled; names are painted by the renderer.
+- **One family per kind:** one tree family (three variants and a bush), one fence, one lamp. A second style of
+  the same thing on one map is a defect.
+- **Stages share a footprint.** Restoration stages are drawn from the finished building, so the site, the
+  foundation, the walls and the roof all sit on the same ground and the same feet.
+- **Candidates, then a pick.** Generate two or three per asset and keep only the ones that meet this bible,
+  compared side by side on a road with a farmhand at the door before they go in.
+
 ## 6. Motion & Interaction
 
 - **Sprites:** frame animation from the asset `anim/` folders at 8 fps (idle) and 10 fps (work), `steps()` timing,
