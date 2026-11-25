@@ -96,7 +96,7 @@ first stop on every page and slides into view on focus.
 - **Slot Tile:** a work slot drawn from `assets/slots` at its growth stage, a thin progress rail under it (Sprout
   Green growing, Harvest Gold ready) and the time left in monospace.
 - **Ember Bar:** segmented pixel bar, Ember fill on Soil, 10 segments, current/100 in monospace beside it.
-- **Valley Map:** the shared world in a wooden frame with a camera. Drag follows the pointer 1:1 and rubber-bands
+- **Valley Map:** the shared world, full screen under the site bar, with a camera. Drag follows the pointer 1:1 and rubber-bands
   at the edges; release keeps the drag's speed and springs back inside (none of that under reduced motion). Zoom
   only in whole steps (wheel, pinch, buttons, + and -), so pixels never blur. Arrow keys pan, 0 resets. A tap on a
   place opens its page and hovering names it, and every place is also listed in HTML beside the map, so nothing
@@ -127,6 +127,22 @@ first stop on every page and slides into view on focus.
 - **Mobile (< 768 px):** single column; the world becomes a pannable canvas with touch drag and pinch zoom
   (snapping to whole scales); HUD collapses to a bottom sheet; no horizontal page scroll; 44 px touch targets.
 - Section spacing `clamp(3rem, 8vw, 6rem)`.
+
+### World pages are a game, not an article
+- **The world fills the screen.** `/valley` (and later the farm) is the world edge to edge under the site bar.
+  Nothing scrolls past it; information rides on it as HUD.
+- **HUD in the corners, never the middle:** status on a wooden plate top left, panel buttons top right (Places,
+  Right now, Neighborhoods), the camera bar bottom right. Panels open as a side sheet (native modal `<dialog>`).
+  On phones the status shrinks to a strip (name and the live switch), its numbers move to a Today panel, and the
+  panel buttons sit right above the camera bar.
+- **Build towns like towns.** A grove closes the map in, brick roads with stone curbs give it bones, a flagstone
+  square is the focal point with the main building at its head, lamps stand at even steps along the curbs,
+  every district has a painted sign at its entrance, and every lot is a garden (trees, bushes, flowers,
+  planters), never an empty lawn. Rural ground (fields, quarry, woods) is reached by dirt paths.
+- **Everything standing casts a shadow:** buildings, trees and props a slanted silhouette falling back and right,
+  people a soft ellipse, flat things none. One shared shadow layer at one alpha, so overlaps never double-darken.
+- **Names live in the world:** NPCs and farmhands carry a small dark name plate; places have their name painted
+  on a signboard. Hover and the Places panel repeat them for pointer and keyboard.
 
 ## 6. Motion & Interaction
 

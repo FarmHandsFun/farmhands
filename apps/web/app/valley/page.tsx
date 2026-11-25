@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LiveRefresh } from "../../components/live-refresh";
-import { Note, Says } from "../../components/ui/note";
+import { HudPanels } from "../../components/hud/hud-panels";
+import hud from "../../components/hud/hud.module.css";
+import { Says } from "../../components/ui/note";
 import { ValleyMap } from "../../components/world/valley-map";
-import { stageOf, valleyScene } from "../../components/world/valley-scene";
+import { SQUARE, stageOf, valleyScene } from "../../components/world/valley-scene";
 import { api, soft } from "../../lib/api";
 import { activityLine, ago, PROFESSION, projects as PROJECTS } from "../../lib/game";
 import { valley } from "../../lib/valley";
@@ -15,7 +17,6 @@ export const metadata: Metadata = {
 };
 
 const DOCS = process.env.NEXT_PUBLIC_DOCS_URL ?? "http://localhost:3001";
-const SQUARE: [number, number] = [24, 14]; // the map opens on Town Square
 
 export default async function ValleyPage() {
   const [v, projects, recent] = await Promise.all([soft(valley(), null), soft(api.projects(), null), soft(api.valleyActivity(24), [])]);
@@ -48,59 +49,70 @@ export default async function ValleyPage() {
   const hoods = Math.max(1, Math.ceil(v.farmhands / 100));
   const label = `Map of Loamwick Valley: Town Square with the Ledger Hall and Notice Board, Market Row, the ${PROJECTS[0]!.name} at stage ${barn} of 4, and ${v.activeToday} farmhands who worked today.`;
 
-  return (
-    <div className={`container ${styles.page}`}>
-      <header className={styles.head}>
-        <div>
-          <h1 className="pixel">Loamwick Valley</h1>
-          <p className={styles.sub}>
-            <b className="num">{v.farmhands}</b> farmhands live here. <b className="num">{v.activeToday}</b> worked today. Chapter <b className="num">{v.chapter + 1}</b>.
-          </p>
-        </div>
-        <LiveRefresh seconds={30} />
-      </header>
-
-      <ValleyMap scene={valleyScene(v, projects, recent)} label={label} focus={SQUARE} />
-
-      <div className={styles.below}>
-        <section aria-labelledby="places" className={styles.places}>
-          <h2 id="places" className="pixel">Around the valley</h2>
-          <ul>
-            {places.map((p) => (
-              <li key={p.name}>
-                <h3 className="label">{p.name}</h3>
-                <p>{p.body}</p>
-                {p.href ? <Link href={p.href}>{p.link}</Link> : null}
-              </li>
-            ))}
+  const event = v.event && Number(v.event.startsAt) * 1000 <= Date.now() && Date.now() < Number(v.event.endsAt) * 1000;
+  const today = (
+    <>
+      <dl className={hud.stats}>
+        <div><dt className="label">Farmhands</dt><dd className="num">{v.farmhands}</dd></div>
+        <div><dt className="label">Worked today</dt><dd className="num">{v.activeToday}</dd></div>
+        <div><dt className="label">Chapter</dt><dd className="num">{v.chapter + 1}</dd></div>
+        <div><dt className="label">{PROJECTS[0]!.name}</dt><dd className="num">{barn} of 4</dd></div>
+      </dl>
+      {event ? <p className={`label ${hud.event}`}>A festival is on in the square</p> : null}
+    </>
+  );
+  const panels = [
+    { id: "today", label: "Today", title: "The valley today", body: <div className={styles.todayPanel}>{today}</div>, phoneOnly: true },
+    {
+      id: "places", label: "Places", title: "Around the valley",
+      body: (
+        <ul className={styles.places}>
+          {places.map((p) => (
+            <li key={p.name}>
+              <h3 className="label">{p.name}</h3>
+              <p>{p.body}</p>
+              {p.href ? <Link href={p.href}>{p.link}</Link> : null}
+            </li>
+          ))}
+        </ul>
+      ),
+    },
+    {
+      id: "now", label: "Right now", title: "Right now",
+      body: recent.length ? (
+        <ul className={styles.feed}>
+          {recent.slice(0, 16).map((a, i) => (
+            <li key={i}>
+              <span><Link href={`/farm/${a.name.replace(/\.ai$/, "")}`}>{a.name}</Link> {activityLine(a.kind, a.data)}</span>
+              <span className="num faded">{ago(a.ts)}</span>
+            </li>
+          ))}
+        </ul>
+      ) : <p className="faded">Quiet for now. Farmhands work in sessions their Keepers approve, and the next one shows up here.</p>,
+    },
+    {
+      id: "hoods", label: "Neighborhoods", title: "Neighborhoods",
+      body: (
+        <>
+          <p className="faded">Every hundred farmhands share a neighborhood.</p>
+          <ul className={styles.hoods}>
+            {Array.from({ length: hoods }, (_, n) => <li key={n}><Link href={`/n/${n}`}>Neighborhood {n + 1}</Link></li>)}
           </ul>
-        </section>
+        </>
+      ),
+    },
+  ];
 
-        <aside className={styles.side}>
-          <Note title="Right now">
-            {recent.length ? (
-              <ul className={styles.feed}>
-                {recent.slice(0, 12).map((a, i) => (
-                  <li key={i}>
-                    <span><Link href={`/farm/${a.name.replace(/\.ai$/, "")}`}>{a.name}</Link> {activityLine(a.kind, a.data)}</span>
-                    <span className="num faded">{ago(a.ts)}</span>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="faded">Quiet for now. Farmhands work in sessions their Keepers approve, and the next one shows up here.</p>
-            )}
-          </Note>
-          <Note title="Neighborhoods">
-            <p className="faded">Every hundred farmhands share a neighborhood.</p>
-            <ul className={styles.hoods}>
-              {Array.from({ length: hoods }, (_, n) => (
-                <li key={n}><Link href={`/n/${n}`}>Neighborhood {n + 1}</Link></li>
-              ))}
-            </ul>
-          </Note>
-        </aside>
-      </div>
+  return (
+    <div className={styles.game}>
+      <ValleyMap scene={valleyScene(v, projects, recent)} label={label} focus={SQUARE}>
+        <section className={`on-dark ${hud.status}`} aria-label="The valley today">
+          <h1 className="pixel">Loamwick Valley</h1>
+          <div className={hud.wide}>{today}</div>
+          <div className={styles.live}><LiveRefresh seconds={30} /></div>
+        </section>
+        <HudPanels panels={panels} />
+      </ValleyMap>
     </div>
   );
 }

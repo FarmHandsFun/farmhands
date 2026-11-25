@@ -11,9 +11,9 @@ const ELASTIC = 0.2; // how far past the edge a drag may pull, as a share of the
 const STEPS = 3; // zoom levels above the one that fills the frame
 const TAP = 6; // CSS px a pointer may travel and still count as a tap
 
-/** The valley as a map with a camera: drag to look around, wheel or pinch to zoom in whole steps (pixel art stays
+/** The valley as a full-screen map with a camera (the HUD rides on top as children): drag to look around, wheel or pinch to zoom in whole steps (pixel art stays
  *  crisp), arrow keys and the buttons do the same without a pointer. Places with a page open on tap. */
-export function ValleyMap({ scene, label, focus }: { scene: SceneSpec; label: string; focus: [number, number] }) {
+export function ValleyMap({ scene, label, focus, children }: { scene: SceneSpec; label: string; focus: [number, number]; children?: React.ReactNode }) {
   const router = useRouter();
   const host = useRef<HTMLDivElement>(null);
   const [playing, setPlaying] = useState<boolean | null>(null);
@@ -258,16 +258,17 @@ export function ValleyMap({ scene, label, focus }: { scene: SceneSpec; label: st
       >
         {tip ? <span className={`label ${styles.tip}`} style={{ left: tip.left, top: tip.top }}>{tip.text}</span> : null}
       </div>
-      <p id="valley-map-keys" className="sr-only">Arrow keys move around the valley, plus and minus zoom, zero resets the view. Every place on the map is also listed beside it.</p>
-      <div className={styles.bar}>
+      <p id="valley-map-keys" className="sr-only">Arrow keys move around the valley, plus and minus zoom, zero resets the view. Every place on the map is also listed under Places.</p>
+      <div className={`on-dark ${styles.bar}`}>
+        <span className={`num ${styles.level}`} role="status">{zoom.of ? `Zoom ${zoom.level} of ${zoom.of}` : ""}</span>
         <button type="button" className={`label ${styles.btn}`} onClick={() => controls.current?.zoomBy(1)} disabled={zoom.level >= zoom.of}>Zoom in</button>
         <button type="button" className={`label ${styles.btn}`} onClick={() => controls.current?.zoomBy(-1)} disabled={zoom.level <= 1}>Zoom out</button>
         <button type="button" className={`label ${styles.btn}`} onClick={() => controls.current?.reset()}>Reset view</button>
-        <span className={`num faded ${styles.level}`} role="status">{zoom.of ? `Zoom ${zoom.level} of ${zoom.of}` : ""}</span>
         {playing === null ? null : (
           <button type="button" className={`label ${styles.btn}`} onClick={() => setPlaying(!playing)}>{playing ? "Pause animation" : "Play animation"}</button>
         )}
       </div>
+      {children}
     </div>
   );
 }

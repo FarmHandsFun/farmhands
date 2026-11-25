@@ -92,6 +92,12 @@ a {
   outline-offset: 2px;
 }
 
+.on-dark h1,
+.on-dark h2,
+.on-dark h3 {
+  color: var(--parchment);
+}
+
 .on-dark :focus-visible {
   outline-color: var(--butter);
 }

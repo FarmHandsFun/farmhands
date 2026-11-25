@@ -24,10 +24,16 @@
     "grass_forest": "fb146b64-afd2-49d1-8763-e811fae7ed10",
     "grass_cobble": "f69c8c78-75ed-46b5-bf77-c272568e7463",
     "grass_fallow": "68e88688-9bf5-4210-9758-c8fec409ce91",
-    "grass_highland": "1df96069-8881-4c7f-b705-6225cd011193"
+    "grass_highland": "1df96069-8881-4c7f-b705-6225cd011193",
+    "grass_road": "81c1aae1-041f-47d4-aefa-e4d8c022a5a6",
+    "grass_plaza": "e8a8c1ed-9b51-4f9a-a8e4-ef9acc881da4",
+    "grass_grove": "14bfa607-fc6e-443b-9b11-1a0ac2e19bfc"
   },
   "base_tiles": {
-    "grass": "f8b65025-27ee-4f0d-8fc3-70f26276500b"
+    "grass": "f8b65025-27ee-4f0d-8fc3-70f26276500b",
+    "brick_road": "cf8602b8-5ad5-4099-a17d-165f0b3b4016",
+    "flagstone": "04f95c5f-ef47-40ed-8d8e-52d053d1b0b2",
+    "grove": "70d6d66d-a290-4567-aea7-2211f0c9bfa7"
   },
   "icon_batches": {
     "p0": "ec487ba1-2c4e-4ffc-b01c-6d46244e36c4",
@@ -114,5 +120,12 @@
     "snow_doll": "566600f8-706e-47cd-a28d-576995055f99",
     "icon_batch": "9bec9d1c-0b96-4318-b36f-b8adb54baf67 (frames 0-17)",
     "oath_badges_batch": "8f0900d6-0e10-4121-9fc1-dbe0f95b793b (frames 0-5)"
+  },
+  "town_props": {
+    "fountain": "74c875a2-0735-44b6-bb5e-8cf01512504d",
+    "bench": "399be7b2-78ea-4d09-a4b2-0ab7aed840a1",
+    "signboard": "5379a332-ade3-4946-9a50-6e1a6aa7552f",
+    "planter": "2405c108-dde1-477c-8731-9e0b9f5246df",
+    "rail_fence": "dc3a5a2e-bd1a-410a-a3ad-94ebfd71e63e"
   }
 }

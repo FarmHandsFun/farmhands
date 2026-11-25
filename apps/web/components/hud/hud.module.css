@@ -1,0 +1,173 @@
+/* HUD: wooden panels pinned to the world's corners, never covering its middle */
+.status {
+  position: absolute;
+  inset-inline-start: 16px;
+  top: 16px;
+  z-index: 3;
+  max-width: min(360px, calc(100% - 32px));
+  padding: 12px 16px;
+  background: var(--bark);
+  color: var(--parchment);
+  border: 2px solid var(--soil);
+  box-shadow: inset 0 0 0 2px var(--oak), 0 4px 0 var(--soil);
+}
+
+.status h1 {
+  font-size: 24px;
+  margin: 0 0 8px;
+}
+
+.stats {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+}
+
+.stats > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.stats dt {
+  color: var(--paper-aged);
+}
+
+.stats dd {
+  margin: 0;
+  justify-self: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.event {
+  margin: 10px 0 0;
+  color: var(--butter);
+}
+
+.menu {
+  position: absolute;
+  inset-inline-end: 16px;
+  top: 16px;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  max-width: calc(100% - 32px);
+}
+
+.menuBtn,
+.close {
+  min-height: 40px;
+  padding: 0 14px;
+  background: var(--bark);
+  color: var(--parchment);
+  border: 2px solid var(--soil);
+  box-shadow: inset 0 0 0 2px var(--oak), 0 3px 0 var(--soil);
+  cursor: pointer;
+}
+
+.menuBtn:active,
+.close:active {
+  transform: translateY(2px);
+  box-shadow: inset 0 0 0 2px var(--oak);
+}
+
+@media (hover: hover) {
+  .menuBtn:hover,
+  .close:hover {
+    background: var(--oak);
+  }
+}
+
+.sheet {
+  margin: 0 0 0 auto;
+  height: 100dvh;
+  max-height: 100dvh;
+  width: min(440px, 100%);
+  max-width: 100%; /* the browser's dialog default leaves a gap on narrow screens */
+  padding: 0;
+  border: 0;
+  border-inline-start: 4px solid var(--bark);
+  background: var(--parchment);
+  color: var(--ink);
+  overscroll-behavior: contain;
+}
+
+.sheet::backdrop {
+  background: rgb(30 26 36 / 0.45);
+}
+
+.sheetHead {
+  position: sticky;
+  top: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  background: var(--bark);
+  color: var(--parchment);
+}
+
+.sheetHead h2 {
+  font-size: 24px;
+  margin: 0;
+}
+
+.sheetBody {
+  padding: 16px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sheet[open] {
+    animation: slide-in 200ms cubic-bezier(0.165, 0.84, 0.44, 1);
+  }
+}
+
+@keyframes slide-in {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+}
+
+.phoneOnly {
+  display: none;
+}
+
+/* phones: a slim strip on top (the name and the live switch), the numbers move to the Today panel, and the
+   panel buttons sit just above the camera bar */
+@media (max-width: 639px) {
+  .status {
+    inset-inline: 8px;
+    top: 8px;
+    max-width: none;
+    padding: 6px 8px 6px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .status h1 {
+    font-size: 16px;
+    margin: 0;
+  }
+  .wide {
+    display: none;
+  }
+  .phoneOnly {
+    display: inline-block;
+  }
+  .menu {
+    top: auto;
+    bottom: 120px;
+    inset-inline: 8px;
+    max-width: none;
+    justify-content: flex-start;
+  }
+  .menuBtn {
+    min-height: 36px;
+    padding: 0 10px;
+  }
+}
