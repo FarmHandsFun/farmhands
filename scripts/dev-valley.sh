@@ -26,6 +26,7 @@ echo "crowd"; node "$ROOT/services/indexer/scripts/crowd.mjs" "${1:-48}" 3
 echo "market"; node "$ROOT/services/indexer/scripts/market.mjs" 14
 
 echo "mayor"
+rm -rf "$LOG/mayor" # a fresh chain needs a fresh epoch: an old day's file would make the Mayor skip today
 node "$ROOT/services/mayor/test/mock-llm.mjs" 8787 > "$LOG/mock-llm.log" 2>&1 & MOCK_PID=$!
 until curl -s http://127.0.0.1:8787 >/dev/null 2>&1; do sleep 0.2; done
 printf 0x8b3a350cf5c34c9194ca85829a2df0ec3153be0318b5e2d3348e872092edffba > "$LOG/mayor.key"; chmod 600 "$LOG/mayor.key"

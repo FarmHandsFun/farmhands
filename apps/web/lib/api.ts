@@ -40,6 +40,8 @@ export interface Trade { price: string; qty: number; ts: string; buyer: string; 
 export interface Book { item: number; key?: string; energyMilli?: string; bids: { price: string; qty: number }[]; asks: { price: string; qty: number }[]; trades: Trade[] }
 export interface MarketRow { item: number; key?: string; energyMilli?: string; orders: number; last?: string; dayOpen?: string; dayUnits?: number; dayWei?: string; dayTrades?: number; bestBid?: string; bestAsk?: string }
 export interface Market { now: number; items: MarketRow[] }
+export interface BoardItem { item: number; key?: string; energyMilli?: string; minRank: number; weightBps: number; multiplierBps: number | null; todayUnits: number; todayOrders: number; weekUnits: number; weekMarks: string }
+export interface BoardSummary { now: number; day: number; items: BoardItem[] }
 export interface Candle { item: number; hour: string; open: string; high: string; low: string; close: string; volume: number }
 export interface Projects {
   activeProject: number;
@@ -65,6 +67,7 @@ export const api = {
   chronicle: (limit = 30) => get<ChronicleEntry[]>(`/api/chronicle?limit=${limit}`, 15),
   leaderboard: (type: string, q = "") => get<Leaderboard>(`/api/leaderboard/${type}${q}`, 60),
   market: () => get<Market>(`/api/market`, 10),
+  board: () => get<BoardSummary>(`/api/board`, 30),
   book: (item: number) => get<Book>(`/api/market/${item}`, 5),
   candles: (item: number) => get<Candle[]>(`/api/market/${item}/candles`, 60),
   projects: () => get<Projects>(`/api/projects`, 30),

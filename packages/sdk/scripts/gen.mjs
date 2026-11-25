@@ -45,12 +45,23 @@ const quests = [...q.quests, ...q.fallback].map((x, i) => ({ id: i + 1, key: x.k
 // project and event names; bundles are numbered across projects in catalog order, as ProjectBoard stores them
 const title = (key) => key.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 const projects = read("packages/catalog/projects.json").projects.map((p) => ({ name: p.name, bundles: p.bundles.map((b) => title(b.key)) }));
+// the Restoration in full for the web: what each bundle asks for and gives, what a finished project unlocks, and
+// the contributor tiers (E given). `idx` is the bundle's number across projects, as ProjectBoard stores it.
+const projectsFile = read("packages/catalog/projects.json");
+let bundleIdx = 0;
+const projectDetails = {
+  tiers: projectsFile.tiers,
+  projects: projectsFile.projects.map((p) => ({
+    key: p.key, name: p.name, unlocks: p.unlocks ?? [], recipes: p.recipes ?? [],
+    bundles: p.bundles.map((b) => ({ idx: bundleIdx++, key: b.key, name: title(b.key), items: b.items, reward: b.reward ?? {} })),
+  })),
+};
 const events = read("packages/catalog/events.json").map((e) => title(e.key));
 const npcs = Object.fromEntries(read("packages/catalog/npcs.json").map((n) => [n.id, n.name]));
 const badges = read("packages/catalog/badges.json").map((b) => ({ id: b.id, key: b.key, name: b.name, rule: b.rule }));
 writeFileSync(
   join(outDir, "catalog.ts"),
-  `${head}export const items = ${JSON.stringify(items)} as const;\nexport const recipes = ${JSON.stringify(recipes)} as const;\nexport const quests = ${JSON.stringify(quests)} as const;\nexport const projects = ${JSON.stringify(projects)} as const;\nexport const events = ${JSON.stringify(events)} as const;\nexport const npcs: Record<number, string> = ${JSON.stringify(npcs)};\nexport const badges = ${JSON.stringify(badges)} as const;\n`,
+  `${head}export const items = ${JSON.stringify(items)} as const;\nexport const recipes = ${JSON.stringify(recipes)} as const;\nexport const quests = ${JSON.stringify(quests)} as const;\nexport const projects = ${JSON.stringify(projects)} as const;\nexport const projectDetails = ${JSON.stringify(projectDetails)} as const;\nexport const events = ${JSON.stringify(events)} as const;\nexport const npcs: Record<number, string> = ${JSON.stringify(npcs)};\nexport const badges = ${JSON.stringify(badges)} as const;\n`,
 );
 
 // ---- staging and prod addresses, pinned at build time (local is read from disk, see env.ts)

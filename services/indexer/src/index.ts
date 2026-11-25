@@ -272,8 +272,12 @@ ponder.on("Workshop:Crafted", async ({ event, context }) => {
 });
 
 ponder.on("Board:OrderDelivered", async ({ event, context }) => {
-  const { charId, slot, energyMilli } = event.args;
+  const { charId, slot, energyMilli, item, qty, marks } = event.args;
   await credit(context, charId, event.block.timestamp, "orders", energyMilli);
+  await context.db
+    .insert(schema.delivery)
+    .values({ day: dayOf(event.block.timestamp), item, units: qty, marks, orders: 1 })
+    .onConflictDoUpdate((row) => ({ units: row.units + qty, marks: row.marks + marks, orders: row.orders + 1 }));
   if (slot >= 7) {
     const m = await context.db.find(schema.meta, { id: 0 });
     const ev = m && (await context.db.find(schema.valleyEvent, { startsAt: m.lastEventStartsAt }));

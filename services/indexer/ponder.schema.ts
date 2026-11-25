@@ -277,6 +277,19 @@ export const drop = onchainTable(
   (x) => ({ pk: primaryKey({ columns: [x.profession, x.item] }) }),
 );
 
+/** Notice Board deliveries per UTC day and item: how much of each good the valley's farmhands brought in. */
+export const delivery = onchainTable(
+  "delivery",
+  (t) => ({
+    day: t.integer().notNull(),
+    item: t.integer().notNull(),
+    units: t.bigint().notNull(),
+    marks: t.bigint().notNull(), // milli-Marks paid
+    orders: t.integer().notNull(),
+  }),
+  (x) => ({ pk: primaryKey({ columns: [x.day, x.item] }) }),
+);
+
 export const poolItem = onchainTable("pool_item", (t) => ({
   item: t.integer().primaryKey(),
   weightBps: t.integer().notNull(),

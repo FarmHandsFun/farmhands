@@ -106,6 +106,10 @@ first stop on every page and slides into view on focus.
   helper below in Faded Ink, error below in Stamp Red with an icon. No floating labels.
 - **Tables (Market Row, leaderboards):** ruled ledger lines in Aged Paper, monospace numbers right-aligned,
   bids in Well Teal, asks in Clay, sticky header on wood.
+- **Notice Board:** oak planks in a bark frame with parchment notes pinned on it (a small stamp-ink pin, a fixed
+  tilt of -1.5 to 1.5 degrees by position, never random per render). A note is one good: icon, name, a demand stamp
+  (Wanted / Steady / Plenty from the live multiplier, with "pays ×1.32" in ink beside it) and plain counts. Goods are
+  grouped by where they come from (fields, quarry, woods, kitchen and workshop), each group under a bark tab.
 - **Market charts:** a rise is blue (`--market-up` #3a5fc4), a fall clay (`--market-down` #c06a3e). Not
   green and red: that pair fails colour-blind separation (ΔE 3.2); this one passes every check of the dataviz
   validator on Parchment (ΔE 23.9), so charts sit on Parchment, never on Paper (clay drops to 2.9:1 there). The

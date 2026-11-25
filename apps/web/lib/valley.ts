@@ -21,3 +21,20 @@ export async function latestErrand(): Promise<{ title: string; npc: string; dial
   }
   return null;
 }
+
+export interface Ask { title: string; npc: string; dialogue: string }
+
+/** What the Mayor pinned for today: the day's errands (from the newest errand pool) and the week's bounty, each
+ *  with its published words. Words that can't be found or don't match their on-chain hash are left out. */
+export async function todaysAsks(): Promise<{ errands: Ask[]; bounty: Ask | null }> {
+  const m = await api.mayor();
+  const words = async (hash: string) => {
+    if (!hash || /^0x0+$/.test(hash)) return null;
+    const c = await api.content(hash).catch(() => null);
+    return c && typeof c.title === "string" ? { title: c.title, npc: String(c.npc), dialogue: String(c.dialogue) } : null;
+  };
+  const pool = new Set(m.errandPools[0]?.questIds ?? []);
+  const errands = (await Promise.all(m.quests.filter((q) => q.kind === 3 && pool.has(q.questId)).map((q) => words(q.contentHash)))).filter((a): a is Ask => !!a);
+  const latestBounty = m.quests.find((q) => q.kind === 2);
+  return { errands, bounty: latestBounty ? await words(latestBounty.contentHash) : null };
+}

@@ -1,0 +1,159 @@
+.page {
+  padding-top: clamp(1.5rem, 4vw, 3rem);
+  padding-bottom: clamp(2rem, 6vw, 4rem);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+}
+
+.head {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+}
+
+.head h1 {
+  font-size: 48px;
+}
+
+.sub,
+.howto {
+  margin: 0;
+  max-width: 66ch;
+  color: var(--ink-plum);
+}
+
+.howto {
+  margin-bottom: 16px;
+}
+
+.page h2 {
+  font-size: 32px;
+  margin-bottom: 12px;
+}
+
+.asks {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
+  gap: 20px 32px;
+  align-items: start;
+}
+
+.asks > h2,
+.asks > :not(article) {
+  grid-column: 1 / -1;
+}
+
+.ask {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+
+.ask h3 {
+  margin: 0;
+  color: var(--bark);
+}
+
+/* the board itself: oak planks in a bark frame, paper notes pinned on it */
+.board {
+  display: grid;
+  gap: 28px;
+  padding: clamp(16px, 3vw, 28px);
+  background:
+    repeating-linear-gradient(90deg, transparent 0 118px, rgb(30 26 36 / 0.18) 118px 120px),
+    var(--oak);
+  border: 6px solid var(--bark);
+  box-shadow: inset 0 0 0 2px var(--soil), 0 6px 0 var(--soil);
+}
+
+.groupTitle {
+  display: inline-block;
+  margin: 0 0 12px;
+  padding: 4px 10px;
+  background: var(--bark);
+  color: var(--butter);
+}
+
+.notes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(184px, 1fr));
+  gap: 18px 16px;
+}
+
+.note {
+  position: relative;
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: 6px 10px;
+  align-items: center;
+  padding: 18px 12px 12px;
+  background: var(--parchment);
+  border: 2px solid var(--paper-aged);
+  box-shadow: 0 3px 0 rgb(30 26 36 / 0.25);
+  transform: rotate(var(--tilt, 0deg));
+}
+
+.note img {
+  image-rendering: pixelated;
+}
+
+.note h4 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.pin {
+  position: absolute;
+  top: 5px;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  margin-left: -4px;
+  background: var(--stamp-ink);
+  box-shadow: 0 2px 0 rgb(30 26 36 / 0.35);
+}
+
+.pays {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 2px 0 0;
+}
+
+.facts {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 2px;
+  margin: 4px 0 0;
+  font-size: 14px;
+}
+
+.facts div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.facts dt {
+  color: var(--ink-plum);
+}
+
+.facts dd {
+  margin: 0;
+}
+
+@media (max-width: 639px) {
+  .head h1 {
+    font-size: 32px;
+  }
+  .notes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

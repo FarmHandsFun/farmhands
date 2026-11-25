@@ -119,6 +119,32 @@ app.get("/api/leaderboard/:type", async (c) => {
   return c.json({ type, chapter, entries: await ranked(rows) }, 200, cache(60));
 });
 
+/** The Notice Board, valley-wide: every good the NPCs order, what an order for it pays right now (the live
+ *  multiplier m, which rises when few bring it and falls when many do), and what was delivered today and this week.
+ *  Days are UTC days of chain time. */
+app.get("/api/board", async (c) => {
+  const client = publicClients.valley;
+  const now = Number((await client.getBlock()).timestamp);
+  const today = Math.floor(now / 86_400);
+  const pool = await db.select().from(schema.poolItem).orderBy(schema.poolItem.item);
+  const [mult, week] = await Promise.all([
+    // plain parallel reads: a local chain has no Multicall3, and the pool is a few dozen goods behind a 30 s cache
+    Promise.allSettled(pool.map((p) => client.readContract({ abi: abis.BoardAbi, address: deployment.Board as `0x${string}`, functionName: "multiplierBps", args: [p.item] }))),
+    db.select().from(schema.delivery).where(sql`${schema.delivery.day} > ${today - 7}`),
+  ]);
+  const items = pool.map((p, i) => {
+    const days = week.filter((d) => d.item === p.item);
+    const on = days.find((d) => d.day === today);
+    return {
+      item: p.item, key: itemInfo.get(p.item)?.key, energyMilli: itemInfo.get(p.item)?.energyMilli, minRank: p.minRank, weightBps: p.weightBps,
+      multiplierBps: mult[i]?.status === "fulfilled" ? Number(mult[i]!.value) : null,
+      todayUnits: Number(on?.units ?? 0), todayOrders: on?.orders ?? 0,
+      weekUnits: days.reduce((a, d) => a + Number(d.units), 0), weekMarks: days.reduce((a, d) => a + d.marks, 0n).toString(),
+    };
+  });
+  return c.json(json({ now, day: today, items }), 200, cache(30));
+});
+
 /** Market Row at a glance: every item that has traded or has orders resting, with its last price, the change
  *  over the last day of chain time, the day's volume, the best bid and ask, and how many orders rest. */
 app.get("/api/market", async (c) => {
