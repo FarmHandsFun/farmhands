@@ -1,50 +1,137 @@
+/* Farmhands design tokens (DESIGN.md). Every color is from the locked 45-color palette. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* surfaces */
+  --parchment: #f7f0dc;
+  --paper: #e9dcc0;
+  --paper-aged: #cbc3ae;
+  --paper-dark: #a89f8a;
+  --bark: #5c3f2c;
+  --oak: #7d5838;
+  --honey: #a3784c;
+  --straw: #c9a26b;
+  --soil: #3b2a22;
+  --night: #1e1a24;
+  --dusk: #2e2433;
+  /* text */
+  --ink: #1e1a24;
+  --ink-plum: #3d2f45;
+  --ink-faded: #5a4560;
+  --butter: #f4e2a1;
+  /* the one accent */
+  --ember: #e0702e;
+  --ember-light: #f5a142;
+  /* game states */
+  --sprout: #457a3c;
+  --sprout-light: #9cc45a;
+  --gold: #e8c872;
+  --stamp: #b8432a;
+  --teal: #2d5b6e;
+  --clay: #c06a3e;
+  --silver: #c4bfc2;
+
+  --font-pixel: var(--font-kenney-pixel), ui-monospace, monospace;
+  --font-label: var(--font-kenney-mini), ui-monospace, monospace;
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --px: 2px; /* one art pixel at the default 2x scale */
+  --gap: 16px;
+  --radius: 0;
+  --shadow-note: 0 4px 0 var(--paper-dark);
+  --shadow-wood: 0 4px 0 var(--soil);
+  --max: 1280px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
 }
 
 html,
 body {
-  max-width: 100vw;
-  overflow-x: hidden;
+  margin: 0;
+  padding: 0;
 }
 
 body {
-  color: var(--foreground);
-  background: var(--background);
+  background: var(--parchment);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100dvh;
 }
 
-* {
-  box-sizing: border-box;
-  padding: 0;
-  margin: 0;
+img,
+canvas {
+  image-rendering: pixelated;
 }
 
 a {
-  color: inherit;
-  text-decoration: none;
+  color: var(--teal);
+  text-underline-offset: 3px;
 }
 
-.imgDark {
-  display: none;
+:focus-visible {
+  outline: 2px solid var(--ember);
+  outline-offset: 2px;
 }
 
-@media (prefers-color-scheme: dark) {
-  html {
-    color-scheme: dark;
-  }
+h1,
+h2,
+h3 {
+  color: var(--ink-plum);
+  margin: 0;
+}
 
-  .imgLight {
-    display: none;
-  }
-  .imgDark {
-    display: unset;
+.pixel {
+  line-height: 1.05; /* the face's ascent is tall: default leading leaves wide gaps */
+  font-family: var(--font-pixel);
+  font-weight: 400;
+  letter-spacing: 0;
+  -webkit-font-smoothing: none;
+  font-smooth: never;
+}
+
+.label {
+  font-family: var(--font-label);
+  font-size: 16px;
+  -webkit-font-smoothing: none;
+}
+
+.num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.faded {
+  color: var(--ink-faded);
+}
+
+.container {
+  width: 100%;
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

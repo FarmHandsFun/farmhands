@@ -204,12 +204,13 @@ async function charByName(raw: string) {
 async function readiness(id: number) {
   const block = await publicClients.valley.getBlock();
   const now = Number(block.timestamp);
-  const [state, ember, board, pending, pack] = await Promise.all([
+  const [state, ember, board, pending, pack, decor] = await Promise.all([
     read(abis.GameActionsAbi, "GameActions", "charState", [id]),
     read(abis.GameActionsAbi, "GameActions", "emberOf", [id]),
     read(abis.BoardAbi, "Board", "boardOf", [id]),
     read(abis.DropsAbi, "Drops", "pending", [id]),
     db.select().from(schema.balance).where(eq(schema.balance.charId, id)),
+    read(abis.HomesteadAbi, "Homestead", "decorAt", [id]),
   ]);
   const have = new Map(pack.map((b) => [b.item, b.pack]));
   const slots = await Promise.all(
@@ -247,6 +248,8 @@ async function readiness(id: number) {
     orders,
     rollsToSettle,
     nextSessionAt: Math.min(fullAt, ...(growing.length ? growing : [fullAt])),
+    // decor placed on the farm's plots, for drawing it: plot index -> item
+    decor: (decor as number[]).map((item, plot) => ({ plot, item: Number(item), key: itemInfo.get(Number(item))?.key ?? null })).filter((d) => d.item !== 0),
   };
 }
 
@@ -338,6 +341,24 @@ app.get("/api/farmhand/:name/plan-context", async (c) => {
 const quoteAbi = [
   { type: "function", name: "quote", stateMutability: "view", inputs: [], outputs: [{ type: "uint256" }] },
 ] as const;
+
+/** The valley at a glance for the landing page: how many farmhands, who is active today, the Chapter, the event
+ *  running or next, and the professions' split. Counts only. */
+app.get("/api/valley", async (c) => {
+  const today = Math.floor(Date.now() / 86_400_000);
+  const [[all], [active], profs, [event], chapter] = await Promise.all([
+    db.select({ n: sql<number>`count(*)` }).from(schema.character),
+    db.select({ n: sql<number>`count(*)` }).from(schema.dailyActive).where(eq(schema.dailyActive.day, today)),
+    db.select({ profession: schema.character.profession, n: sql<number>`count(*)` }).from(schema.character).groupBy(schema.character.profession),
+    db.select().from(schema.valleyEvent).where(eq(schema.valleyEvent.cancelled, false)).orderBy(desc(schema.valleyEvent.startsAt)).limit(1),
+    currentChapter(),
+  ]);
+  return c.json(json({
+    farmhands: Number(all?.n ?? 0), activeToday: Number(active?.n ?? 0), chapter,
+    professions: Object.fromEntries(profs.map((p) => [p.profession, Number(p.n)])),
+    event: event ? { id: event.eventId, startsAt: event.startsAt, endsAt: event.endsAt } : null,
+  }), 200, cache(30));
+});
 
 /** A neighborhood is 100 consecutive farmhands (ids 1-100 = 0, …): who lives there, no addresses. */
 app.get("/api/neighborhood/:id", async (c) => {

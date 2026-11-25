@@ -1,0 +1,149 @@
+# Design System: Farmhands (web)
+
+The valley's window: where a Keeper watches their farmhand work, walks the shared valley, reads the Mayor's
+decrees and checks Market Row. Every screen is built from this file. `apps/docs/DESIGN.md` inherits it.
+
+## 1. Visual Theme & Atmosphere
+
+**A lantern-lit village ledger.** Warm parchment pages, oak and plank frames, ink stamps and pinned notes,
+around a living pixel-art valley of stitched-cloth farmhands. Cozy, handmade, a little uncanny in a gentle way
+(the farmhands are rag dolls with button eyes and visible stitches), never cute-sugary.
+
+- **Density 5 — "Village Notice Board".** Calm pages with room to breathe; data screens (Market Row, leaderboards)
+  go denser, like a well-kept ledger, never a trading terminal.
+- **Variance 6 — "Offset, hand-placed".** Panels sit slightly off a strict grid the way notes are pinned to a
+  board: asymmetric splits, a world scene beside text, never a centered hero and three equal cards.
+- **Motion 5 — "Stepped and alive".** Sprites animate frame by frame; the UI moves briefly and calmly. Something is
+  always gently alive on screen (a farmhand working, smoke from a chimney, a lantern flicker), never everything at
+  once.
+
+The world is the hero: real game assets rendered crisp, at whole-number scales, are the main imagery of every
+page. No stock photos, no 3D renders, no gradients standing in for art.
+
+Genre reference, not a model: browser pixel farming games (for example pixels.xyz) show how a world, a HUD and a
+clear "start playing" path fit on one page. Farmhands takes none of their look: no saturated purple fields,
+no lime buttons, no pixel font for body text, no token or staking talk.
+
+## 2. Color Palette & Roles
+
+All colors come from the locked 45-color Farmhands palette (`assets/palette/farmhands.hex`). Nothing outside it.
+
+**Surfaces**
+- **Parchment** (#f7f0dc): page background, the default canvas.
+- **Paper Note** (#e9dcc0): panels, cards, tooltips, pinned notes.
+- **Aged Paper** (#cbc3ae): dividers on paper, disabled fills, table stripes.
+- **Bark** (#5c3f2c): wooden frames, the top bar, primary nav.
+- **Oak** (#7d5838) and **Honey Wood** (#a3784c): wood highlights and bevels (from the 9-slice UI kit).
+- **Night Ink** (#1e1a24): the world canvas behind the map at night, the footer. Never pure black.
+
+**Text**
+- **Ink** (#1e1a24): primary text. 15.0:1 on Parchment.
+- **Plum Ink** (#3d2f45): headings on paper. 10.9:1 on Parchment.
+- **Faded Ink** (#5a4560): secondary text, metadata, timestamps. 7.5:1 on Parchment, 6.3:1 on Paper Note.
+- **Butter** (#f4e2a1) and **Parchment** on wood or night: text inside wooden frames (8.4:1 on Bark).
+
+**The one accent**
+- **Ember** (#e0702e): the single action color. Primary buttons ("Start farming"), focus rings, the Ember bar,
+  the active tab. Text on Ember is always Ink (5.3:1). Named for the game's energy, so the color means "act".
+
+**Game states** (meaning only, never decoration)
+- **Sprout Green** (#457a3c): growing, healthy, a done step. 4.5:1 on Parchment.
+- **Harvest Gold** (#e8c872): ready to harvest, rewards, Gold tier. Fill only, with Ink text.
+- **Stamp Red** (#b8432a): risks, warnings, errors, "sold", overloaded. 4.8:1 on Parchment.
+- **Well Teal** (#2d5b6e): links, Market Row bids, information. 6.5:1 on Parchment.
+- **Clay** (#c06a3e): Market Row asks.
+- Tier ribbons: Bronze (#c06a3e), Silver (#c4bfc2), Gold (#e8c872).
+
+**Banned:** purple/blue neon, glows, gradients on text, any color outside the palette, pure black or pure white
+(use Night Ink and Parchment), more than one accent on a screen.
+
+## 3. Typography Rules
+
+- **Display: Kenney Pixel** (CC0, Kenney Fonts). Page titles, panel headers, signboards, building names, big
+  numbers in the HUD. Rendered only at whole multiples of its pixel grid (16, 32, 48 px) with font smoothing off,
+  so every glyph stays crisp. Tracking 0. Never used for paragraphs.
+- **Labels: Kenney Mini** (CC0). Buttons, tabs, badges, item counts, small caps-like labels at 16 px.
+- **Body: the device's own UI font** (`system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`). Paragraphs,
+  descriptions, dialogue, docs. 1rem minimum, line height 1.6, measure 65ch. No font file to license.
+- **Numbers: the device's monospace** (`ui-monospace, "SF Mono", Menlo, Consolas, monospace`) with
+  `font-variant-numeric: tabular-nums` for prices, quantities, timers, block numbers, so columns line up.
+- Hierarchy comes from the pixel display face, weight and Plum vs Faded Ink, not from huge sizes. Headlines scale
+  with `clamp()` but snap to 32 or 48 px for the pixel face.
+- NPC dialogue is set in the body face inside a paper speech note with the NPC's 64 px portrait.
+- **Banned:** Inter, any serif, pixel fonts for running text, fake pixel fonts made by blurring, all-caps
+  paragraphs.
+
+## 4. Component Stylings
+
+- **Wooden Button** (primary): 9-slice from `assets/ui/kit`, Ember fill inset, Ink label in Kenney Mini. Hard
+  2 px bottom edge in Soil (#3b2a22); on press it moves down 2 px and the edge disappears (a real push). Hover
+  lifts the fill one palette step. No glow, no blur shadow, no custom cursor. One primary per view.
+- **Plank Button** (secondary): Paper Note fill, Bark 2 px border, Plum Ink label. Same push.
+- **Paper Note** (card): Paper Note fill, 2 px Aged Paper border, square corners with a 2 px pixel notch, a hard
+  4 px Bark-tinted offset shadow (`0 4px 0 #a89f8a`, never blurred). Used when a thing is a thing (an order, an
+  errand, a bundle); lists in dense screens use ruled lines instead.
+- **Wood Panel** (frame): `assets/ui/panel_wood.png` 9-slice for the HUD, the world frame and modals.
+- **Ink Stamp** (badge): small rotated (-3° to 3°, fixed per item, never random per render) stamp with a 2 px
+  border in the state color; "READY", "SOLD", "NEW", tier names.
+- **Item Chip:** 32 px icon (16 px art at 2×) + quantity in monospace. Tooltip on hover/focus shows the item name.
+- **Slot Tile:** a work slot drawn from `assets/slots` at its growth stage, a thin progress rail under it (Sprout
+  Green growing, Harvest Gold ready) and the time left in monospace.
+- **Ember Bar:** segmented pixel bar, Ember fill on Soil, 10 segments, current/100 in monospace beside it.
+- **Inputs:** label above in Kenney Mini, Paper Note field with a Bark 2 px border, focus ring 2 px Ember,
+  helper below in Faded Ink, error below in Stamp Red with an icon. No floating labels.
+- **Tables (Market Row, leaderboards):** ruled ledger lines in Aged Paper, monospace numbers right-aligned,
+  bids in Well Teal, asks in Clay, sticky header on wood.
+- **Risk Notice:** Paper Note with a Stamp Red left rule and a red ink stamp; plain words (prices move, orders may
+  fill partly or not at all). Always shown on Market Row before any price.
+- **Loaders:** skeletons shaped like the final layout, filled with Aged Paper, pulsing in 2 steps (not smooth).
+  The world shows its tiles first, then sprites. No circular spinners.
+- **Empty states:** an NPC portrait with one line in their voice and the next step ("No orders today. Hesper will
+  pin new ones at the next bell.").
+- **Errors:** inline, next to what failed, Stamp Red, with what to do next.
+
+## 5. Layout Principles
+
+- **The world first.** Each top-level page opens on a framed world scene (the farm, the valley, a building) with
+  the page's facts in panels beside or over its edge, never on top of a sprite.
+- **Pixel grid:** everything aligns to a 4 px base; sprite art is drawn at 2×, 3× or 4× only, chosen by viewport,
+  with `image-rendering: pixelated`. Never fractional scaling, never CSS smoothing.
+- **Asymmetric splits:** 7/5 or 8/4 columns on desktop. Hero: copy and the one CTA on the left, the living scene on
+  the right. No centered hero, no row of three equal cards.
+- Max content width 1280 px; the world canvas may run full bleed inside its wooden frame.
+- CSS Grid for layout; no percentage `calc()` hacks; `min-h-[100dvh]` for full-height screens, never `100vh`.
+- No overlapping text and art: labels sit on paper or wood, never directly on busy tiles.
+- **Mobile (< 768 px):** single column; the world becomes a pannable canvas with touch drag and pinch zoom
+  (snapping to whole scales); HUD collapses to a bottom sheet; no horizontal page scroll; 44 px touch targets.
+- Section spacing `clamp(3rem, 8vw, 6rem)`.
+
+## 6. Motion & Interaction
+
+- **Sprites:** frame animation from the asset `anim/` folders at 8 fps (idle) and 10 fps (work), `steps()` timing,
+  never tweened between frames. Sprites move on whole pixels.
+- **UI:** panels and notes enter with a 4–8 px translate plus fade, 160–220 ms, ease-out; lists cascade at 40 ms
+  per item. Buttons push 2 px. Transform and opacity only.
+- **Perpetual life, kept small:** one ambient loop per scene (a working farmhand, chimney smoke, a lantern
+  flicker, drifting petals during events). Data never blinks.
+- **Game moments:** harvest pop with the yield number, a rare-find sparkle, level-up and bundle-complete bursts
+  (PixiJS particles from `vfx_workbench` sprites), each under 1.2 s.
+- **Reduced motion:** with `prefers-reduced-motion`, sprites hold their first frame, particles are off and UI
+  transitions become instant fades. Sound only after the first interaction, with a saved mute.
+
+## 7. Voice
+
+Game words: harvest, haul, Marks, Ember, orders, errands, Keepers, the valley. The Mayor and the townsfolk speak in
+short, warm lines. Never talk about money, profit, yield or "earning", never promise outcomes, never show a
+wallet address or a BNB balance (players are known by their `.ai` name only).
+
+## 8. Anti-Patterns (Banned)
+
+- Emojis anywhere; Inter; serif fonts; pixel fonts in paragraphs.
+- Colors outside the Farmhands palette; purple/neon; glows; blurred shadows on pixel art; gradient text.
+- Smoothed or fractional sprite scaling; mixed pixel sizes in one scene.
+- Centered hero; three equal cards in a row; generic SaaS dashboards; stock photos.
+- AI copy clichés ("Elevate", "Seamless", "Unleash", "Next-Gen", "Revolutionize"); "earn", "profit", "yield",
+  "passive income", token or staking sections.
+- Fake numbers: every number on screen comes from the chain or the indexer, or is labelled as an example.
+- Wallet addresses or balances of players; name-to-address lookups.
+- Filler UI ("Scroll to explore", bouncing chevrons), custom cursors, spinners.
+- Text over busy art; overlapping panels.

@@ -47,9 +47,10 @@ const title = (key) => key.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperC
 const projects = read("packages/catalog/projects.json").projects.map((p) => ({ name: p.name, bundles: p.bundles.map((b) => title(b.key)) }));
 const events = read("packages/catalog/events.json").map((e) => title(e.key));
 const npcs = Object.fromEntries(read("packages/catalog/npcs.json").map((n) => [n.id, n.name]));
+const badges = read("packages/catalog/badges.json").map((b) => ({ id: b.id, key: b.key, name: b.name, rule: b.rule }));
 writeFileSync(
   join(outDir, "catalog.ts"),
-  `${head}export const items = ${JSON.stringify(items)} as const;\nexport const recipes = ${JSON.stringify(recipes)} as const;\nexport const quests = ${JSON.stringify(quests)} as const;\nexport const projects = ${JSON.stringify(projects)} as const;\nexport const events = ${JSON.stringify(events)} as const;\nexport const npcs: Record<number, string> = ${JSON.stringify(npcs)};\n`,
+  `${head}export const items = ${JSON.stringify(items)} as const;\nexport const recipes = ${JSON.stringify(recipes)} as const;\nexport const quests = ${JSON.stringify(quests)} as const;\nexport const projects = ${JSON.stringify(projects)} as const;\nexport const events = ${JSON.stringify(events)} as const;\nexport const npcs: Record<number, string> = ${JSON.stringify(npcs)};\nexport const badges = ${JSON.stringify(badges)} as const;\n`,
 );
 
 // ---- staging and prod addresses, pinned at build time (local is read from disk, see env.ts)

@@ -1,0 +1,56 @@
+// Names, art paths and formats shared by every page. The catalog is the same one the contracts and the CLI use.
+import { badges, item, itemName, items, npcs, PROFESSIONS, projects, quests, recipes } from "@farmhands/cli/catalog";
+import { formatEther } from "viem";
+
+export { badges, item, itemName, items, npcs, projects, quests, recipes };
+
+export const PROFESSION = ["", "Farmer", "Miner", "Woodcutter"] as const;
+export const professionKey = (p: number) => PROFESSIONS[p - 1] ?? "farmer";
+
+const byId = new Map(items.map((i) => [i.id as number, i]));
+export const itemKey = (id: number) => (byId.get(id)?.key as string | undefined) ?? `item_${id}`;
+// tickets and recipe scrolls share one icon per class (the art pipeline draws the class, not every event's copy)
+export const icon = (id: number) => {
+  const k = itemKey(id);
+  return `/game/icons/${k.startsWith("ticket_") ? "festival_ticket" : k.startsWith("scroll_") ? "recipe_scroll" : k}.png`;
+};
+
+// work slot art: crops grow through 4 stages, ores show full or worked, woodcutter stands grow then are cut
+const ORE: Record<string, string> = { stone: "stone", coal: "coal", copper_ore: "copper", iron_ore: "iron", silver_ore: "silver", clay: "clay" };
+const STAND: Record<string, [string, string]> = {
+  wood: ["wood_sapling", "wood_grown"], resin: ["resin_sapling", "resin_grown"], hardwood: ["hardwood_sapling", "hardwood_grown"],
+  herb: ["herb_sprout", "herb_grown"], mushroom: ["mushroom_empty", "mushroom_grown"], honeycomb: ["honeycomb_empty", "honeycomb_grown"],
+};
+/** The slot sprite for a crop/ore/stand `progress` (0-1) of the way to ready. */
+export function slotArt(id: number, progress: number): string {
+  const key = itemKey(id);
+  if (ORE[key]) return `/game/slots/farmer_miner/${ORE[key]}_${progress >= 1 ? "full" : "depleted"}.png`;
+  if (STAND[key]) return `/game/slots/woodcutter/${STAND[key]![progress >= 1 ? 1 : 0]}.png`;
+  if (progress <= 0.05) return "/game/slots/farmer_miner/seed_mound.png";
+  const stage = progress >= 1 ? 4 : Math.min(3, 1 + Math.floor(progress * 3));
+  return `/game/slots/farmer_miner/${key}_${stage}.png`;
+}
+
+export const marks = (milli: number | string | bigint) => `${(Number(milli) / 1000).toLocaleString("en", { maximumFractionDigits: 2 })} Marks`;
+export const bnb = (wei: string | bigint, digits = 6) => {
+  const v = Number(formatEther(BigInt(wei)));
+  return `${v.toLocaleString("en", { maximumSignificantDigits: digits })} BNB`;
+};
+
+/** "in 3h 20m" / "ready" / "2m ago": a time relative to `now` (both Unix seconds, chain time). */
+export function until(at: number, now: number): string {
+  const d = at - now;
+  if (d <= 0) return "ready";
+  const h = Math.floor(d / 3600), m = Math.ceil((d % 3600) / 60);
+  return h ? `in ${h}h ${m}m` : `in ${m}m`;
+}
+export function ago(ts: number | string, now = Date.now() / 1000): string {
+  const d = Math.max(0, now - Number(ts));
+  if (d < 60) return "just now";
+  if (d < 3600) return `${Math.floor(d / 60)}m ago`;
+  if (d < 86_400) return `${Math.floor(d / 3600)}h ago`;
+  return `${Math.floor(d / 86_400)}d ago`;
+}
+
+export const npcPortrait = (key: string) => `/game/portraits/${key}.png`;
+export const npcName = (key: string) => Object.values(npcs).find((n) => n.toLowerCase().startsWith(key.replace(/_/g, " "))) ?? key;

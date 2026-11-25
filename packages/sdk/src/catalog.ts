@@ -1,6 +1,6 @@
-import { events, items, npcs, projects, quests, recipes } from "./generated/catalog.ts";
+import { badges, events, items, npcs, projects, quests, recipes } from "./generated/catalog.ts";
 
-export { events, items, npcs, projects, quests, recipes };
+export { badges, events, items, npcs, projects, quests, recipes };
 
 const itemByKey = new Map<string, (typeof items)[number]>(items.map((i) => [i.key, i]));
 const itemById = new Map<number, (typeof items)[number]>(items.map((i) => [i.id, i]));

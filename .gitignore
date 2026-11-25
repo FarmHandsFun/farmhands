@@ -45,3 +45,4 @@ yarn-error.log*
 # Early PixelLab trials, not used in the game
 /assets/test/
 /HACKATHON.md
+.dev-valley/
