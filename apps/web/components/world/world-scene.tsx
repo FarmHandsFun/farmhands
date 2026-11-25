@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { SceneSpec } from "./scene";
+import { buildWorld } from "./render";
 import { TILE } from "./scene";
 import styles from "./world-scene.module.css";
 
@@ -44,45 +45,10 @@ export function WorldScene({ scene, label, maxScale = 4 }: { scene: SceneSpec; l
       host.current!.replaceChildren(app.canvas);
       app.canvas.setAttribute("aria-hidden", "true");
       app.stage.scale.set(scale);
-
-      const urls = new Set<string>([`/game/tiles/${scene.tileset}.png`]);
-      for (const s of scene.sprites) for (const u of Array.isArray(s.src) ? s.src : [s.src]) urls.add(u);
-      const loaded = await PIXI.Assets.load([...urls]);
-      for (const t of Object.values(loaded) as import("pixi.js").Texture[]) t.source.scaleMode = "nearest";
-      const wang: Record<string, Record<string, [number, number]>> = await (await fetch("/game/tiles/wang.json")).json();
+      const world = await buildWorld(PIXI, app, scene);
       if (destroyed) return;
-
-      // terrain: each tile picks its Wang variant from its four corners
-      const sheet = (loaded[`/game/tiles/${scene.tileset}.png`] as import("pixi.js").Texture).source;
-      const set = wang[scene.tileset]!;
-      const ground = new PIXI.Container();
-      for (let y = 0; y < scene.rows; y++) {
-        for (let x = 0; x < scene.cols; x++) {
-          const c = scene.corners;
-          const key = `${c[y]![x]}${c[y]![x + 1]}${c[y + 1]![x]}${c[y + 1]![x + 1]}`;
-          const [fx, fy] = set[key] ?? set["1111"]!;
-          const tile = new PIXI.Sprite(new PIXI.Texture({ source: sheet, frame: new PIXI.Rectangle(fx, fy, TILE, TILE) }));
-          tile.position.set(x * TILE, y * TILE);
-          ground.addChild(tile);
-        }
-      }
-      app.stage.addChild(ground);
-
-      moving.current = [];
-      // sprites, drawn back to front by their feet so nearer things cover farther ones
-      for (const s of [...scene.sprites].sort((a, b) => a.y - b.y)) {
-        const list = (Array.isArray(s.src) ? s.src : [s.src]).map((u) => loaded[u] as import("pixi.js").Texture);
-        const sprite = list.length > 1 ? new PIXI.AnimatedSprite(list) : new PIXI.Sprite(list[0]);
-        sprite.anchor.set(...(s.anchor ?? [0.5, 1]));
-        sprite.position.set(Math.round(s.x), Math.round(s.y));
-        if (s.flipX) sprite.scale.x = -1;
-        if (sprite instanceof PIXI.AnimatedSprite) {
-          sprite.animationSpeed = (s.fps ?? 8) / 60;
-          moving.current.push(sprite);
-          if (playingRef.current) sprite.play();
-        }
-        app.stage.addChild(sprite);
-      }
+      moving.current = world.moving;
+      if (playingRef.current) for (const m of world.moving) m.play();
     })();
     return () => {
       destroyed = true;

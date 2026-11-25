@@ -70,3 +70,29 @@ export function chronicleLine(e: { kind: string; name: string | null; [k: string
     default: return `${who}: ${e.kind.replace(/_/g, " ")}`;
   }
 }
+
+const TIER = ["", "Bronze", "Silver", "Gold"];
+
+/** What one activity row says a farmhand did, after its name. Covers every kind the indexer writes. */
+export function activityLine(kind: string, d: Record<string, string | number | boolean>): string {
+  const thing = d.item !== undefined ? itemName(Number(d.item)) : "something";
+  const qty = Number(d.qty ?? 1);
+  const n = qty > 1 ? `${qty} ` : "";
+  switch (kind) {
+    case "roll_queued": return "brought in a harvest";
+    case "roll_skipped": return "brought in a harvest, no rare-find roll this time";
+    case "ate": return `ate ${n}${thing}`;
+    case "discarded": return `set aside ${n}${thing}`;
+    case "rerolled": return "asked for a fresh Notice Board order";
+    case "npc_buy": return `bought ${n}${thing} at the town shop`;
+    case "npc_sell": return `sold ${n}${thing} to the town shop for ${marks(d.marks as string)}`;
+    case "pim_buy": return `bought a ${thing} from Pim's cart`;
+    case "event_shop": return `traded festival tickets for a ${thing}`;
+    case "bundle_reward": return "collected a Restoration bundle reward";
+    case "tier": return `reached ${TIER[Number(d.tier)] ?? "a new"} tier on ${projects[Number(d.project)]?.name ?? "the Restoration"}`;
+    case "gold_reward": return "received the Gold contributor's reward";
+    case "work_slots_upgraded": return "added work slots to the farm";
+    case "pack_upgraded": return "made room in the Pack";
+    default: return kind.replace(/_/g, " ");
+  }
+}

@@ -1,4 +1,4 @@
-import { onchainTable, primaryKey } from "ponder";
+import { index, onchainTable, primaryKey } from "ponder";
 
 // Public reads never return addresses or BNB balances (red line #9): characters are found by name only.
 
@@ -137,7 +137,7 @@ export const chronicle = onchainTable("chronicle", (t) => ({
   kind: t.text().notNull(),
   charId: t.integer(),
   data: t.json().$type<Record<string, number | string>>().notNull(),
-}));
+}), (t) => ({ byTs: index("chronicle_by_ts").on(t.ts) }));
 
 /** Layer C: every change waiting in the 48h timelock, so players see it coming. */
 export const timelockOp = onchainTable("timelock_op", (t) => ({
@@ -290,4 +290,8 @@ export const activity = onchainTable("activity", (t) => ({
   charId: t.integer().notNull(),
   kind: t.text().notNull(),
   data: t.json().$type<Record<string, string | number | boolean>>().notNull(),
+}), (t) => ({
+  // a farm's own feed and the valley-wide feed both read newest first; without these they scan every row
+  byChar: index("activity_by_char").on(t.charId, t.ts),
+  byTs: index("activity_by_ts").on(t.ts),
 }));

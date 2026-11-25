@@ -1,0 +1,69 @@
+.frame {
+  background: var(--soil);
+  border: 4px solid var(--bark);
+  box-shadow: inset 0 0 0 2px var(--oak), var(--shadow-wood);
+  padding: 4px;
+}
+
+.host {
+  position: relative;
+  height: clamp(360px, 64vh, 760px);
+  overflow: hidden;
+  background: var(--sprout);
+  touch-action: none; /* the map owns drag and pinch; the page scrolls outside it */
+  cursor: grab;
+}
+
+.host:active {
+  cursor: grabbing;
+}
+
+.host canvas {
+  display: block;
+  image-rendering: pixelated;
+}
+
+.tip {
+  position: absolute;
+  transform: translate(-50%, calc(-100% - 6px));
+  padding: 4px 8px;
+  background: var(--parchment);
+  color: var(--ink);
+  border: 2px solid var(--bark);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 4px 4px;
+}
+
+.btn {
+  min-height: 36px;
+  padding: 0 12px;
+  background: var(--paper);
+  color: var(--ink);
+  border: 2px solid var(--bark);
+  box-shadow: 0 2px 0 var(--bark);
+  cursor: pointer;
+}
+
+.btn:disabled {
+  color: var(--ink-faded);
+  box-shadow: none;
+  cursor: default;
+}
+
+.btn:not(:disabled):active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+
+.level {
+  margin-inline-end: auto;
+  color: var(--parchment);
+}

@@ -46,6 +46,7 @@ export interface Projects {
 }
 export interface Daily { day: number; active: number; marksMinted: string; marksBurned: string; trades: number; volumeWei: string; feesWei: string }
 export interface Neighbor { name: string; profession: number; rank: number; charm: number }
+export interface ValleyActivity extends Activity { name: string; profession: number }
 export interface Mayor {
   quests: { questId: number; kind: number; contentHash: string; author: string; ts: string }[];
   errandPools: { day: number; questIds: number[] }[];
@@ -64,6 +65,7 @@ export const api = {
   candles: (item: number) => get<Candle[]>(`/api/market/${item}/candles`, 60),
   projects: () => get<Projects>(`/api/projects`, 30),
   daily: (limit = 14) => get<Daily[]>(`/api/stats/daily?limit=${limit}`, 60),
+  valleyActivity: (limit = 12) => get<ValleyActivity[]>(`/api/valley/activity?limit=${limit}`, 10),
   neighborhood: (id: number) => get<Neighbor[]>(`/api/neighborhood/${id}`, 30),
   mayor: () => get<Mayor>(`/api/mayor`, 30),
   content: (hash: string) => get<Record<string, unknown>>(`/api/content/${hash}`, 3600),

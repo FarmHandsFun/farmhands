@@ -6,7 +6,7 @@ import { EmberBar, ItemChip, Note, Stamp } from "../../../components/ui/note";
 import { farmScene } from "../../../components/world/farm-scene";
 import { WorldScene } from "../../../components/world/world-scene";
 import { api, NotFound, soft } from "../../../lib/api";
-import { ago, badges, icon, itemName, marks, PROFESSION, until } from "../../../lib/game";
+import { activityLine, ago, badges, icon, itemName, marks, PROFESSION, until } from "../../../lib/game";
 import styles from "./farm.module.css";
 
 const handle = (raw: string) => decodeURIComponent(raw).toLowerCase().replace(/\.ai$/, "");
@@ -15,11 +15,6 @@ export async function generateMetadata({ params }: PageProps<"/farm/[name]">): P
   const name = handle((await params).name);
   return { title: `${name}.ai`, description: `${name}.ai's farm in the Farmhands valley.` };
 }
-
-const ACTIVITY: Record<string, string> = {
-  roll_queued: "harvested and asked for a rare-find roll", rare_find: "found something rare", ate: "ate a meal", crafted: "crafted",
-  delivered: "filled a Notice Board order", donated: "gave to the Restoration", quest_done: "finished a quest", npc_trade: "traded with the NPC shop",
-};
 
 export default async function FarmPage({ params }: PageProps<"/farm/[name]">) {
   const name = handle((await params).name);
@@ -107,7 +102,7 @@ export default async function FarmPage({ params }: PageProps<"/farm/[name]">) {
         <h2 id="recent" className="pixel">Lately</h2>
         <ul>
           {activity.map((a, i) => (
-            <li key={i}><span>{f.name} {ACTIVITY[a.kind] ?? a.kind.replace(/_/g, " ")}</span><span className="faded num">{ago(a.ts)}</span></li>
+            <li key={i}><span>{f.name} {activityLine(a.kind, a.data)}</span><span className="faded num">{ago(a.ts)}</span></li>
           ))}
           {activity.length === 0 ? <li className="faded">Nothing yet: the first session starts the story.</li> : null}
         </ul>

@@ -360,6 +360,16 @@ app.get("/api/valley", async (c) => {
   }), 200, cache(30));
 });
 
+/** What the valley is doing right now: the newest activity across every farm, by name. A sample for the
+ *  valley page, never more than 24 rows. */
+app.get("/api/valley/activity", async (c) => {
+  const limit = Math.min(24, limitOf(c.req.query("limit")));
+  const rows = await db.select({ ts: schema.activity.ts, kind: schema.activity.kind, data: schema.activity.data, name: schema.character.name, profession: schema.character.profession })
+    .from(schema.activity).innerJoin(schema.character, eq(schema.character.id, schema.activity.charId))
+    .orderBy(desc(schema.activity.ts)).limit(limit);
+  return c.json(json(rows.map((r) => ({ ...r, name: `${r.name}.ai` }))), 200, cache(10));
+});
+
 /** A neighborhood is 100 consecutive farmhands (ids 1-100 = 0, …): who lives there, no addresses. */
 app.get("/api/neighborhood/:id", async (c) => {
   const n = Number(c.req.param("id"));

@@ -18,6 +18,8 @@ export interface SceneSpec {
   tileset: string; // a Wang set in public/game/tiles (e.g. "grass_soil")
   /** (rows + 1) × (cols + 1) corner values: 1 = the set's upper terrain (grass), 0 = lower (soil, water, ...) */
   corners: number[][];
+  /** more terrains over the base, each with its own corners (cobble squares, brooks, quarries) */
+  layers?: { tileset: string; corners: number[][] }[];
   sprites: SpriteSpec[];
   background?: string;
 }

@@ -96,6 +96,11 @@ first stop on every page and slides into view on focus.
 - **Slot Tile:** a work slot drawn from `assets/slots` at its growth stage, a thin progress rail under it (Sprout
   Green growing, Harvest Gold ready) and the time left in monospace.
 - **Ember Bar:** segmented pixel bar, Ember fill on Soil, 10 segments, current/100 in monospace beside it.
+- **Valley Map:** the shared world in a wooden frame with a camera. Drag follows the pointer 1:1 and rubber-bands
+  at the edges; release keeps the drag's speed and springs back inside (none of that under reduced motion). Zoom
+  only in whole steps (wheel, pinch, buttons, + and -), so pixels never blur. Arrow keys pan, 0 resets. A tap on a
+  place opens its page and hovering names it, and every place is also listed in HTML beside the map, so nothing
+  on the map is reachable only by pointer. Live refreshes keep the viewer's camera.
 - **Inputs:** label above in Kenney Mini, Paper Note field with a Bark 2 px border, the shared focus ring,
   helper below in Faded Ink, error below in Stamp Red with an icon. No floating labels.
 - **Tables (Market Row, leaderboards):** ruled ledger lines in Aged Paper, monospace numbers right-aligned,
