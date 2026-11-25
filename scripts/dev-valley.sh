@@ -23,6 +23,7 @@ echo "deploy"; (cd "$C" && forge script script/DeployLocal.s.sol --rpc-url $RPC 
 echo "seed";  seed 1; bump 130; seed 2; seed 3; bump 61; seed 4; bump 65; seed 5
 rm -rf "$C"/broadcast/*/31337
 echo "crowd"; node "$ROOT/services/indexer/scripts/crowd.mjs" "${1:-48}" 3
+echo "market"; node "$ROOT/services/indexer/scripts/market.mjs" 14
 
 echo "mayor"
 node "$ROOT/services/mayor/test/mock-llm.mjs" 8787 > "$LOG/mock-llm.log" 2>&1 & MOCK_PID=$!

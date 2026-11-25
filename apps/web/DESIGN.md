@@ -55,7 +55,8 @@ first stop on every page and slides into view on focus.
   under the line.
 - **Forest** (#2f5a36): Sprout's text color (kickers, the "Can fill" stamp). 7.0:1 on Parchment, 5.9:1 on Paper.
 - **Harvest Gold** (#e8c872): ready to harvest, rewards, Gold tier. Fill only, with Ink text.
-- **Stamp Red** (#b8432a): risks, warnings, errors, "sold", overloaded. 4.8:1 on Parchment.
+- **Stamp Red** (#b8432a): risks, warnings, errors, "sold", overloaded. 4.8:1 on Parchment. As text on Paper use
+  its ink step `--stamp-ink` (#7a2a22, 7.1:1); the bright step drops to 3.99 there.
 - **Well Teal** (#2d5b6e): links, Market Row bids, information. 6.5:1 on Parchment.
 - **Clay** (#c06a3e): Market Row asks.
 - Tier ribbons: Bronze (#c06a3e), Silver (#c4bfc2), Gold (#e8c872).
@@ -105,6 +106,13 @@ first stop on every page and slides into view on focus.
   helper below in Faded Ink, error below in Stamp Red with an icon. No floating labels.
 - **Tables (Market Row, leaderboards):** ruled ledger lines in Aged Paper, monospace numbers right-aligned,
   bids in Well Teal, asks in Clay, sticky header on wood.
+- **Market charts:** a rise is blue (`--market-up` #3a5fc4), a fall clay (`--market-down` #c06a3e). Not
+  green and red: that pair fails colour-blind separation (ΔE 3.2); this one passes every check of the dataviz
+  validator on Parchment (ΔE 23.9), so charts sit on Parchment, never on Paper (clay drops to 2.9:1 there). The
+  colour is never alone: a rising candle is hollow, a falling one filled, and a change is "▲ +3.1%" with the
+  figure in ink and only the arrow coloured. The time axis is real time (an hour without trades is a gap), every
+  chart has keyboard reading (arrow keys) and its numbers in a table below. Prices are BNB per unit with three
+  significant figures; a table names the unit once in its heading.
 - **Risk Notice:** Paper Note with a Stamp Red left rule and a red ink stamp; plain words (prices move, orders may
   fill partly or not at all). Always shown on Market Row before any price.
 - **Loaders:** skeletons shaped like the final layout, filled with Aged Paper, pulsing in 2 steps (not smooth).

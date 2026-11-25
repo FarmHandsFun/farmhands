@@ -119,6 +119,32 @@ app.get("/api/leaderboard/:type", async (c) => {
   return c.json({ type, chapter, entries: await ranked(rows) }, 200, cache(60));
 });
 
+/** Market Row at a glance: every item that has traded or has orders resting, with its last price, the change
+ *  over the last day of chain time, the day's volume, the best bid and ask, and how many orders rest. */
+app.get("/api/market", async (c) => {
+  const now = Number((await publicClients.valley.getBlock()).timestamp);
+  const dayAgo = BigInt(now - 86_400);
+  const [last, day, opening, book] = await Promise.all([
+    db.execute(sql`select distinct on (item) item, price from trade order by item, ts desc`),
+    db.select({ item: schema.trade.item, units: sql<number>`sum(${schema.trade.qty})`, wei: sql<string>`sum(${schema.trade.price} * ${schema.trade.qty})`, count: sql<number>`count(*)` })
+      .from(schema.trade).where(sql`${schema.trade.ts} >= ${dayAgo}`).groupBy(schema.trade.item),
+    db.execute(sql`select distinct on (item) item, price from trade where ts < ${dayAgo} order by item, ts desc`),
+    db.select({ item: schema.bookOrder.item, isBid: schema.bookOrder.isBid, best: sql<string>`case when ${schema.bookOrder.isBid} then max(${schema.bookOrder.price}) else min(${schema.bookOrder.price}) end`, orders: sql<number>`count(*)` })
+      .from(schema.bookOrder).groupBy(schema.bookOrder.item, schema.bookOrder.isBid),
+  ]);
+  const rows = new Map<number, Record<string, unknown>>();
+  const at = (item: number) => rows.get(item) ?? rows.set(item, { item, key: itemInfo.get(item)?.key, energyMilli: itemInfo.get(item)?.energyMilli, orders: 0 }).get(item)!;
+  for (const r of last.rows as { item: number; price: string }[]) at(r.item).last = String(r.price);
+  for (const r of opening.rows as { item: number; price: string }[]) at(r.item).dayOpen = String(r.price);
+  for (const r of day) Object.assign(at(r.item), { dayUnits: Number(r.units), dayWei: String(r.wei), dayTrades: Number(r.count) });
+  for (const r of book) {
+    const row = at(r.item);
+    row[r.isBid ? "bestBid" : "bestAsk"] = String(r.best);
+    row.orders = Number(row.orders) + Number(r.orders);
+  }
+  return c.json(json({ now, items: [...rows.values()].sort((a, b) => Number(b.dayWei ?? 0) - Number(a.dayWei ?? 0)) }), 200, cache(10));
+});
+
 app.get("/api/market/:item", async (c) => {
   const item = Number(c.req.param("item"));
   const [bids, asks, trades] = await Promise.all([
@@ -128,11 +154,19 @@ app.get("/api/market/:item", async (c) => {
     db.select({ price: schema.bookOrder.price, qty: sql<number>`sum(${schema.bookOrder.qty})` }).from(schema.bookOrder)
       .where(and(eq(schema.bookOrder.item, item), eq(schema.bookOrder.isBid, false)))
       .groupBy(schema.bookOrder.price).orderBy(schema.bookOrder.price).limit(10),
-    db.select({ price: schema.trade.price, qty: schema.trade.qty, ts: schema.trade.ts }).from(schema.trade)
-      .where(eq(schema.trade.item, item)).orderBy(desc(schema.trade.ts)).limit(20),
+    db.select({ price: schema.trade.price, qty: schema.trade.qty, ts: schema.trade.ts, makerId: schema.trade.makerId, takerId: schema.trade.takerId, takerIsBid: schema.trade.takerIsBid })
+      .from(schema.trade).where(eq(schema.trade.item, item)).orderBy(desc(schema.trade.ts)).limit(30),
   ]);
   const info = itemInfo.get(item);
-  return c.json(json({ item, key: info?.key, energyMilli: info?.energyMilli, bids, asks, trades }), 200, cache(3));
+  // the tape names who sold and who bought, by .ai name only (never an address)
+  const n = await names([...new Set(trades.flatMap((t) => [t.makerId, t.takerId]))]);
+  const tape = trades.map(({ makerId, takerId, takerIsBid, ...t }) => ({
+    ...t,
+    buyer: `${n.get(takerIsBid ? takerId : makerId)}.ai`,
+    seller: `${n.get(takerIsBid ? makerId : takerId)}.ai`,
+    side: takerIsBid ? "buy" : "sell", // which side crossed the spread
+  }));
+  return c.json(json({ item, key: info?.key, energyMilli: info?.energyMilli, bids, asks, trades: tape }), 200, cache(3));
 });
 
 /** Layer C: what exists of every item and which contract minted it. */

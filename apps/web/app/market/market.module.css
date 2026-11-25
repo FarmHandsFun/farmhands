@@ -1,0 +1,200 @@
+.page {
+  padding-top: clamp(1.5rem, 4vw, 3rem);
+  padding-bottom: clamp(2rem, 6vw, 4rem);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr); /* a canvas's intrinsic width must not widen the page */
+  gap: 24px;
+}
+
+.head {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 24px;
+  align-items: center;
+}
+
+.head h1 {
+  font-size: 48px;
+}
+
+.sub {
+  margin: 12px 0 0;
+  max-width: 52ch;
+  color: var(--ink-plum);
+}
+
+.today {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 40px;
+  margin: 0;
+}
+
+.today dt {
+  color: var(--ink-faded);
+}
+
+.today dd {
+  margin: 4px 0 0;
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ledger {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.ledger th,
+.ledger td {
+  padding: 8px 10px;
+  text-align: end;
+  border-bottom: 2px solid var(--paper-aged);
+  white-space: nowrap;
+}
+
+.ledger thead th {
+  font-weight: 400;
+  font-size: 14px;
+  color: var(--ink-plum);
+}
+
+.ledger th[scope="row"],
+.ledger thead th:first-child {
+  text-align: start;
+}
+
+.good {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.good img {
+  image-rendering: pixelated;
+}
+
+.note {
+  margin: 0;
+  max-width: 70ch;
+}
+
+/* the item pages */
+.itemHead {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 16px 20px;
+  align-items: center;
+}
+
+.itemHead img {
+  image-rendering: pixelated;
+}
+
+.itemHead h1 {
+  font-size: 40px;
+}
+
+.quote {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 20px;
+  margin: 8px 0 0;
+}
+
+.quote strong {
+  font-size: 24px;
+  font-variant-numeric: tabular-nums;
+}
+
+.section h2 {
+  font-size: 32px;
+  margin-bottom: 12px;
+}
+
+.tape {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 2px solid var(--paper-aged);
+}
+
+.tape li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 16px;
+  padding: 8px 4px;
+  border-bottom: 2px solid var(--paper-aged);
+  align-items: baseline;
+}
+
+.back {
+  width: fit-content;
+}
+
+.live {
+  justify-self: start;
+}
+
+.sectionHead {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px 16px;
+}
+
+.ranges {
+  display: flex;
+  gap: 4px;
+}
+
+.ranges a {
+  padding: 8px 12px;
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--ink);
+  text-decoration: none;
+  border: 2px solid var(--paper-aged);
+}
+
+.ranges a[aria-current="page"] {
+  background: var(--bark);
+  color: var(--parchment);
+  border-color: var(--soil);
+}
+
+@media (max-width: 899px) {
+  .head {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .head h1 {
+    font-size: 32px;
+  }
+  /* phones keep the good, its price, today's move and the orders; the rest is on each good's page */
+  .wide {
+    display: none;
+  }
+  .ledger th,
+  .ledger td {
+    padding: 8px 4px;
+    white-space: normal;
+  }
+  .good {
+    gap: 6px;
+  }
+  .good img {
+    width: 24px;
+    height: 24px;
+  }
+  .tape li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .tape li > :first-child {
+    grid-column: 1 / -1;
+  }
+}

@@ -23,7 +23,11 @@
   /* game states */
   --sprout: #457a3c;
   --sprout-light: #9cc45a;
-  --forest: #2f5a36; /* green for text: 7.0:1 on parchment (sprout is fill only, 4.496:1) */
+  --forest: #2f5a36;
+  /* Market Row direction (validated pair: CVD ΔE 23.9 on parchment; red/green fails at 3.2) */
+  --stamp-ink: #7a2a22; /* stamp red as text: 7.1:1 on paper (the brighter --stamp is 3.99 there) */
+  --market-up: #3a5fc4;
+  --market-down: #c06a3e; /* green for text: 7.0:1 on parchment (sprout is fill only, 4.496:1) */
   --gold: #e8c872;
   --stamp: #b8432a;
   --teal: #2d5b6e;

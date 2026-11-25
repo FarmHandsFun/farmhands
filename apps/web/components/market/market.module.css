@@ -1,0 +1,174 @@
+/* Market Row: a ledger on parchment. Charts and tables sit on the page's parchment, never on paper, so the
+   validated direction pair keeps its contrast. */
+.chart {
+  margin: 0;
+}
+
+.plot {
+  position: relative;
+  background: var(--parchment);
+  border-top: 2px solid var(--paper-aged);
+  border-bottom: 2px solid var(--paper-aged);
+}
+
+.plot:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.plot svg {
+  display: block;
+}
+
+.grid {
+  stroke: var(--paper-aged);
+  stroke-width: 1;
+}
+
+.axis {
+  fill: var(--ink-plum);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.rise line,
+.rise rect:first-of-type {
+  stroke: var(--market-up);
+  fill: var(--parchment);
+}
+
+.fall line,
+.fall rect:first-of-type {
+  stroke: var(--market-down);
+  fill: var(--market-down);
+}
+
+.tip {
+  position: absolute;
+  top: 8px;
+  width: 180px;
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 2px 12px;
+  padding: 8px 10px;
+  background: var(--bark);
+  color: var(--parchment);
+  border: 2px solid var(--soil);
+  pointer-events: none;
+  font-size: 14px;
+}
+
+.tip b {
+  grid-column: 1 / -1;
+  margin-bottom: 4px;
+  color: var(--butter);
+}
+
+.tip .num {
+  justify-self: end;
+}
+
+.caption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  margin-top: 8px;
+  font-size: 14px;
+}
+
+.keyRise,
+.keyFall {
+  display: inline-block;
+  width: 10px;
+  height: 14px;
+  margin-inline-end: 6px;
+  vertical-align: -2px;
+  border: 2px solid var(--market-up);
+}
+
+.keyFall {
+  border-color: var(--market-down);
+  background: var(--market-down);
+}
+
+.table summary {
+  cursor: pointer;
+  margin-top: 12px;
+  width: fit-content;
+}
+
+.table table,
+.depth table,
+.ledger {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table table {
+  margin-top: 8px;
+}
+
+.table th,
+.table td,
+.depth th,
+.depth td {
+  padding: 6px 8px;
+  text-align: start;
+  border-bottom: 2px solid var(--paper-aged);
+}
+
+.table td,
+.depth td:nth-child(2) {
+  text-align: end;
+}
+
+.depth {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 24px;
+}
+
+.depth caption {
+  text-align: start;
+  margin-bottom: 6px;
+}
+
+.depth th {
+  font-weight: 400;
+  color: var(--ink-plum);
+  font-size: 14px;
+}
+
+.depth th:nth-child(2) {
+  text-align: end;
+}
+
+/* the size bar sits behind the row's text, from the outer edge in */
+.bidRow,
+.askRow {
+  background-repeat: no-repeat;
+}
+
+.bidRow {
+  background-image: linear-gradient(to left, rgb(58 95 196 / 0.24) var(--fill), transparent var(--fill));
+}
+
+.askRow {
+  background-image: linear-gradient(to left, rgb(192 106 62 / 0.24) var(--fill), transparent var(--fill));
+}
+
+.spread {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.side {
+  min-width: 0;
+}
+
+@media (max-width: 639px) {
+  .depth {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

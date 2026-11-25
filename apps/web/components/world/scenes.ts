@@ -26,3 +26,25 @@ export function landingFarm(): SceneSpec {
     ],
   };
 }
+
+/** Market Row's street for the market pages' banner: stalls along a brick road, Pim's cart, a few farmhands. */
+export function marketStreet(): SceneSpec {
+  const cols = 22, rows = 5;
+  return {
+    cols, rows, tileset: "grass_soil",
+    corners: cornersWith(cols, rows, []),
+    layers: [{ tileset: "grass_road", corners: cornersWith(cols, rows, [{ x: 0, y: 3, w: cols, h: 2 }]) }],
+    sprites: [
+      ...[2, 5.4, 8.8, 15.2].map((c, i) => ({ src: `/game/buildings/${i % 2 ? "market_stall_b" : "market_stall"}.png`, x: c * TILE, y: 3 * TILE - 2 })),
+      { src: "/game/buildings/pim_cart.png", x: 12 * TILE, y: 3 * TILE },
+      { src: "/game/chars/npc_pim/south.png", x: 13.7 * TILE, y: 3.2 * TILE },
+      { src: "/game/props/lamp_post.png", x: 18.4 * TILE, y: 3 * TILE },
+      { src: "/game/props/barrel.png", x: 10.4 * TILE, y: 2.9 * TILE },
+      { src: "/game/decor/crate.png", x: 17 * TILE, y: 2.9 * TILE },
+      { src: "/game/props/town/tree_oak.png", x: 20.6 * TILE, y: 2.6 * TILE },
+      { src: frames("farmhand_farmer", "idle", "north", 5), fps: 6, x: 3.6 * TILE, y: 4.4 * TILE },
+      { src: frames("farmhand_miner", "idle", "north", 5), fps: 6, x: 9.6 * TILE, y: 4.5 * TILE, fabric: 2 },
+      { src: frames("farmhand_woodcutter", "idle", "west", 5), fps: 6, x: 15.8 * TILE, y: 4.3 * TILE, fabric: 1 },
+    ],
+  };
+}

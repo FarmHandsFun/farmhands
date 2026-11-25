@@ -61,3 +61,31 @@ export function Says({ portrait, name, children }: { portrait: string; name: str
 export function ButtonLink({ href, children, variant = "primary" }: { href: string; children: React.ReactNode; variant?: "primary" | "plank" }) {
   return <a href={href} className={`label ${styles.btn} ${variant === "primary" ? styles.btnPrimary : styles.btnPlank}`}>{children}</a>;
 }
+
+/** Market Row's standing warning (red line #8): plain words, before any price. */
+export function RiskNotice() {
+  return (
+    <aside className={styles.risk} aria-label="Before you trade">
+      <Stamp tone="stamp" tilt={-2}>Before you trade</Stamp>
+      <p>
+        Prices here are set by players and move. An order can fill in part, or not at all, and nothing on Market Row is a
+        promise of value. Your agent never places an order without your yes, every single time.
+      </p>
+    </aside>
+  );
+}
+
+/** A change since the day opened. The figure stays in ink; only the arrow (a mark) wears the direction's colour,
+ *  and the arrow's shape and the sign carry the direction on their own. */
+export function Change({ from, to }: { from?: string; to?: string }) {
+  if (!from || !to || Number(from) === 0) return <span className="faded" style={{ whiteSpace: "nowrap" }}>no change</span>;
+  const pct = ((Number(to) - Number(from)) / Number(from)) * 100;
+  if (Math.abs(pct) < 0.05) return <span className="faded num">0.0%</span>;
+  const up = pct > 0;
+  return (
+    <span className="num" style={{ whiteSpace: "nowrap" }}>
+      <span aria-hidden="true" className={up ? styles.up : styles.down}>{up ? "▲" : "▼"}</span> {up ? "+" : "−"}{Math.abs(pct).toFixed(1)}%
+      <span className="sr-only">{up ? " up" : " down"} since the day opened</span>
+    </span>
+  );
+}
