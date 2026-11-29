@@ -39,7 +39,8 @@ export function farmScene(ready: Ready, profession: number, name = ""): SceneSpe
   // the bed's sign says how much is ready, so the crops themselves carry no labels
   const growing = ready.slots.filter((s) => s.item !== 0).length;
   sprites.push({
-    src: "/game/props/town/signboard.png", ...foot(BED.x + PER_ROW + 1.4, BED.y - 0.2),
+    // planted on the grass in front of the bed, clear of the path and the cottage's planters
+    src: "/game/props/town/signboard.png", ...foot(BED.x + PER_ROW / 2, BED.y + bedRows + 3.4),
     label: `${ready.readySlots} of ${growing} slots ready`, tag: growing ? `${ready.readySlots} of ${growing} ready` : "Nothing planted", tagOn: true,
   });
   sprites.push(...[0, 2, 4].map((dx) => ({ src: "/game/props/town/rail_fence.png", ...foot(BED.x + 1 + dx, BED.y - 0.1) })));
