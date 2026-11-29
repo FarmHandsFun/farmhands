@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { MotionToggle } from "../components/landing/motion-toggle";
 import { ButtonLink, Says } from "../components/ui/note";
 import { WorldScene } from "../components/world/world-scene";
 import { landingFarm, marketStreet, restorationSite } from "../components/world/scenes";
@@ -74,7 +73,6 @@ export default async function Home() {
             </li>
           )))}
         </ul>
-        <MotionToggle className={styles.still} />
       </div>
 
       <section className={styles.live} aria-label="The valley right now">
@@ -89,7 +87,7 @@ export default async function Home() {
 
       <section className={`container ${styles.feature}`} aria-labelledby="f-plan">
         <figure className={styles.polaroid}>
-          <WorldScene scene={landingFarm()} label="A farmhand harvesting wheat beside the Notice Board" maxScale={3} />
+          <WorldScene scene={landingFarm()} label="A farmhand harvesting wheat beside the Notice Board" maxScale={3} controls={false} />
           <figcaption className="label">A morning on the farm</figcaption>
           <img className={styles.sticker} src="/game/portraits/tock.png" alt="" width={64} height={64} />
         </figure>
@@ -125,7 +123,7 @@ export default async function Home() {
           <p className={styles.small}>Prices move, and nothing on Market Row is a promise of value.</p>
         </div>
         <figure className={`${styles.polaroid} ${styles.tiltRight}`}>
-          <WorldScene scene={marketStreet()} label="Market Row: stalls of goods and Pim's cart" maxScale={3} />
+          <WorldScene scene={marketStreet()} label="Market Row: stalls of goods and Pim's cart" maxScale={3} controls={false} />
           <figcaption className="label">Market Row</figcaption>
           <img className={styles.sticker} src="/game/portraits/pim.png" alt="" width={64} height={64} />
         </figure>
@@ -133,7 +131,7 @@ export default async function Home() {
 
       <section className={`container ${styles.feature}`} aria-labelledby="f-barn">
         <figure className={styles.polaroid}>
-          <WorldScene scene={restorationSite(active, stage)} label={`${barn}: the site as it stands today`} maxScale={3} />
+          <WorldScene scene={restorationSite(active, stage)} label={`${barn}: the site as it stands today`} maxScale={3} controls={false} />
           <figcaption className="label">{barn}, {stage} of 4 bundles</figcaption>
           <img className={styles.sticker} src="/game/portraits/wren.png" alt="" width={64} height={64} />
         </figure>

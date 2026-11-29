@@ -30,13 +30,13 @@
 
 /* the clouds drift across, slowly enough to be weather and not decoration */
 @media (prefers-reduced-motion: no-preference) {
-  :root:not([data-still]) .cloud {
+  .cloud {
     animation: drift linear infinite;
   }
-  :root:not([data-still]) .c1 { animation-duration: 210s; animation-delay: -60s; }
-  :root:not([data-still]) .c2 { animation-duration: 260s; animation-delay: -190s; }
-  :root:not([data-still]) .c3 { animation-duration: 300s; animation-delay: -40s; }
-  :root:not([data-still]) .c4 { animation-duration: 240s; animation-delay: -120s; }
+  .c1 { animation-duration: 210s; animation-delay: -60s; }
+  .c2 { animation-duration: 260s; animation-delay: -190s; }
+  .c3 { animation-duration: 300s; animation-delay: -40s; }
+  .c4 { animation-duration: 240s; animation-delay: -120s; }
 }
 
 @keyframes drift {
@@ -136,8 +136,13 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  :root:not([data-still]) .tickerTrack {
+  .tickerTrack {
     animation: tick 60s linear infinite;
+  }
+  /* it stops under the pointer or the keyboard, so a line can be read through */
+  .ticker:hover .tickerTrack,
+  .ticker:focus-within .tickerTrack {
+    animation-play-state: paused;
   }
 }
 
@@ -145,16 +150,6 @@
   to { transform: translateX(-50%); }
 }
 
-.still {
-  position: absolute;
-  inset-inline-end: 12px;
-  padding: 8px 12px;
-  min-height: 36px;
-  background: var(--bark);
-  color: var(--parchment);
-  border: 2px solid var(--soil);
-  cursor: pointer;
-}
 
 /* ------------------------------------------------------------------ the live numbers, on the forest */
 .live {
@@ -163,7 +158,8 @@
 }
 
 .stats {
-  margin: 0;
+  /* margin-inline stays auto: the container centres the row */
+  margin-block: 0;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 16px;
@@ -523,10 +519,6 @@
   }
   .stats dd {
     font-size: 32px;
-  }
-  .still {
-    inset-inline-end: 8px;
-    padding: 6px 10px;
   }
   /* on a phone the copy fills the sky, so only the clouds above it drift */
   .c1,

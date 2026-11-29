@@ -191,8 +191,9 @@ first stop on every page and slides into view on focus.
   seam, never a straight edge. Features are snapshots of the real game (WorldScene, never a mock) pinned at a
   slant on a second print, with an Old Hand's portrait as a square sticker. The Mayor's band is oak, the start
   steps are signposts on the forest, the last word is at dusk and runs into the footer.
-- Ambient motion (clouds, ticker) runs only under `prefers-reduced-motion: no-preference`, and one Pause motion
-  switch stills all of it (WCAG 2.2.2). One layout family per section; no two snapshot rows face the same way
+- Ambient motion (clouds, ticker, the snapshots' idle loops) runs only under `prefers-reduced-motion:
+  no-preference`. The landing carries no pause buttons, by choice: the ticker stops under the pointer and the
+  keyboard, and reduced motion starts everything still. One layout family per section; no two snapshot rows face the same way
   twice in a row without a full-width band between.
 - Ground tiles: the square is irregular flagstone and may be mirrored; the cobble road must not be (a mirrored
   cobble tile meets its twin as a diamond), so pebbles and leaves are scattered on it to break the repeat. Every

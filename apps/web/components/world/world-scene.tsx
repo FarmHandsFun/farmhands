@@ -8,7 +8,9 @@ import styles from "./world-scene.module.css";
 
 /** Draws a scene with PixiJS at the smallest whole-number scale that fills its frame, cropping the edges, so
  *  pixel art never blurs and never sits small in an empty box. */
-export function WorldScene({ scene, label, maxScale = 4 }: { scene: SceneSpec; label: string; maxScale?: number }) {
+/** `controls={false}` drops the pause button where a page decided against it (the landing's snapshots); the
+ *  scene still starts still under reduced motion. */
+export function WorldScene({ scene, label, maxScale = 4, controls = true }: { scene: SceneSpec; label: string; maxScale?: number; controls?: boolean }) {
   const host = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0);
   // null until mounted: reduced motion starts still, everyone can pause or play (WCAG 2.2.2)
@@ -59,7 +61,7 @@ export function WorldScene({ scene, label, maxScale = 4 }: { scene: SceneSpec; l
   return (
     <div className={styles.frame}>
       <div ref={host} className={styles.host} style={{ aspectRatio: `${w} / ${h}` }} role="img" aria-label={label} />
-      {playing === null ? null : (
+      {playing === null || !controls ? null : (
         <button type="button" className={`label ${styles.toggle}`} onClick={() => setPlaying(!playing)}>
           {playing ? "Pause animation" : "Play animation"}
         </button>
