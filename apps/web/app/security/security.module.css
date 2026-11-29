@@ -1,0 +1,263 @@
+.page {
+  padding-top: clamp(1.5rem, 4vw, 3rem);
+  padding-bottom: clamp(2rem, 6vw, 4rem);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 48px;
+}
+
+.head {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+}
+
+.head h1 {
+  font-size: 48px;
+  line-height: 1.1;
+}
+
+.page h2 {
+  font-size: 32px;
+  line-height: 1.2;
+  margin-bottom: 16px;
+}
+
+.sub,
+.about {
+  margin: 0;
+  max-width: 66ch;
+  color: var(--ink-plum);
+  text-wrap: pretty;
+}
+
+.about {
+  margin-bottom: 16px;
+}
+
+/* the four promises, set like a notice nailed to oak */
+.short dl {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  background: var(--bark);
+  border: 4px solid var(--soil);
+  box-shadow: inset 0 0 0 3px var(--oak), 6px 6px 0 rgba(30, 26, 36, 0.25);
+  padding: 4px;
+  gap: 4px;
+}
+
+.short dl > div {
+  background: var(--parchment);
+  padding: 20px 24px;
+}
+
+.short dt {
+  font-family: var(--font-pixel);
+  font-size: 28px;
+  line-height: 1.15;
+  margin-bottom: 10px;
+  color: var(--forest);
+}
+
+.short dd {
+  margin: 0;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 48px;
+  align-items: start;
+}
+
+.board {
+  padding: 24px;
+  background: var(--paper);
+  border: 4px solid var(--oak);
+}
+
+.calm {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.ops {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.ops li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 10px 0;
+  border-bottom: 1px dashed var(--paper-aged);
+}
+
+.ops code,
+.table code {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.more {
+  margin-top: 16px;
+}
+
+.more summary,
+.key summary {
+  cursor: pointer;
+  color: var(--teal);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  min-height: 32px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.key + .key {
+  margin-top: 20px;
+}
+
+.key h3 {
+  font-size: 14px;
+  letter-spacing: 0.05em;
+  color: var(--bark);
+  padding-bottom: 6px;
+  border-bottom: 2px solid var(--bark);
+  margin-bottom: 8px;
+}
+
+.key ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.key li {
+  line-height: 1.5;
+}
+
+.where {
+  color: var(--ink-plum);
+}
+
+.note {
+  display: block;
+  font-size: 15px;
+  color: var(--ink-faded);
+}
+
+.log {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-width: 900px;
+}
+
+.log li {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: 16px;
+  padding: 8px 0;
+  border-bottom: 1px dashed var(--paper-aged);
+  line-height: 1.5;
+}
+
+.entry {
+  display: block;
+}
+
+.log ul {
+  margin: 8px 0 0;
+  padding-inline-start: 20px;
+  display: grid;
+  gap: 4px;
+}
+
+.log .more {
+  margin-top: 0;
+}
+
+.log time {
+  font-size: 14px;
+  padding-top: 2px;
+}
+
+.tableWrap {
+  margin-top: 12px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  max-width: 900px;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table th,
+.table td {
+  text-align: start;
+  padding: 8px 12px 8px 0;
+  border-bottom: 1px solid var(--paper-aged);
+  vertical-align: top;
+}
+
+.table thead th {
+  font-family: var(--font-label);
+  font-size: 14px;
+  color: var(--bark);
+  border-bottom: 2px solid var(--bark);
+}
+
+.table tbody th {
+  font-weight: 600;
+}
+
+.addr {
+  display: block;
+  font-family: var(--font-label);
+  font-size: 13px;
+  font-weight: 400;
+  margin-top: 2px;
+}
+
+.foot {
+  margin: 0;
+  color: var(--ink-plum);
+}
+
+@media (max-width: 899px) {
+  .layout,
+  .short dl {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 639px) {
+  .head h1 {
+    font-size: 32px;
+  }
+  .short dl > div,
+  .board {
+    padding: 16px;
+  }
+  .log li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+  .table {
+    min-width: 520px;
+  }
+}

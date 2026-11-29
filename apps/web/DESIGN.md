@@ -182,6 +182,22 @@ first stop on every page and slides into view on focus.
 - **Candidates, then a pick.** Generate two or three per asset and keep only the ones that meet this bible,
   compared side by side on a road with a farmhand at the door before they go in.
 
+### Neighborhood
+
+- A neighborhood is a full-screen world like the valley: up to a hundred farms in claim order, two blocks of
+  plots either side of a lane, a track along each row of doors, the grove closing it in. Each plot is a cottage,
+  a 2 x 2 bed for its profession (crops on soil, stone on a quarry floor, timber on a forest floor) and its
+  farmhand waiting on the track at its own door, so its name sits clear of the roof.
+- About half the plots are laid out the other way round and every plot is nudged a little: a street of farms,
+  never a stamp. The Farms panel lists every farm, so the map is never the only way to reach one.
+
+### Security
+
+- Read from the chain, never promised: the short version (four facts on oak), the timelock queue, what the
+  outside keys can do at once, every use of power, and the full role table behind a disclosure.
+- The owner's and the Mayor's wallets are named **Owner key** and **Mayor key**, not printed: contract addresses
+  link to the explorer, and anyone can check the holders there. Uses of power in one block fold into one moment.
+
 ### Chronicle and Decrees
 
 - The Chronicle is a gazette: a masthead between two rules, then the day's lines grouped under the day's date. A
