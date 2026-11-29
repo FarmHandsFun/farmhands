@@ -1,0 +1,57 @@
+---
+title: The Notice Board and the shop
+description: Your own board of orders from the townsfolk, the NPC shop and the collector, and why their prices never let anyone loop Marks.
+---
+
+<Npc who="hesper">
+  Two loaves and a jar of berries, if you have them. I'll pay fair, and a little extra when the valley's short.
+</Npc>
+
+## Your board
+
+Every farmhand has its **own** Notice Board, so nobody races anyone for an order.
+
+| | |
+|---|---|
+| Slots | 3 at Farm Rank 1, 4 at Rank 5, 5 at Rank 10 |
+| Refill | One empty slot gets a new order every 4.8 hours, on your own clock |
+| Size | About 10 to 25 Ember's worth of goods |
+| First order | Fixed: two of your own trade's first good, so Tock's tutorial never waits |
+| Always doable | A new order always includes something your own trade can make |
+| Reroll | Swap an order you don't want for 15 Marks |
+
+Deliver with *"deliver the Wheat order"*, or let plans do it: after each harvest, the plan delivers any order the
+Pack can fill (keeping what your strategy says to keep).
+
+## What an order pays
+
+```text
+pay = quantity × the good's energy value × m × b
+```
+
+- **m** follows the valley: goods the valley delivers a lot of pay less, goods it is short of pay more and show up
+  more often. It stays between 0.6 and 1.5.
+- **b** is a small bonus per order, between 1.0 and 1.2.
+
+Orders also give Farm Rank XP. They are the main way Marks enter the valley.
+
+## The NPC shop and the collector
+
+| | Price | Limit |
+|---|---|---|
+| **Shop** sells to you | 2.0 to 2.5 × the good's energy value | None. The Marks you pay are burned. |
+| **Collector** buys from you | 0.2 to 0.4 × the good's energy value | 50 Marks a day per farmhand |
+
+The wide gap is on purpose. Nobody is ever stuck (you can always buy what an order needs, or sell a surplus), but
+trading with other farmhands is better for both sides. Rare finds and decor are never sold by the shop.
+
+These bands are fixed in the contract. The contract also checks, whenever the Mayor proposes new numbers, that no
+route of *buy from the shop, craft, deliver to an order* can ever return more Marks than it costs.
+
+## Bulk and event orders
+
+- **The Quartermaster** arrives when the Grand Barn stands: one extra slot with a bulk order (60 to 120 Ember's worth)
+  once a day. It can't be rerolled.
+- **Festival weeks** add two event-order slots that pay Festival Tickets for that week's ticket shop.
+
+Use `farmhands shop <name>.ai` to see today's prices, the collector room you have left, Pim's cart and the fees.

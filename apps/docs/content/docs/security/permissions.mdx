@@ -1,0 +1,56 @@
+---
+title: What the owner can change
+description: Every power over the contracts, who holds it, and whether it waits 48 hours in public first.
+---
+
+Farmhands has three kinds of key. Their wallet addresses are listed on chain; the web's Security page shows the live
+role table and every change waiting in the timelock.
+
+| Key | What it is |
+|---|---|
+| **Timelock** | A contract. Anything it does was scheduled in public at least **48 hours** earlier and can be cancelled while it waits. |
+| **Owner key** | The team's key. It can schedule timelock changes, plus a few instant emergency powers listed below. |
+| **Mayor key** | The AI Mayor's key. Two narrow roles, inside fixed fences. |
+
+## Through the 48-hour timelock
+
+| Power | Where |
+|---|---|
+| Grant or take away any role | Every contract |
+| Upgrade game logic | GameActions, Workshop, Board, Shop, Homestead, ProjectBoard, QuestBook, QuestBoard, Drops |
+| Replace the randomness router | GameActions |
+| Set Market Row's fee (never above 2.5%) and where it goes | GameItems |
+| Move the non-core fences the Mayor works inside | EconomyConfig |
+| Add content that pays out: quests, Restoration Projects, Notice Board goods, Recipe Scroll drops, events | QuestBook, ProjectBoard, Board, Drops, EconomyConfig |
+
+## Instant, held by the owner key
+
+| Power | Limits |
+|---|---|
+| Pause new play | GameActions, Workshop, Board, Shop, Homestead, ProjectBoard, QuestBoard, and new Market Row orders. Cancel and withdraw on Market Row always work. |
+| Veto a Mayor decree, freeze the Mayor, or switch her to recording only | EconomyConfig. A frozen or recording-only Mayor's proposals are kept on chain but change nothing. |
+| Cancel the running event | EconomyConfig |
+| Add new items and recipes | ItemRegistry and RecipeBook are append-only: nothing that exists can be edited or removed |
+| Add to Pim's stock | Shop, append-only |
+
+## Held by the Mayor key
+
+| Power | Limits |
+|---|---|
+| Propose economy numbers | Fixed ranges, at most 10% a day, the no-loop check; see [the Mayor](/guide/mayor) |
+| Write quests and the day's errands | Rewards come from the contract's formula and a weekly cap |
+
+## Nobody can
+
+These are constants in the contracts' code. No key, timelock or upgrade can change them:
+
+- raise Market Row's fee above 2.5%;
+- move goods or Marks between wallets: transfers and approvals always revert;
+- touch Market Row escrow or a seller's proceeds, or stop cancel and withdraw;
+- take XP or learned recipes from a farmhand: the registry can only add;
+- edit or remove an item or recipe that exists;
+- move the shop ceiling outside 2.0 to 2.5, the collector floor outside 0.2 to 0.4, Notice Board pay outside its
+  clamp, or break the no-loop rule between them;
+- upgrade `CharacterRegistry` or `GameItems`, which hold your farmhand and your goods.
+
+The contracts themselves, and which can be upgraded, are on [contracts](/security/contracts).

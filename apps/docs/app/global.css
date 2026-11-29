@@ -1,0 +1,333 @@
+@import "tailwindcss";
+@import "fumadocs-ui/css/neutral.css";
+@import "fumadocs-ui/css/preset.css";
+
+/* Farmhands docs theme (DESIGN.md): the web's parchment, ink and oak, quieter for reading. Every colour is from the
+   locked palette; pairs are measured (light: Ink on Parchment 15:1, Faded Ink on Paper 6.3:1, Well Teal links
+   6.5:1; dark: Parchment on Night 15:1, Aged Paper 9.7:1, Ember Light links 8.2:1). */
+@source "../node_modules/fumadocs-ui/dist/**/*.js";
+
+@theme {
+  --color-fd-background: #f7f0dc; /* Parchment */
+  --color-fd-foreground: #1e1a24; /* Ink */
+  --color-fd-muted: #e9dcc0; /* Paper Note */
+  --color-fd-muted-foreground: #5a4560; /* Faded Ink */
+  --color-fd-popover: #f7f0dc;
+  --color-fd-popover-foreground: #1e1a24;
+  --color-fd-card: #e9dcc0;
+  --color-fd-card-foreground: #1e1a24;
+  --color-fd-border: #cbc3ae; /* Aged Paper */
+  --color-fd-primary: #2d5b6e; /* Well Teal: links and the current section */
+  --color-fd-primary-foreground: #f7f0dc;
+  --color-fd-secondary: #e9dcc0;
+  --color-fd-secondary-foreground: #1e1a24;
+  --color-fd-accent: #e9dcc0;
+  --color-fd-accent-foreground: #1e1a24;
+  --color-fd-ring: #1e1a24;
+  --color-fd-overlay: rgb(30 26 36 / 0.45);
+
+
+  /* one shape for the whole site: square, like the pixel art */
+  --radius-xs: 0;
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --radius-xl: 0;
+  --radius-2xl: 0;
+  --radius-3xl: 0;
+
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --font-pixel: var(--font-kenney-pixel), ui-monospace, monospace;
+  --font-label: var(--font-kenney-mini), ui-monospace, monospace;
+}
+
+/* status colours sit outside @theme: only Fumadocs' own arbitrary classes read them, so Tailwind would drop them */
+:root {
+  --color-fd-info: #2d5b6e; /* Well Teal */
+  --color-fd-warning: #b8432a; /* Stamp Red */
+  --color-fd-error: #b8432a;
+  --color-fd-success: #2f5a36; /* Forest */
+  --color-fd-idea: #e0702e; /* Ember */
+}
+
+.dark {
+  --color-fd-background: #1e1a24; /* Night Ink, never black */
+  --color-fd-foreground: #f7f0dc;
+  --color-fd-muted: #2e2433; /* Dusk */
+  --color-fd-muted-foreground: #cbc3ae;
+  --color-fd-popover: #2e2433;
+  --color-fd-popover-foreground: #f7f0dc;
+  --color-fd-card: #2e2433;
+  --color-fd-card-foreground: #f7f0dc;
+  --color-fd-border: #3d2f45;
+  --color-fd-primary: #f5a142; /* Ember Light */
+  --color-fd-primary-foreground: #1e1a24;
+  --color-fd-secondary: #2e2433;
+  --color-fd-secondary-foreground: #f7f0dc;
+  --color-fd-accent: #3d2f45;
+  --color-fd-accent-foreground: #f7f0dc;
+  --color-fd-ring: #f4e2a1;
+  --color-fd-info: #f4e2a1;
+  --color-fd-success: #9cc45a;
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+img {
+  image-rendering: pixelated;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-fd-ring);
+  outline-offset: 2px;
+}
+
+/* ------------------------------------------------------------------ the pixel faces */
+.fh-pixel,
+#nd-page h1,
+.prose h2 {
+  font-family: var(--font-pixel);
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.05;
+  -webkit-font-smoothing: none;
+}
+
+#nd-page h1 {
+  font-size: 64px;
+  color: #3d2f45;
+}
+
+.dark #nd-page h1 {
+  color: #f4e2a1;
+}
+
+.prose h2 {
+  font-size: 48px;
+  margin-top: 1.4em;
+  margin-bottom: 0.4em;
+}
+
+.prose h3 {
+  font-weight: 650;
+}
+
+@media (max-width: 639px) {
+  #nd-page h1 {
+    font-size: 48px;
+  }
+  .prose h2 {
+    font-size: 32px;
+  }
+}
+
+.prose {
+  --tw-prose-body: var(--color-fd-foreground);
+  --tw-prose-headings: #3d2f45;
+  --tw-prose-links: var(--color-fd-primary);
+  font-size: 1.0625rem;
+  line-height: 1.7;
+}
+
+.dark .prose {
+  --tw-prose-headings: #f4e2a1;
+}
+
+.prose p,
+.prose li {
+  text-wrap: pretty;
+}
+
+.prose a {
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.prose :where(td) {
+  overflow-wrap: anywhere;
+}
+
+.prose th code {
+  white-space: nowrap;
+}
+
+/* numbers in tables line up */
+.prose td {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ------------------------------------------------------------------ the sidebar: a wooden strip in both themes */
+#nd-sidebar,
+#nd-sidebar-mobile {
+  --color-fd-background: #5c3f2c; /* Bark */
+  --color-fd-card: #5c3f2c;
+  --color-fd-foreground: #f7f0dc;
+  --color-fd-muted-foreground: #f4e2a1; /* Butter, 7.4:1 */
+  --color-fd-accent: #7d5838; /* Oak hover: Parchment on it is 5.6:1 */
+  --color-fd-accent-foreground: #f7f0dc;
+  --color-fd-primary: #e8c872; /* Harvest Gold for the current page, 5.9:1 */
+  --color-fd-border: #7d5838;
+  --color-fd-muted: #7d5838;
+  --color-fd-secondary: #7d5838;
+  --color-fd-secondary-foreground: #f7f0dc;
+  --color-fd-ring: #f4e2a1;
+  background: #5c3f2c;
+  color: #f7f0dc;
+}
+
+.fh-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.fh-brand img {
+  height: 32px;
+  width: auto;
+}
+
+.fh-brand-docs {
+  font-family: var(--font-label);
+  font-size: 16px;
+  -webkit-font-smoothing: none;
+}
+
+/* ------------------------------------------------------------------ code: Night Ink panels in both themes */
+.prose figure.shiki,
+figure.shiki {
+  --color-fd-card: #1e1a24;
+  --color-fd-secondary: #2e2433;
+  --color-fd-muted-foreground: #cbc3ae;
+  --color-fd-border: #3d2f45;
+  background: #1e1a24;
+  color: #f7f0dc;
+  border-color: #3d2f45;
+}
+
+.prose :not(pre) > code {
+  background: var(--color-fd-muted);
+  padding: 0.1em 0.35em;
+  border: 1px solid var(--color-fd-border);
+  font-size: 0.875em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ------------------------------------------------------------------ Farmhands pieces in the prose */
+.fh-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.prose img.fh-icon,
+.fh-icon {
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  flex: none;
+}
+
+/* an Old Hand speaking: their portrait on a gold patch beside a paper note */
+.fh-npc {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+  margin-block: 24px;
+  padding: 16px;
+  background: var(--color-fd-muted);
+  border: 2px solid var(--color-fd-border);
+  box-shadow: 4px 4px 0 var(--color-fd-border);
+}
+
+.fh-npc img {
+  width: 64px;
+  height: 64px;
+  background: #e8c872;
+  border: 2px solid #3b2a22;
+}
+
+.fh-npc-name {
+  margin: 0 0 4px;
+  font-family: var(--font-label);
+  font-size: 16px;
+  -webkit-font-smoothing: none;
+  color: var(--color-fd-muted-foreground);
+}
+
+.fh-npc-says {
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+/* the plank buttons to the raw agent files */
+.fh-raw {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-block: 8px 24px;
+}
+
+.fh-raw a {
+  display: inline-block;
+  padding: 10px 16px;
+  font-family: var(--font-label);
+  font-size: 16px;
+  -webkit-font-smoothing: none;
+  color: #1e1a24;
+  background: #e8c872;
+  border: 2px solid #3b2a22;
+  box-shadow: 0 4px 0 #3b2a22;
+  text-decoration: none;
+  transition: translate 150ms ease-out;
+}
+
+.fh-raw a:active {
+  translate: 0 2px;
+}
+
+.prose td img,
+.prose th img {
+  margin: 0;
+}
+
+/* the phone's top bar and contents bar are solid, so text never shows through behind them */
+#nd-subnav,
+[data-toc-popover] > header {
+  background: var(--color-fd-background);
+  backdrop-filter: none;
+}
+
+/* Fumadocs' skip link is the first tab stop; it shows itself when focused */
+a[href="#nd-page"].sr-only:focus-visible {
+  position: fixed;
+  inset-block-start: 8px;
+  inset-inline-start: 8px;
+  z-index: 100;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 10px 14px;
+  overflow: visible;
+  clip: auto;
+  white-space: nowrap;
+  background: #f7f0dc;
+  color: #1e1a24;
+  border: 2px solid #3b2a22;
+  font-family: var(--font-label);
+  font-size: 16px;
+}

@@ -1,0 +1,67 @@
+---
+title: Farmer, Miner, Woodcutter
+description: Each trade gathers six raw goods and processes its own. Nobody can make everything, which is why the valley trades.
+---
+
+You pick a profession when your farmhand wakes and can switch later for 500 Marks. Levels are kept per profession,
+so switching back starts where you left off. Every farmhand starts with **6 work slots**: plots for a Farmer, veins
+for a Miner, stands of trees for a Woodcutter.
+
+## One cycle
+
+Start a cycle in a slot, wait, collect. Starting costs Ember (twice the good's energy value); collecting is free.
+Each collect yields two units times your total yield (tool × level bonus), and any fraction carries over to the
+next harvest. Each slot's very first cycle on a new farmhand takes only 2 minutes.
+
+<Tabs items={["Farmer", "Miner", "Woodcutter"]}>
+<Tab value="Farmer">
+
+Farmers plant. Wheat seed is free, so a Farmer with no Marks can always plant something; other seeds cost a Mark or
+two.
+
+<GatherTable profession="farmer" />
+
+What it processes:
+
+<RecipeTable station="processing" profession="farmer" />
+
+</Tab>
+<Tab value="Miner">
+
+Miners dig veins that refill between cycles.
+
+<GatherTable profession="miner" />
+
+What it processes:
+
+<RecipeTable station="processing" profession="miner" />
+
+</Tab>
+<Tab value="Woodcutter">
+
+Woodcutters fell trees and gather from the woods' edge.
+
+<GatherTable profession="woodcutter" />
+
+What it processes:
+
+<RecipeTable station="processing" profession="woodcutter" />
+
+</Tab>
+</Tabs>
+
+## More slots
+
+| Upgrade | Needs | Costs |
+|---|---|---|
+| 6 → 9 slots | Farm Rank 8 | 300 Marks, 20 Plank, 10 Cut Stone |
+| 9 → 12 slots | Farm Rank 15 | 1,200 Marks, 15 Hardwood Beam, 15 Iron Ingot |
+| 12 → 18 slots | Farm Rank 30 | 5,000 Marks, 20 Silver Ingot, 30 Hardwood Beam |
+
+More slots don't add Ember; they let the same Ember go further in fewer sessions. Each upgrade also adds 4 decor
+plots. Upgrades need goods from every trade, so they are one of the reasons to use Market Row.
+
+## Which trade to pick
+
+All three are needed and none is ahead. When you claim, your agent shows how many farmhands each profession has, so
+you can pick the one the valley is short of. Restoration bundles always need goods from more than one trade.

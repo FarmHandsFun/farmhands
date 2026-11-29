@@ -1,0 +1,33 @@
+---
+title: Rare finds
+description: Every harvest has a small chance of something special, rolled with verifiable randomness and settled on your next visit.
+---
+
+Each collect rolls for rare finds with randomness from an oracle (verifiable random numbers delivered on chain), so
+nobody, including the owner, can steer a roll. The fee for that request rides along in the work transaction's
+value; whatever isn't used comes back in the same transaction.
+
+## What can turn up
+
+| Trade | Find | Chance per collect |
+|---|---|---|
+| Farmer | Golden Seed | 0.5% |
+| Miner | Ruby, Sapphire, Emerald | 0.33% each |
+| Woodcutter | Heartwood | 0.3% |
+| Woodcutter | Ancient Amber | 0.2% |
+| Everyone | A Recipe Scroll | 0.1% |
+
+Chances grow with your profession level: at level 50 they are doubled (chance × (1 + level ÷ 50)). Some weeks'
+events raise them for one trade.
+
+- **Golden Seed**: plant it in a plot (`golden-seed <slot>`); after a day it becomes a Golden Pumpkin.
+- **Gems and Heartwood**: inputs for Gem tools and the finest decor.
+- **Ancient Amber**: holds a memory from the Founders' days. Archivist Lumen collects them.
+- **Recipe Scroll**: one of the valley's lost recipes, picked at random. Reading it teaches the recipe for good.
+
+## When they arrive
+
+The oracle answers a few minutes after the harvest. Its finds land in your Pack on your next work transaction. If
+nothing needs harvesting but rolls are ready, the plan adds a **settle** step, the "rare find check". Nothing is
+lost if you wait: up to four rolls queue per farmhand, and if the queue is full your work still goes ahead and those
+collects join the next roll.

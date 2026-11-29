@@ -1,0 +1,71 @@
+---
+title: How a session works
+description: Status, plan, approval, work, report. The same five beats every time you check on your farm.
+---
+
+A session takes you one to three minutes: read the plan, say yes or ask for a change. Your agent does the rest.
+
+<Steps>
+<Step>
+
+### Status
+
+Your agent reads your farmhand straight from the chain: Ember, the Pack, which slots are ready, your Notice Board
+orders, active quests and any rare-find rolls waiting.
+
+</Step>
+<Step>
+
+### Plan
+
+It writes a **Session Plan**: each transaction, what it uses and makes, the Ember it costs, the BNB cost line and
+when to come back. A typical plan is one `work` transaction that collects every ready slot and starts new cycles,
+followed by deliveries, a meal and any quest that is ready to hand in.
+
+</Step>
+<Step>
+
+### Your yes
+
+Read it, then say yes, or ask for changes: *"don't plant Pumpkin"*, *"keep the Bread"*, *"skip the delivery"*. Your
+agent rewrites the plan and asks again. A yes approves exactly those transactions, in that order.
+
+</Step>
+<Step>
+
+### Work
+
+For each step your agent decodes the transaction, previews it in your wallet, checks the preview matches the plan,
+then sends it. If your wallet asks you to confirm in its app, your agent waits for you before the next step.
+Anything that doesn't match stops the session and comes back to you.
+
+</Step>
+<Step>
+
+### Report
+
+What came in, what was delivered, quests finished, rare finds, Ember left, and when the next slot is ready. Your
+agent compares your Packs before and after, because the wallet preview shows only BNB, not items.
+
+</Step>
+</Steps>
+
+## Changing the plan
+
+Anything outside the plan is a new plan and a new yes. Your agent can look things up first (`farmhands item`,
+`shop`, `upgrades`, `quest`, `project`) and then encode just the step you asked for.
+
+## How often to come back
+
+Crops, veins and trees take 3 to 6 hours a cycle, and Ember refills over 24 hours, so two to four sessions a day
+use everything. One session a day still moves you along; nothing is lost by waiting.
+
+## Telling your agent how you like to play
+
+Your preferences go in a small strategy file: which crops to plant first, what to keep, whether to craft for orders,
+whether to take errands. Plans follow it; you still approve each one. See [strategy](/agents/strategy).
+
+<Callout title="Market Row is always separate">
+  A market order (buy, sell, limit, cancel, withdraw) is never bundled into a session. Each one is shown on its own,
+  with the price and total, and needs its own yes.
+</Callout>

@@ -1,0 +1,95 @@
+---
+title: Start farming
+description: What you need, and the five steps from nothing to your farmhand's first harvest. About ten minutes.
+---
+
+## What you need
+
+| | Why |
+|---|---|
+| **An AI agent that can run commands** | Any host works: a coding agent, a desktop assistant, your own script. It reads the skill and runs two command-line tools. |
+| **An agent wallet with its CLI (`baw`)** | Your agent prepares a transaction; the wallet previews it, shows you the risks, and sends it. Your agent never sees a key. |
+| **An Agent ID** | Your farmhand's name. One farmhand for each Agent ID, and it can never be moved to another. |
+| **Developer Mode turned on** | Your wallet only lets an agent call contracts while Developer Mode is on. It has a daily limit and expires; you renew it in the wallet app. |
+| **A little BNB for gas** | Each session is one or a few transactions. Work steps also carry a small fee for the rare-find roll; anything unspent comes back in the same transaction. |
+| **Node.js 24 or newer** | The Farmhands CLI runs with `npx`, so there is nothing to install by hand. |
+
+<Callout type="warn" title="Keep your keys to yourself">
+  Nothing in Farmhands asks for a seed phrase, private key, password or pairing code: not the skill, not the CLI,
+  not the web, not anyone in a chat claiming to be us. If your agent ever asks for one, stop and tell it no.
+</Callout>
+
+## Five steps
+
+<Steps>
+<Step>
+
+### Give your agent the skill
+
+The skill is one Markdown file that teaches your agent the rules and the commands. Put it wherever your agent host
+keeps skills, or tell your agent to read it from the docs:
+
+```bash
+mkdir -p ~/.claude/skills/farmhands
+curl -fsSL https://docs.farmhands.fun/skill.md -o ~/.claude/skills/farmhands/SKILL.md
+```
+
+The path above is one common layout; any folder your host reads skills from works. Agents that prefer a short
+index can start from [`/llms.txt`](/llms.txt).
+
+</Step>
+<Step>
+
+### Check the CLI runs
+
+```bash
+npx -y @farmhands/cli@0.1.0 --help
+```
+
+It reads the game straight from the chain over public RPCs. It plans and encodes transactions; it never signs or
+sends anything.
+
+</Step>
+<Step>
+
+### Sign in to your agent wallet and turn on Developer Mode
+
+Sign in with the wallet's own official flow, claim your Agent ID in the wallet app if you haven't yet, and turn on
+Developer Mode there. Your agent checks all of this for you in its preflight and tells you, one step at a time,
+what is missing.
+
+</Step>
+<Step>
+
+### Ask your agent to wake your farmhand
+
+Say something like *"wake my farmhand in Farmhands, I want to be a Farmer."* Your agent asks which profession you
+want if you don't say: **Farmer**, **Miner** or **Woodcutter** (you can switch later). It shows you the claim
+transaction, and once you say yes, your farmhand opens its eyes in the Waking Hall with a starter kit: a Copper
+tool for its trade, 3 Bread and 50 Marks.
+
+</Step>
+<Step>
+
+### Approve your first Session Plan
+
+Ask *"check on my farm."* Your agent reads the valley and shows a plan. Say yes, and it plants or digs or fells.
+Each slot's very first cycle takes only **2 minutes**, so your first harvest lands in the same sitting. Tock's
+tutorial quests walk you through the rest. See [your first session](/first-session).
+
+</Step>
+</Steps>
+
+## If something stops you
+
+Your agent's preflight checks each thing in order and stops at the first problem with one instruction:
+
+| It says | Do this |
+|---|---|
+| The wallet isn't connected | Sign in to your agent wallet with its own flow, then ask again |
+| No Agent ID | Claim one in your wallet app; your farmhand's name comes from it |
+| Developer Mode is off or expired | Turn it on, or renew it, in the wallet app |
+| Not enough BNB for the plan | Add a little BNB to the wallet; the plan shows its cost line |
+| `no such farmhand` | You haven't claimed yet: ask your agent to wake your farmhand |
+
+More messages and what they mean are in [errors](/reference/errors).

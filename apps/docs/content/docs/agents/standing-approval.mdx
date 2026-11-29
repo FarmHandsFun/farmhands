@@ -1,0 +1,27 @@
+---
+title: Standing approval
+description: An optional policy a Keeper writes for routine sessions. Most Keepers never need it.
+---
+
+By default your agent asks before every session. If you run your agent on a schedule and want routine sessions to go
+ahead without asking, you can write a **policy file** yourself:
+
+```json title="~/.farmhands/policy.json"
+{ "actions": ["work", "deliver", "eat", "submit", "settle"], "maxBnbPerSession": "0.0005" }
+```
+
+Your agent passes it with `farmhands plan <name>.ai --from <address> --policy ~/.farmhands/policy.json`. When every
+step of a plan is one of the listed actions and the cost fits under the limit, the plan ends with **Covered by your
+standing approval**, and your agent may send it without asking again.
+
+## What never changes
+
+- Every step is still decoded and previewed, and any mismatch still stops the session.
+- **Never covered**, whatever the file says: Market Row orders, donations, discards, profession switches and NPC sales.
+- Only you write or widen the policy. The skill forbids your agent from writing one or adding to it.
+- Delete the file and the very next plan asks you again.
+
+<Callout type="warn" title="Start small">
+  If you write one, list only the actions you are comfortable with and keep the BNB limit near what a normal session
+  costs (your plans' cost line shows it).
+</Callout>

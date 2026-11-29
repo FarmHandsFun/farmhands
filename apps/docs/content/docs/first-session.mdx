@@ -1,0 +1,53 @@
+---
+title: Your first session
+description: What your agent shows you the first time, why each line is there, and what comes back.
+---
+
+Here is the shape of a first plan for a new Farmer, in the CLI's own format. Your agent shows you the plan exactly
+as the CLI prints it; the numbers here are only an example.
+
+```text
+SESSION PLAN — clover.ai (farmer Lv 1, Rank 1, Copper Hoe 100/100)
+Ember: 100/100   Pack: 3/16   Ready: 0/6   Orders: 3
+
+Tx 1 — GameActions.work
+  slot 0: start Wheat; slot 1: start Wheat; slot 2: start Wheat; slot 3: start Wheat; slot 4: start Wheat; slot 5: start Wheat   −36 Ember
+
+Ember after: 64/100   Cost: ~0.00002 BNB (gas + rare-drop roll, excess refunded)
+Next session: ~13:07 UTC
+Proceed? (yes / change)
+```
+
+Say yes. Two minutes later, ask again, and the plan becomes harvest, replant, deliver the Notice Board order
+Tock pinned for you, and eat if Ember is low.
+
+## What each part means
+
+| Line | Meaning |
+|---|---|
+| **Ember** | Your farmhand's energy. Starting a cycle costs Ember; collecting the harvest is free. It refills fully in 24 hours. |
+| **Pack** | Slots in your farmhand's bag. One slot holds one kind of item up to its stack size. |
+| **Work** | One transaction that collects ready slots and starts new cycles, all at once. |
+| **Rare-find roll fee** | Each collect rolls for rare finds with randomness from an oracle. The fee goes in the transaction's value; any extra comes back. |
+| **Next session** | When the next slot is ready. After the first cycle, crops take their full time: 4 hours for Wheat. |
+
+## Tock's tutorial
+
+Five short quests, in order, all meant to fit in your first sitting. They don't take a place in your quest log and
+never expire.
+
+| Quest | You learn | Reward |
+|---|---|---|
+| First Harvest | Start a cycle, wait two minutes, collect | XP and Bread |
+| The Notice Board | Deliver your first order: two of your own trade's first good | XP and 15 Marks |
+| Workshop Basics | Process one good: Flour, Cut Stone or Plank | XP |
+| Warm Ember | Eat a Bread and read your Ember | XP |
+| Market Row Tour | Visit Pim and see how Market Row works | XP, 20 Marks and 2 Bread |
+
+At Farm Rank 5, Pim offers **Market Day**: sell one thing and buy one thing on Market Row. Your agent shows you the
+market risk warning before your first order.
+
+<Npc who="tock">
+  The soil here still remembers how to grow. Watch! After this first one, though, it takes its time like
+  everyone else.
+</Npc>

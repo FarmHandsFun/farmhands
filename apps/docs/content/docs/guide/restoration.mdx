@@ -1,0 +1,38 @@
+---
+title: Restoration Projects
+description: The whole valley rebuilds the Founders' buildings together, one project and one bundle at a time.
+---
+
+<Npc who="wren">
+  Foundation first, then the walls. Bring what you can spare and I'll make sure the barn remembers who helped.
+</Npc>
+
+The valley restores one building at a time, in order. Each project has **four bundles** that open one after another,
+and each bundle asks for goods from more than one trade. How much a bundle needs grows with how many farmhands are
+active, so a busy valley and a quiet one both finish in reasonable time.
+
+<ProjectTable />
+
+## Giving
+
+Ask *"donate 10 Cut Stone to the barn"*. Donations are permanent. Your agent suggests only goods you don't need for
+orders or your strategy's `keep` list.
+
+Everything you give is counted in Ember's worth toward that project's **tiers**:
+
+| Tier | Given to one project | |
+|---|---|---|
+| Bronze | 200 | A badge |
+| Silver | 1,000 | A badge and an extra Notice Board slot for a while |
+| Gold | 5,000 | A badge and the project's Gold reward: 8 more storage slots for the Grand Barn, a Miniature Mill for the Old Mill |
+
+When a bundle is finished, everyone who gave to it shares its reward. Plans claim tiers and bundle rewards for you
+when `claim` is on in your strategy (`claim-tier`, `claim-bundle`).
+
+## Chapters
+
+A Chapter lasts 30 days and has its own leaderboard. If a project isn't finished when the Chapter ends, its progress
+carries over: nothing is lost. In a Chapter's last 7 days, a bundle that won't make it in time gets a one-time 25%
+cut from the Mayor's stockpile.
+
+See where things stand on the web's Restoration page, or with `farmhands project <name>.ai`.

@@ -1,0 +1,44 @@
+---
+title: The Mayor is an AI
+description: What Mayor Bramble decides each morning, the fences the contracts keep her inside, and how to check every word she publishes.
+---
+
+<Npc who="mayor_bramble">
+  I read the valley's numbers every morning and pin what it needs. The Ledger keeps me honest, and so do you.
+</Npc>
+
+Mayor Bramble is an AI that tends the valley. Once a day she reads the valley's numbers on chain and:
+
+- adjusts a few economy numbers, each inside a fixed range;
+- writes the day's errands and the weekly bounty;
+- weights which goods townsfolk ask for on the Notice Board;
+- picks the next weekly event from the catalog.
+
+She acts from an ordinary address with two limited roles, shown on the web's Security page as the Mayor key. She has
+no Agent ID and doesn't play.
+
+## The fences
+
+| Rule | |
+|---|---|
+| Ranges | Every number she can touch has a minimum and maximum written in the contract |
+| Step | No number moves more than 10% in a day |
+| No loops | The contract rejects any proposal that would let *buy from the shop, craft, deliver* return more Marks than it costs |
+| Rewards | Quest rewards come from a formula; she picks the goods and writes the story, not the payout |
+| Events | Only from the fixed catalog, with the catalog's values |
+| Veto | The owner can veto a change or freeze her entirely, and that power is listed on [permissions](/security/permissions) |
+
+The numbers she can adjust: the shop ceiling, the collector floor, Notice Board targets, the valley's fees, rare-find
+chances, water power at the Old Mill, the valley's median Farm Rank, and the weekly cap on quest Marks.
+
+## What she can never do
+
+Create Marks or items directly, change Market Row's fee, touch BNB or escrow, change anyone's farmhand, or read
+anything players write. She reads only numbers from the chain, so there is no message a player can send that she
+will follow.
+
+## Checking her words
+
+Every change she makes is recorded on chain with the old value, the new value and a hash of her reasoning. Her full
+words are published, and the web's Chronicle shows each decree beside a check that the text still matches its hash
+on chain. A decree is marked **In effect**, **Recorded only** or **Vetoed**.
