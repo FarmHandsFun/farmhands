@@ -52,6 +52,13 @@ export default async function Home() {
           <img className={`${styles.cloud} ${styles.c3}`} src="/game/props/sky/cloud_a.png" alt="" width={90} height={37} />
           <img className={`${styles.cloud} ${styles.c4}`} src="/game/props/sky/cloud_b.png" alt="" width={30} height={26} />
         </div>
+        {/* high clouds hang either side of the words and only sway, so the sky above is never bare */}
+        <div className={styles.high} aria-hidden="true">
+          <img className={`${styles.cloud} ${styles.h1}`} src="/game/props/sky/cloud_a.png" alt="" width={90} height={37} />
+          <img className={`${styles.cloud} ${styles.h2}`} src="/game/props/sky/cloud_b.png" alt="" width={30} height={26} />
+          <img className={`${styles.cloud} ${styles.h3}`} src="/game/props/sky/cloud_b.png" alt="" width={30} height={26} />
+          <img className={`${styles.cloud} ${styles.h4}`} src="/game/props/sky/cloud_a.png" alt="" width={90} height={37} />
+        </div>
         <div className={`container ${styles.heroCopy}`}>
           <h1 id="hero-title" className={`pixel ${styles.title}`}>Your agent works the farm. You watch the valley wake.</h1>
           <p className={styles.lede}>Your AI agent tends a rag-doll farmhand on chain. It plans every session, and nothing happens until you say yes.</p>

@@ -8,9 +8,12 @@
 }
 
 .sky {
+  /* the clouds keep to the open sky between the copy and the valley, never behind the words */
   position: absolute;
-  inset: 0 0 auto;
-  height: 70%;
+  inset-inline: 0;
+  bottom: calc(167px * var(--art) * 0.7);
+  height: calc(167px * var(--art) * 0.4);
+  z-index: 1; /* over the key art's own empty sky */
   pointer-events: none;
 }
 
@@ -23,10 +26,10 @@
   opacity: 0.95;
 }
 
-.c1 { --w: 90; top: 9%; transform: translateX(8vw); }
-.c2 { --w: 30; top: 24%; transform: translateX(70vw); }
-.c3 { --w: 90; top: 40%; transform: translateX(84vw); opacity: 0.8; }
-.c4 { --w: 30; top: 6%; transform: translateX(44vw); }
+.c1 { --w: 90; top: 30%; transform: translateX(8vw); }
+.c2 { --w: 30; top: 40%; transform: translateX(70vw); }
+.c3 { --w: 90; top: 50%; transform: translateX(84vw); opacity: 0.8; }
+.c4 { --w: 30; top: 62%; transform: translateX(44vw); }
 
 /* the clouds drift across, slowly enough to be weather and not decoration */
 @media (prefers-reduced-motion: no-preference) {
@@ -37,6 +40,48 @@
   .c2 { animation-duration: 260s; animation-delay: -190s; }
   .c3 { animation-duration: 300s; animation-delay: -40s; }
   .c4 { animation-duration: 240s; animation-delay: -120s; }
+}
+
+/* the Market polaroid stands at the page's right edge, so Pim's sticker sits on its inner corner */
+@media (min-width: 900px) {
+  .textFirst .sticker {
+    inset-inline: -28px auto;
+    transform: rotate(-6deg);
+  }
+}
+
+.high {
+  display: none;
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(100% - 167px * var(--art));
+  pointer-events: none;
+}
+
+/* the gutters beside the copy are wide enough from 1180px; nearer clouds are bigger and brighter */
+@media (min-width: 1180px) {
+  .high { display: block; }
+  .high .cloud { width: calc(var(--w) * 2px); }
+  .h1 { --w: 90; top: 18%; left: 3vw; }
+  .h2 { --w: 30; top: 46%; left: 15vw; opacity: 0.7; }
+  .h3 { --w: 30; top: 12%; left: auto; right: 13vw; opacity: 0.7; }
+  .h4 { --w: 90; top: 52%; left: auto; right: 2vw; }
+}
+
+@media (min-width: 1500px) {
+  .high .h1, .high .h4 { width: calc(var(--w) * 3px); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .high .cloud { animation: sway 22s ease-in-out infinite alternate; }
+  .high .h2 { animation-duration: 17s; animation-delay: -6s; }
+  .high .h3 { animation-duration: 19s; animation-delay: -11s; }
+  .high .h4 { animation-duration: 25s; animation-delay: -9s; }
+}
+
+@keyframes sway {
+  from { transform: translateX(-18px); }
+  to { transform: translateX(18px); }
 }
 
 @keyframes drift {
