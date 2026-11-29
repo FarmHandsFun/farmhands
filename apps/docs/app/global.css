@@ -331,3 +331,18 @@ a[href="#nd-page"].sr-only:focus-visible {
   font-family: var(--font-label);
   font-size: 16px;
 }
+
+/* On wide screens Fumadocs centres the layout and stretches the sidebar to the window's edge with its items pushed
+   to the inner side. Only that inner strip is wood; the space beyond it is the page. */
+#nd-sidebar {
+  background: #f7f0dc;
+  border-inline-end: 0;
+}
+
+.dark #nd-sidebar {
+  background: #1e1a24;
+}
+
+#nd-sidebar > * {
+  background: #5c3f2c;
+}
