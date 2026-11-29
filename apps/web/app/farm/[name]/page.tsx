@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { StatusPlate } from "../../../components/hud/status-plate";
 import { HudPanels } from "../../../components/hud/hud-panels";
 import hud from "../../../components/hud/hud.module.css";
 import { LiveRefresh } from "../../../components/live-refresh";
@@ -97,9 +98,7 @@ export default async function FarmPage({ params }: PageProps<"/farm/[name]">) {
   return (
     <div className={styles.game}>
       <WorldMap scene={farmScene(ready, prof, f.name)} label={label} focus={farmFocus(ready)}>
-        <section className={`on-dark ${hud.status}`} aria-label={`${f.name}'s farm`}>
-          <p className={`label ${styles.kicker}`}>{PROFESSION[prof]} · Neighborhood {f.neighborhood + 1}</p>
-          <h1 className="pixel">{f.name}</h1>
+        <StatusPlate label={`${f.name}'s farm`} title={<div><p className={`label ${styles.kicker}`}>{PROFESSION[prof]} · Neighborhood {f.neighborhood + 1}</p><h1 className="pixel">{f.name}</h1></div>}>
           <div className={hud.wide}>
             <dl className={`${hud.stats} ${styles.rank}`}>
               <div><dt className="label">Farm Rank</dt><dd className="num">{f.rank}</dd></div>
@@ -114,7 +113,7 @@ export default async function FarmPage({ params }: PageProps<"/farm/[name]">) {
             ) : null}
           </div>
           <div className={styles.live}><LiveRefresh seconds={30} /></div>
-        </section>
+        </StatusPlate>
         <HudPanels panels={panels} />
       </WorldMap>
     </div>

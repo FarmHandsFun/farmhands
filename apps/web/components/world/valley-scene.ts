@@ -152,7 +152,7 @@ export function valleyScene(v: Valley, projects: Projects, recent: ValleyActivit
     sign(36.4, 22, "Market Row", "/market"),
     ...([[38.8, "market_stall"], [41.6, "market_stall_b"], [44.4, "market_stall"]] as const)
       .map(([x, s]) => ({ src: `/game/buildings/${s}.png`, ...foot(x, 22.4), label: "Market Row", href: "/market" })),
-    ...many("/game/decor/crate.png", [[37.4, 22.6], [46, 22.4]]),
+    ...many("/game/decor/crate.png", [[37.4, 22.6], [49.6, 23]]),
     { src: "/game/buildings/pim_cart.png", ...foot(51, 22.6), label: "Pim's cart" },
     npc("pim", 52.8, 22.6, "Pim, the peddler", "west"),
     // north-west: Copperdeep Quarry, reached by the path between the Archive and the bakery
@@ -162,7 +162,7 @@ export function valleyScene(v: Valley, projects: Projects, recent: ValleyActivit
     ...many("/game/props/boulder.png", [[3.4, 3.4], [16.2, 7.2]]),
     ...many("/game/props/rocks.png", [[9.8, 3]]),
     // north-east: Whisperwood Edge, pines in rows with the woodcutters' stands between them
-    sign(50.6, 12.4, "Whisperwood Edge"),
+    sign(50.6, 13.9, "Whisperwood Edge"),
     ...jitter(PINE, [[39.6, 3.6], [42.2, 4.4], [45, 3.4], [48.2, 4.2], [51, 3.6], [53.2, 4.8], [40.8, 7.6], [44.6, 7.2], [47.6, 8], [51.6, 7.6], [53.4, 10.2], [38.8, 10.4]], 11),
     ...([[41.2, 5.8, "wood_grown"], [44, 9.2, "resin_grown"], [46.6, 5.6, "herb_grown"], [49.4, 9.4, "mushroom_grown"], [52, 5.8, "honeycomb_grown"]] as const)
       .map(([x, y, s]) => ({ src: `/game/slots/woodcutter/${s}.png`, ...foot(x, y) })),
@@ -172,15 +172,16 @@ export function valleyScene(v: Valley, projects: Projects, recent: ValleyActivit
     ...jitter(OAK, [[19.4, 6.6], [20.2, 10.2], [36.6, 6.4], [35.8, 10]], 3),
     ...jitter(YOUNG, [[22.6, 7.4], [17.6, 8.8], [33.6, 7], [38.4, 8.6]], 4),
     // south-west: Sunfield Terraces behind a rail fence, the Grand Barn beside them
-    sign(10.8, 23.4, "Sunfield Terraces"),
+    // the sign stands on the grass beside the gate, never on the path
+    sign(15.4, 24.6, "Sunfield Terraces"),
     ...many("/game/props/town/rail_fence.png", [[5, 24.6], [7, 24.6], [11, 24.6], [13, 24.6]]),
     { src: "/game/props/haystack.png", ...foot(14.8, 27.6) },
-    { src: `/game/buildings/grand_barn/${BARN[barn]}.png`, ...foot(20, 33.6), label: `Grand Barn: ${barn === 4 ? "restored" : `${barn} of 4 bundles done`}`, tag: "Grand Barn", tagAt: [70, 110, 170, 180, 180][barn], href: "/restoration" },
+    { src: `/game/buildings/grand_barn/${BARN[barn]}.png`, ...foot(20, 33.15), label: `Grand Barn: ${barn === 4 ? "restored" : `${barn} of 4 bundles done`}`, tag: "Grand Barn", tagAt: [70, 110, 170, 180, 180][barn], href: "/restoration" },
     // south: the Waking Hall at the end of the south road
-    { src: "/game/buildings/waking_hall.png", ...foot(28, 33.4), label: "Waking Hall, where farmhands wake", tag: "Waking Hall" },
+    { src: "/game/buildings/waking_hall.png", ...foot(28, 32.8), label: "Waking Hall, where farmhands wake", tag: "Waking Hall" },
     // planters by the hall's door, and Tock in front of them, greeting whoever wakes
-    ...many(PLANTER, [[25.4, 33.55]]), ...many(DAISIES, [[30.6, 33.55]]),
-    npc("tock", 32.4, 33.95, "Tock"),
+    ...many(PLANTER, [[25.4, 32.95]]), ...many(DAISIES, [[30.6, 32.95]]),
+    npc("tock", 32.6, 33.25, "Tock"),
     // south-east: the orchard in rows, then Loam Brook turning the Old Mill's wheel
     // the orchard keeps its rows, as orchards do, but the second row sits between the first
     ...jitter(YOUNG, [33, 35.6, 38.2, 40.8].flatMap((x) => [[x, 26.4], [x + 1.3, 29.4]] as [number, number][]), 5, 0.15),
@@ -188,7 +189,7 @@ export function valleyScene(v: Valley, projects: Projects, recent: ValleyActivit
     { src: "/game/props/well.png", ...foot(38.4, 33), label: "The well" },
     ...many(BENCH, [[41.8, 32.4]]),
     ...jitter(WILD, [[36.6, 33.4], [40, 33.6]], 43, 0.2),
-    { src: `/game/buildings/old_mill/${MILL[mill]}.png`, ...foot(51.4, 33.6), label: `The Old Mill: ${mill === 4 ? "restored" : millOpen ? `${mill} of 4 bundles done` : "waiting for the Barn"}`, tag: "The Old Mill", href: "/restoration" },
+    { src: `/game/buildings/old_mill/${MILL[mill]}.png`, ...foot(50.7, 33.15), label: `The Old Mill: ${mill === 4 ? "restored" : millOpen ? `${mill} of 4 bundles done` : "waiting for the Barn"}`, tag: "The Old Mill", href: "/restoration" },
     // hedges of bushes along the lots' edges and a few flowers by the paths
     ...jitter(BUSH, [[22.4, 24.6], [23.6, 24.2], [32.8, 24.4], [14.6, 21.4], [15.8, 21], [2.8, 21.6], [24.4, 9.6], [31.8, 9.4], [43.2, 30.2]], 6),
     // stands of trees on the open lawns, instead of lone trees in a row
@@ -253,8 +254,19 @@ export function valleyScene(v: Valley, projects: Projects, recent: ValleyActivit
     ];
 
   sprites.push(...decals(corners, layers, cols, rows, 42, 240));
+
+  // nothing that grows stands in the brook or inside the grove: a tree, a bush or a flower whose foot lands there
+  // is left out, however the stands and clusters above were nudged
+  const water = layers.find((l) => l.tileset === "grass_water")!.corners, grove = layers.find((l) => l.tileset === "grass_grove")!.corners;
+  const tile = (c: number[][], x: number, y: number) => `${c[y]?.[x]}${c[y]?.[x + 1]}${c[y + 1]?.[x]}${c[y + 1]?.[x + 1]}`;
+  const grows = new Set([OAK, PINE, YOUNG, BUSH, WILD, "/game/props/flowers_pink.png", "/game/props/flowers_yellow.png"]);
+  const clear = sprites.filter((sp) => {
+    if (typeof sp.src !== "string" || !grows.has(sp.src)) return true;
+    const x = Math.floor(sp.x / TILE), y = Math.floor((sp.y - 1) / TILE);
+    return tile(water, x, y) === "1111" && tile(grove, x, y) === "0000";
+  });
   return {
     cols, rows, tileset: "grass_soil", corners, layers,
-    sprites,
+    sprites: clear,
   };
 }

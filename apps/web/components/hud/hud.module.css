@@ -14,7 +14,40 @@
 
 .status h1 {
   font-size: 24px;
-  margin: 0 0 8px;
+  margin: 0;
+}
+
+.statusHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.statusHead:has(+ [hidden]) {
+  margin-bottom: 0;
+}
+
+.statusHead > :first-child {
+  min-width: 0;
+}
+
+.fold {
+  flex: none;
+  min-height: 32px;
+  padding: 4px 10px;
+  background: var(--oak);
+  color: var(--parchment);
+  border: 2px solid var(--soil);
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .fold:hover {
+    background: var(--honey);
+    color: var(--ink);
+  }
 }
 
 .stats {

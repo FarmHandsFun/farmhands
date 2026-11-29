@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LiveRefresh } from "../../components/live-refresh";
+import { StatusPlate } from "../../components/hud/status-plate";
 import { HudPanels } from "../../components/hud/hud-panels";
 import hud from "../../components/hud/hud.module.css";
 import { Says } from "../../components/ui/note";
@@ -106,11 +107,10 @@ export default async function ValleyPage() {
   return (
     <div className={styles.game}>
       <WorldMap scene={valleyScene(v, projects, recent)} label={label} focus={SQUARE}>
-        <section className={`on-dark ${hud.status}`} aria-label="The valley today">
-          <h1 className="pixel">Loamwick Valley</h1>
+        <StatusPlate label="The valley today" title={<h1 className="pixel">Loamwick Valley</h1>}>
           <div className={hud.wide}>{today}</div>
           <div className={styles.live}><LiveRefresh seconds={30} /></div>
-        </section>
+        </StatusPlate>
         <HudPanels panels={panels} />
       </WorldMap>
     </div>

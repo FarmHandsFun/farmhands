@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { StatusPlate } from "../../../components/hud/status-plate";
 import { HudPanels } from "../../../components/hud/hud-panels";
 import hud from "../../../components/hud/hud.module.css";
 import { LiveRefresh } from "../../../components/live-refresh";
@@ -79,12 +80,10 @@ export default async function NeighborhoodPage({ params }: PageProps<"/n/[id]">)
   return (
     <div className={styles.game}>
       <WorldMap scene={neighborhoodScene(farms)} label={label} focus={neighborhoodFocus(farms.length)}>
-        <section className={`on-dark ${hud.status}`} aria-label={title}>
-          <p className={`label ${styles.kicker}`}>Every hundred farmhands share a neighborhood</p>
-          <h1 className="pixel">{title}</h1>
+        <StatusPlate label={title} title={<div><p className={`label ${styles.kicker}`}>Every hundred farmhands share a neighborhood</p><h1 className="pixel">{title}</h1></div>}>
           <div className={hud.wide}>{stats}</div>
           <div className={styles.live}><LiveRefresh seconds={60} /></div>
-        </section>
+        </StatusPlate>
         <HudPanels panels={panels} />
       </WorldMap>
     </div>
