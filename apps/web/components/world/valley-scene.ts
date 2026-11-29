@@ -55,12 +55,22 @@ const IDLE_SPOTS: [number, number, "south" | "east" | "west" | "north"][] = [
   [24.6, 18.6, "east"], [25.9, 18.9, "west"], [31.6, 21.6, "south"], [32.8, 21.2, "west"], [26.4, 22.4, "north"], [29.8, 13.8, "south"],
 ];
 const OAK = "/game/props/town/tree_oak.png", PINE = "/game/props/town/tree_pine.png", YOUNG = "/game/props/town/tree_young.png";
-const BUSH = "/game/props/town/bush.png", PLANTER = "/game/props/town/planter.png", LAMP = "/game/props/lamp_post.png";
+const BUSH = "/game/props/town/bush.png", PLANTER = "/game/props/town/planter.png", DAISIES = "/game/props/town/planter_daisy.png", LAMP = "/game/props/lamp_post.png";
+const BENCH = "/game/props/town/bench.png", WILD = "/game/props/town/wildflowers.png";
+
+/** A stand of trees the way they grow: a big one, a young one leaning out of its shade, a bush at their feet and
+ *  wild flowers where the light gets through. Seeded, so the same stand every load. */
+const stand = (x: number, y: number, seed: number): SpriteSpec[] => [
+  ...jitter(OAK, [[x, y]], seed, 0.2),
+  ...jitter(YOUNG, [[x + 1.5, y + 0.9]], seed + 1, 0.3),
+  ...jitter(BUSH, [[x - 0.9, y + 1.1]], seed + 2, 0.25),
+  ...jitter(WILD, [[x + 0.6, y + 1.7], [x - 1.8, y + 0.4]], seed + 3, 0.3),
+];
 
 /** A building on the avenue's north side: its door faces the road, a planter on each side of it. */
 const frontage = (src: string, x: number, label: string, tag: string, extra: Partial<SpriteSpec> = {}): SpriteSpec[] => [
   { src, ...foot(x, 16.3), label, tag, ...extra },
-  ...many(PLANTER, [[x - 1.6, 16.7], [x + 1.6, 16.7]]),
+  ...many(PLANTER, [[x - 1.9, 16.8]]), ...many(DAISIES, [[x + 1.9, 16.8]]),
 ];
 
 // small things on the ground, by where they grow: grass and flowers on lawns, stones on the quarry floor,
@@ -73,7 +83,8 @@ export const DECALS: Record<"lawn" | "stone" | "wood" | "paving", string[]> = {
   wood: decal(["wood_fern", "wood_leaf_twig", "wood_leaves_autumn", "wood_moss", "wood_mushroom_red", "wood_mushrooms", "wood_twig"]),
 };
 
-/** Scatters ground detail in small clusters, never on roads, the square, water, fields or under the grove. */
+/** Scatters ground detail in small clusters: grass and flowers on lawns, pebbles and leaves on the square and the
+ *  roads (they break up the cobble's repeat), never on water, fields or under the grove. */
 export function decals(base: number[][], layers: NonNullable<SceneSpec["layers"]>, cols: number, rows: number, seed = 42, clusters = 190): SpriteSpec[] {
   const rnd = seeded(seed);
   const key = (c: number[][], x: number, y: number) => `${c[y]![x]}${c[y]![x + 1]}${c[y + 1]![x]}${c[y + 1]![x + 1]}`;
@@ -84,7 +95,7 @@ export function decals(base: number[][], layers: NonNullable<SceneSpec["layers"]
       if (key(l.corners, x, y) === (l.skip ?? "1111")) continue;
       if (l.tileset === "grass_quarry") found = "stone";
       else if (l.tileset === "grass_forest") found = "wood";
-      else if (l.tileset === "grass_plaza" && key(l.corners, x, y) === "0000") found = "paving";
+      else if ((l.tileset === "grass_plaza" || l.tileset === "grass_road") && key(l.corners, x, y) === "0000") found = "paving";
       else return null;
     }
     return found;
@@ -114,15 +125,17 @@ export function valleyScene(v: Valley, projects: Projects, recent: ValleyActivit
   const sprites: SpriteSpec[] = [
     // the square: the Ledger Hall at its head, the fountain at its heart, the Notice Board by the Mayor
     { src: "/game/buildings/ledger_hall.png", ...foot(28, 11.4), label: "Ledger Hall: the Chronicle and the Mayor's decrees", tag: "Ledger Hall", href: "/chronicle" },
-    ...many(PLANTER, [[24.6, 11.8]]),
+    // planters flank the hall's steps
+    ...many(PLANTER, [[25, 11.9]]), ...many(DAISIES, [[31, 11.9]]),
     { src: "/game/props/town/fountain.png", ...foot(28.4, 20.6), label: "The fountain" },
     // the bench art faces the viewer, so benches stand north of the fountain, looking at it
-    ...many("/game/props/town/bench.png", [[26.8, 16.2], [30.2, 16.2]]),
+    ...many(BENCH, [[25.9, 16.8], [31, 16.8]]),
     { src: "/game/buildings/notice_board.png", ...foot(23, 14.4), label: "Notice Board", tag: "Notice Board", href: "/board" },
     npc("mayor_bramble", 24.4, 14.7, "Mayor Bramble"),
     // a corner the town has lived in: flowers and a bush by the south-west lamp, barrels by the market side
-    ...many(PLANTER, [[22.8, 22.4], [24.4, 22.6]]),
-    { src: BUSH, ...foot(22, 21.4) },
+    ...many(DAISIES, [[23.6, 22.6]]),
+    { src: BUSH, ...foot(22.2, 21.6) },
+    ...jitter(WILD, [[22.4, 22.9]], 41, 0.15),
     ...many("/game/props/barrel.png", [[33.8, 21.8], [34.4, 22.6]]),
     { src: "/game/decor/crate.png", ...foot(33.4, 22.8) },
     ...many(LAMP, [[21.8, 12.4], [34.2, 12.4], [21.8, 23]]),
@@ -165,17 +178,22 @@ export function valleyScene(v: Valley, projects: Projects, recent: ValleyActivit
     { src: `/game/buildings/grand_barn/${BARN[barn]}.png`, ...foot(20, 33.6), label: `Grand Barn: ${barn === 4 ? "restored" : `${barn} of 4 bundles done`}`, tag: "Grand Barn", tagAt: [70, 110, 170, 180, 180][barn], href: "/restoration" },
     // south: the Waking Hall at the end of the south road
     { src: "/game/buildings/waking_hall.png", ...foot(28, 33.4), label: "Waking Hall, where farmhands wake", tag: "Waking Hall" },
-    ...many(PLANTER, [[25.2, 33.8], [30.8, 33.8]]),
-    npc("tock", 31.6, 33.6, "Tock"),
+    // planters by the hall's door, and Tock in front of them, greeting whoever wakes
+    ...many(PLANTER, [[25.4, 33.55]]), ...many(DAISIES, [[30.6, 33.55]]),
+    npc("tock", 32.4, 33.95, "Tock"),
     // south-east: the orchard in rows, then Loam Brook turning the Old Mill's wheel
     // the orchard keeps its rows, as orchards do, but the second row sits between the first
     ...jitter(YOUNG, [33, 35.6, 38.2, 40.8].flatMap((x) => [[x, 26.4], [x + 1.3, 29.4]] as [number, number][]), 5, 0.15),
-    { src: "/game/props/well.png", ...foot(38.2, 32.8) },
-    ...many("/game/props/town/bench.png", [[35.4, 32.6], [41.6, 31.4]]),
+    // the well on the orchard's green, one bench beside it looking out over the lawn
+    { src: "/game/props/well.png", ...foot(38.4, 33), label: "The well" },
+    ...many(BENCH, [[41.8, 32.4]]),
+    ...jitter(WILD, [[36.6, 33.4], [40, 33.6]], 43, 0.2),
     { src: `/game/buildings/old_mill/${MILL[mill]}.png`, ...foot(51.4, 33.6), label: `The Old Mill: ${mill === 4 ? "restored" : millOpen ? `${mill} of 4 bundles done` : "waiting for the Barn"}`, tag: "The Old Mill", href: "/restoration" },
     // hedges of bushes along the lots' edges and a few flowers by the paths
     ...jitter(BUSH, [[22.4, 24.6], [23.6, 24.2], [32.8, 24.4], [14.6, 21.4], [15.8, 21], [2.8, 21.6], [24.4, 9.6], [31.8, 9.4], [43.2, 30.2]], 6),
-    ...jitter(OAK, [[3, 12.4], [15.4, 12.6], [43.4, 25], [24.8, 28.6], [31.2, 29.2], [2.8, 33.2]], 9),
+    // stands of trees on the open lawns, instead of lone trees in a row
+    ...stand(3, 12.4, 90), ...stand(15.6, 12.4, 93), ...stand(43.2, 25.2, 96), ...stand(24.6, 28.4, 99), ...stand(31.4, 28.8, 102), ...stand(3.4, 31.2, 105),
+    ...jitter(WILD, [[18.6, 21.4], [26.4, 25.6], [33.2, 31.2], [6.2, 22.2], [46.4, 28.6]], 47, 0.4),
   ];
 
   // Sunfield's beds: every crop the Farmers grow, in rows, at a stage of the day
@@ -234,7 +252,7 @@ export function valleyScene(v: Valley, projects: Projects, recent: ValleyActivit
       ], 1) },
     ];
 
-  sprites.push(...decals(corners, layers, cols, rows));
+  sprites.push(...decals(corners, layers, cols, rows, 42, 240));
   return {
     cols, rows, tileset: "grass_soil", corners, layers,
     sprites,

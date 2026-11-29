@@ -25,9 +25,11 @@
     "grass_cobble": "f69c8c78-75ed-46b5-bf77-c272568e7463",
     "grass_fallow": "68e88688-9bf5-4210-9758-c8fec409ce91",
     "grass_highland": "1df96069-8881-4c7f-b705-6225cd011193",
-    "grass_road": "81c1aae1-041f-47d4-aefa-e4d8c022a5a6",
-    "grass_plaza": "e8a8c1ed-9b51-4f9a-a8e4-ef9acc881da4",
-    "grass_grove": "14bfa607-fc6e-443b-9b11-1a0ac2e19bfc"
+    "grass_road": "eb7d507b-71be-4138-814f-0433a05ca745",
+    "grass_plaza": "d047b4d1-af69-4089-bd59-ff0fe3ca4743",
+    "grass_grove": "14bfa607-fc6e-443b-9b11-1a0ac2e19bfc",
+    "grass_plaza_draft": "3494a19a-5ea4-41fd-be72-420ae001ff01",
+    "grass_road_draft": "de83e191-cb82-44bc-8187-64b33910da9d"
   },
   "base_tiles": {
     "grass": "f8b65025-27ee-4f0d-8fc3-70f26276500b",
@@ -123,15 +125,19 @@
   },
   "town_props": {
     "fountain": "74c875a2-0735-44b6-bb5e-8cf01512504d",
-    "bench": "399be7b2-78ea-4d09-a4b2-0ab7aed840a1",
+    "bench": "c6497ce6-3acb-4ef5-bf96-f189aa5a6b33",
     "signboard": "5379a332-ade3-4946-9a50-6e1a6aa7552f",
-    "planter": "2405c108-dde1-477c-8731-9e0b9f5246df",
+    "planter": "3fb917d8-0c67-4547-92b6-98863f6c7cbc",
     "rail_fence": "dc3a5a2e-bd1a-410a-a3ad-94ebfd71e63e",
     "tree_oak": "246dbd0b-35a8-4488-86ea-9ce866100209",
     "tree_pine": "6b3ae7d3-c8ac-4c59-ba86-165eba76f3be",
     "tree_young": "f55fdfca-ef0a-4fbc-a32e-8e224cbe7c80",
     "bush": "bf8925da-7488-42d6-be75-00dda2617fe0",
-    "tool_shed": "248e19e8-c4a0-4326-8358-9a3f60b46498"
+    "tool_shed": "248e19e8-c4a0-4326-8358-9a3f60b46498",
+    "bench_alt": "d3d2d3e0-8334-4088-8a62-48d2f32f821c",
+    "planter_daisy": "ecb0c663-c662-43dc-b5aa-0136e249919c",
+    "well": "c5dce765-e75c-42ec-825c-9501f1f34c27",
+    "wildflowers": "11d74c33-3f17-46dd-b66b-a0d38f2b1af7"
   },
   "buildings_front": {
     "ledger_hall": "afcf3d37-47d2-407b-a967-597adcc1e8db",
@@ -211,5 +217,12 @@
     "hollis": "bcad1a6e-fbd2-4db1-bcc9-9d535c7bd091",
     "dorrit": "head crop of the sprite, 2x nearest",
     "quartermaster": "head crop of the sprite, 2x nearest"
+  },
+  "sky": {
+    "cloud_a": "fc31d845-976a-42de-a757-cb0448547978",
+    "cloud_b": "d1dee4d9-732a-45fd-bff5-78fced4a3cbf"
+  },
+  "brand": {
+    "keyart": "21983973-2b88-46f3-9032-9b6349c82c4f"
   }
 }

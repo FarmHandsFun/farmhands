@@ -1,183 +1,439 @@
+/* ------------------------------------------------------------------ the hero: a morning sky over the valley */
 .hero {
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  gap: clamp(24px, 4vw, 56px);
-  align-items: center;
-  padding-top: clamp(2rem, 6vw, 4.5rem);
+  position: relative;
+  overflow: hidden;
+  /* the sky steps down in bands, as a pixel sky does, into the key art's own top colour */
+  background: linear-gradient(#f2ad62 0 12%, #f6bd6c 12% 30%, #fbc874 30% 52%, #ffd27a 52%);
+  --art: 2; /* the key art's whole-number scale */
 }
 
-.kicker {
-  color: var(--forest);
-  margin: 0 0 12px;
+.sky {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 70%;
+  pointer-events: none;
+}
+
+.cloud {
+  position: absolute;
+  left: 0;
+  image-rendering: pixelated;
+  width: calc(var(--w) * 3px);
+  height: auto;
+  opacity: 0.95;
+}
+
+.c1 { --w: 90; top: 9%; transform: translateX(8vw); }
+.c2 { --w: 30; top: 24%; transform: translateX(70vw); }
+.c3 { --w: 90; top: 40%; transform: translateX(84vw); opacity: 0.8; }
+.c4 { --w: 30; top: 6%; transform: translateX(44vw); }
+
+/* the clouds drift across, slowly enough to be weather and not decoration */
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-still]) .cloud {
+    animation: drift linear infinite;
+  }
+  :root:not([data-still]) .c1 { animation-duration: 210s; animation-delay: -60s; }
+  :root:not([data-still]) .c2 { animation-duration: 260s; animation-delay: -190s; }
+  :root:not([data-still]) .c3 { animation-duration: 300s; animation-delay: -40s; }
+  :root:not([data-still]) .c4 { animation-duration: 240s; animation-delay: -120s; }
+}
+
+@keyframes drift {
+  from { transform: translateX(-30vw); }
+  to { transform: translateX(110vw); }
+}
+
+.heroCopy {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 20px;
+  padding-top: clamp(48px, 8vw, 96px);
+  padding-bottom: 24px;
 }
 
 .title {
-  font-size: 32px;
-  line-height: 1.05;
   max-width: 18ch;
-}
-
-@media (min-width: 1100px) {
-  .title {
-    font-size: 48px;
-  }
+  font-size: clamp(40px, 6vw, 72px);
+  line-height: 1.1;
+  color: var(--soil);
+  text-shadow: 0 4px 0 var(--ember-light);
+  text-wrap: balance;
 }
 
 .lede {
-  margin: 20px 0 28px;
-  max-width: 52ch;
+  margin: 0;
+  max-width: 46ch;
+  font-size: 19px;
+  line-height: 1.5;
   color: var(--ink-plum);
-  font-size: 1.0625rem;
+  text-wrap: pretty;
 }
 
 .cta {
   display: flex;
-  align-items: center;
-  gap: 20px;
   flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px 16px;
+  margin-top: 4px;
 }
 
-.cta a:last-child {
-  color: var(--teal);
+.date {
+  margin: 0;
+  font-family: var(--font-label);
+  font-size: 15px;
+  letter-spacing: 0.05em;
+  color: var(--bark);
 }
 
-.scene {
-  min-width: 0;
+.keyart {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: calc(167px * var(--art));
+  object-fit: cover;
+  object-position: center bottom;
+  image-rendering: pixelated;
 }
 
+@media (min-width: 1000px) { .hero { --art: 3; } }
+@media (min-width: 1500px) { .hero { --art: 4; } }
+
+/* ------------------------------------------------------------------ the ticker */
+.ticker {
+  position: relative;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  background: var(--forest);
+  border-block: 4px solid var(--soil);
+}
+
+.tickerTrack {
+  list-style: none;
+  margin: 0;
+  padding: 14px 0;
+  display: flex;
+  flex: none;
+  width: max-content;
+}
+
+.tickerTrack li {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding-inline: 28px;
+  font-family: var(--font-label);
+  font-size: 16px;
+  color: var(--butter);
+  white-space: nowrap;
+}
+
+.tickerTrack img {
+  image-rendering: pixelated;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-still]) .tickerTrack {
+    animation: tick 60s linear infinite;
+  }
+}
+
+@keyframes tick {
+  to { transform: translateX(-50%); }
+}
+
+.still {
+  position: absolute;
+  inset-inline-end: 12px;
+  padding: 8px 12px;
+  min-height: 36px;
+  background: var(--bark);
+  color: var(--parchment);
+  border: 2px solid var(--soil);
+  cursor: pointer;
+}
+
+/* ------------------------------------------------------------------ the live numbers, on the forest */
 .live {
-  display: grid;
-  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-  gap: 24px;
-  align-items: start;
-  margin-top: clamp(2.5rem, 6vw, 4rem);
+  background: var(--forest);
+  padding-block: 28px 36px;
 }
 
 .stats {
+  margin: 0;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  margin: 0;
-  background: var(--bark);
-  border: 4px solid var(--soil);
-  box-shadow: inset 0 0 0 2px var(--oak), var(--shadow-wood);
+  gap: 16px;
 }
 
 .stats div {
-  padding: 16px 18px;
-  border-right: 2px solid var(--soil);
-}
-
-.stats div:last-child {
-  border-right: 0;
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+  text-align: center;
 }
 
 .stats dt {
-  color: var(--paper-aged);
+  color: var(--butter);
+  font-size: 14px;
+  letter-spacing: 0.05em;
 }
 
 .stats dd {
+  margin: 0;
+  font-size: 40px;
+  line-height: 1.1;
+  color: var(--parchment);
   font-variant-numeric: tabular-nums;
-  margin: 8px 0 0;
-  font-size: 32px;
-  line-height: 1;
+}
+
+/* a dithered seam between two grounds, in place of a straight edge */
+.dither {
+  height: 16px;
+  background: conic-gradient(var(--a) 25%, var(--b) 0 50%, var(--a) 0 75%, var(--b) 0) 0 0 / 8px 8px;
+}
+
+.forestToParchment { --a: var(--forest); --b: var(--parchment); }
+.parchmentToForest { --a: var(--parchment); --b: var(--forest); }
+
+/* ------------------------------------------------------------------ the features: a photo of the game, then the words */
+.feature {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: clamp(32px, 6vw, 80px);
+  align-items: center;
+  padding-block: clamp(48px, 8vw, 96px);
+}
+
+.textFirst {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+}
+
+.featureText {
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+}
+
+.featureText h2,
+.boardText h2,
+.startBand h2,
+.final h2 {
+  font-size: clamp(30px, 3.6vw, 44px);
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.featureText p,
+.boardText p {
+  margin: 0;
+  max-width: 52ch;
+  font-size: 18px;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+/* a snapshot of the world, pinned at a slant on a second print */
+.polaroid {
+  position: relative;
+  margin: 0;
+  padding: 12px 12px 48px;
+  background: #fffaf0;
+  border: 2px solid var(--paper-aged);
+  box-shadow: 8px 8px 0 rgba(92, 63, 44, 0.3);
+  transform: rotate(-2deg);
+  transition-property: transform;
+  transition-duration: 150ms;
+  transition-timing-function: ease-out;
+}
+
+.polaroid::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--paper);
+  border: 2px solid var(--paper-aged);
+  transform: rotate(4deg);
+}
+
+.tiltRight {
+  transform: rotate(2deg);
+}
+
+.tiltRight::before {
+  transform: rotate(-4deg);
+}
+
+.polaroid figcaption {
+  position: absolute;
+  inset-inline: 16px;
+  bottom: 14px;
+  color: var(--bark);
+  font-size: 15px;
+}
+
+.sticker {
+  position: absolute;
+  top: -40px;
+  inset-inline-end: -28px;
+  width: 128px;
+  height: 128px;
+  padding: 8px;
+  background: var(--gold);
+  border: 4px solid var(--soil);
+  box-shadow: 4px 4px 0 rgba(30, 26, 36, 0.3);
+  transform: rotate(6deg);
+  image-rendering: pixelated;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .polaroid:hover {
+    transform: rotate(0deg) translateY(-4px);
+  }
+}
+
+/* ------------------------------------------------------------------ the Mayor's band, on oak */
+.boardBand {
+  background:
+    repeating-linear-gradient(0deg, transparent 0 46px, rgba(30, 26, 36, 0.18) 46px 48px),
+    var(--oak);
+  border-block: 6px solid var(--bark);
+  padding-block: clamp(48px, 7vw, 88px);
+}
+
+.board {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(32px, 6vw, 72px);
+  align-items: center;
+}
+
+.boardText {
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+  color: var(--parchment);
+}
+
+.boardText h2 {
   color: var(--butter);
 }
 
-.errand {
-  transform: rotate(0.6deg);
+.boardText a {
+  color: var(--butter);
+}
+
+.pinned {
+  position: relative;
+  padding: 28px;
+  background: var(--parchment);
+  border: 4px solid var(--bark);
+  box-shadow: 8px 8px 0 rgba(30, 26, 36, 0.35);
+  transform: rotate(1.5deg);
+}
+
+.pinned::before {
+  content: "";
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  width: 20px;
+  height: 20px;
+  background: var(--stamp);
+  border: 3px solid var(--stamp-ink);
 }
 
 .small {
-  font-size: 0.875rem;
-  margin: 10px 0 0;
+  font-size: 15px;
+  margin: 12px 0 0;
+}
+
+/* ------------------------------------------------------------------ how to start, signposts on the forest */
+.startBand {
+  background: var(--forest);
+  padding-block: clamp(48px, 7vw, 88px);
+}
+
+.startBand h2 {
+  color: var(--butter);
+  margin-bottom: 28px;
 }
 
 .steps {
-  margin-top: clamp(3rem, 8vw, 6rem);
-}
-
-.steps h2 {
-  font-size: 32px;
-  margin-bottom: 24px;
-}
-
-.stepList {
   list-style: none;
-  margin: 0 0 20px;
+  margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 20px 28px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
 }
 
-.step {
+.steps li {
+  position: relative;
   display: grid;
-  grid-template-columns: 48px 1fr;
-  gap: 14px;
-  padding: 16px 18px;
-  background: var(--paper);
-  border: 2px solid var(--paper-aged);
-  box-shadow: var(--shadow-note);
+  align-content: start;
+  gap: 10px;
+  padding: 24px 20px 22px;
+  background: var(--bark);
+  border: 4px solid var(--soil);
+  box-shadow: inset 0 0 0 3px var(--oak);
+  color: var(--parchment);
 }
 
-.step:nth-child(even) {
-  margin-top: 28px;
+.steps h3 {
+  font-size: 16px;
+  color: var(--butter);
 }
 
-.step h3 {
-  color: var(--ink-plum);
-}
-
-.step p {
-  margin: 6px 0 0;
+.steps p {
+  margin: 0;
+  line-height: 1.5;
 }
 
 .stepN {
-  width: 48px;
-  height: 48px;
+  width: 44px;
+  height: 44px;
   display: grid;
   place-items: center;
-  font-size: 32px;
-  color: var(--ink);
+  font-size: 26px;
+  color: var(--soil);
   background: var(--gold);
-  border: 2px solid var(--bark);
+  border: 3px solid var(--soil);
 }
 
 .code {
   display: block;
-  margin-top: 10px;
-  padding: 8px 12px;
+  padding: 10px 12px;
   background: var(--night);
   color: var(--parchment);
-  font-family: var(--font-mono);
-  font-size: 0.875rem;
-  overflow-x: auto;
+  font-size: 13px;
+  overflow-wrap: anywhere;
 }
 
-.loop {
-  margin-top: clamp(3rem, 8vw, 6rem);
-  display: grid;
-  grid-template-columns: minmax(0, 6fr) minmax(0, 5fr) minmax(0, 6fr);
-  gap: 20px;
-  align-items: start;
+.safe {
+  margin: 24px 0 0;
+  color: var(--parchment);
 }
 
-.loop > :nth-child(2) {
-  margin-top: 36px;
+.safe a {
+  color: var(--butter);
 }
 
-.loop p {
-  margin: 0;
-}
-
+/* ------------------------------------------------------------------ the Chronicle */
 .feed {
-  margin-top: clamp(3rem, 8vw, 6rem);
+  padding-block: clamp(48px, 7vw, 80px);
 }
 
 .feedHead {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: baseline;
+  gap: 8px 16px;
   margin-bottom: 16px;
 }
 
@@ -189,42 +445,95 @@
   list-style: none;
   margin: 0;
   padding: 0;
-  border-top: 2px solid var(--paper-aged);
+  border-top: 2px solid var(--bark);
 }
 
 .feedList li {
-  display: grid;
-  grid-template-columns: 1fr auto;
+  display: flex;
+  justify-content: space-between;
   gap: 16px;
-  align-items: center;
-  padding: 10px 4px;
-  border-bottom: 2px solid var(--paper-aged);
+  padding: 12px 4px;
+  border-bottom: 1px dashed var(--paper-aged);
 }
 
+.feedList a {
+  overflow-wrap: anywhere;
+}
+
+/* ------------------------------------------------------------------ the last word, at dusk */
+.final {
+  /* dusk runs straight into the footer's night, over the footer's usual gap */
+  margin-bottom: calc(-1 * clamp(3rem, 8vw, 6rem));
+  background: var(--dusk);
+  border-top: 6px solid var(--soil);
+  padding-block: clamp(56px, 8vw, 104px);
+}
+
+.finalInner {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 18px;
+  color: var(--parchment);
+}
+
+.final h2 {
+  color: var(--butter);
+}
+
+.final p {
+  margin: 0;
+  font-size: 18px;
+}
+
+.crew {
+  display: flex;
+  gap: 8px;
+}
+
+.crew img {
+  image-rendering: pixelated;
+}
+
+/* ------------------------------------------------------------------ narrow screens: one column, in reading order */
 @media (max-width: 899px) {
-  .hero,
-  .live {
-    grid-template-columns: 1fr;
+  .feature,
+  .textFirst,
+  .board {
+    grid-template-columns: minmax(0, 1fr);
   }
-  .loop {
-    grid-template-columns: 1fr;
-  }
-  .loop > :nth-child(2) {
-    margin-top: 0;
-  }
-}
-
-@media (max-width: 767px) {
-  .stats {
+  .steps {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .stats div:nth-child(2) {
-    border-right: 0;
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 24px;
   }
-  .stepList {
-    grid-template-columns: 1fr;
+}
+
+@media (max-width: 639px) {
+  .steps {
+    grid-template-columns: minmax(0, 1fr);
   }
-  .step:nth-child(even) {
-    margin-top: 0;
+  .sticker {
+    width: 96px;
+    height: 96px;
+    top: -28px;
+    inset-inline-end: -8px;
+  }
+  .stats dd {
+    font-size: 32px;
+  }
+  .still {
+    inset-inline-end: 8px;
+    padding: 6px 10px;
+  }
+  /* on a phone the copy fills the sky, so only the clouds above it drift */
+  .c1,
+  .c3 {
+    display: none;
+  }
+  .lede {
+    font-size: 17px;
   }
 }

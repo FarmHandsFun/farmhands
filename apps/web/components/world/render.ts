@@ -32,7 +32,9 @@ export interface World {
 }
 
 const DARK = 0x1e1a24;
-const PAVED = new Set(["grass_plaza", "grass_road", "grass_cobble"]);
+// paving laid in a pattern must not be mirrored (a mirrored cobble tile meets its twin as a diamond); the
+// irregular flagstones of the square may be
+const PAVED = new Set(["grass_cobble", "grass_road"]);
 
 // A farmhand's cloth is one four-tone ramp; each Keeper's farmhand gets its own, so a crowd is not a row of twins.
 // The overalls (the profession's colour) are never touched. Every tone is from the Farmhands palette.
