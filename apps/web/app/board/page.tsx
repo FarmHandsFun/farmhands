@@ -4,6 +4,7 @@ import { Says, Stamp } from "../../components/ui/note";
 import { api, soft } from "../../lib/api";
 import { eventName, icon, item, itemName, npcName, npcPortrait } from "../../lib/game";
 import { todaysAsks, valley } from "../../lib/valley";
+import { PageHead } from "../../components/page-head";
 import styles from "./board.module.css";
 
 export const metadata: Metadata = {
@@ -33,15 +34,9 @@ export default async function BoardPage() {
   const profOf = (id: number) => { try { return Number(item(id).profession ?? 0); } catch { return 0; } };
 
   return (
+    <>
+      <PageHead title="Notice Board" sub="Every farmhand has a board of their own. Hesper, Dorrit, Wren and Sage pin a new order on it every few hours, and the Mayor adds errands each morning. This is the whole valley's board, read at a glance." sticker="/game/portraits/hesper.png" art={{ src: "/game/buildings/notice_board.png", width: 64, height: 64, scale: 3 }}><LiveRefresh seconds={60} /></PageHead>
     <div className={`container ${styles.page}`}>
-      <header className={styles.head}>
-        <h1 className="pixel">Notice Board</h1>
-        <p className={styles.sub}>
-          Every farmhand has a board of their own. Hesper, Dorrit, Wren and Sage pin a new order on it every few hours, and
-          the Mayor adds errands each morning. This is the whole valley&apos;s board, read at a glance.
-        </p>
-        <LiveRefresh seconds={60} />
-      </header>
 
       {asks.errands.length || asks.bounty || festival ? (
         <section className={styles.asks} aria-labelledby="asks">
@@ -114,5 +109,6 @@ export default async function BoardPage() {
         )}
       </section>
     </div>
+    </>
   );
 }

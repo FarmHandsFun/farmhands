@@ -1,0 +1,134 @@
+/* the landing's morning sky, stepped in bands, ending in the key art's own top colour */
+.band {
+  position: relative;
+  /* the bands sit above the title, so no seam of the sky runs behind a line of text */
+  background: linear-gradient(#f2ad62 0 14px, #f6bd6c 14px 30px, #fbc874 30px 48px, #ffd27a 48px);
+}
+
+.inner {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: clamp(24px, 5vw, 64px);
+  align-items: center;
+  padding-block: clamp(32px, 5vw, 56px);
+}
+
+.withArt {
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+}
+
+.copy {
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+}
+
+.title {
+  font-size: clamp(36px, 5vw, 56px);
+  line-height: 1.1;
+  color: var(--soil);
+  text-shadow: 0 4px 0 var(--ember-light);
+  text-wrap: balance;
+}
+
+.sub {
+  margin: 0;
+  max-width: 58ch;
+  font-size: 18px;
+  line-height: 1.55;
+  color: var(--ink-plum);
+  text-wrap: pretty;
+}
+
+.polaroid {
+  position: relative;
+  margin: 0;
+  padding: 10px 10px 40px;
+  background: #fffaf0;
+  border: 2px solid var(--paper-aged);
+  box-shadow: 8px 8px 0 rgba(92, 63, 44, 0.3);
+  transform: rotate(-2deg);
+}
+
+.polaroid figcaption {
+  position: absolute;
+  inset-inline: 14px;
+  bottom: 12px;
+  color: var(--bark);
+  font-size: 14px;
+}
+
+.art {
+  position: relative;
+  justify-self: center;
+  /* room for the sticker at the art's top corner, so it never covers the art itself */
+  padding: 56px 96px 0 0;
+}
+
+.art img:first-child {
+  display: block;
+  image-rendering: pixelated;
+}
+
+.sticker {
+  position: absolute;
+  top: -36px;
+  inset-inline-end: -24px;
+  width: 112px;
+  height: 112px;
+  padding: 8px;
+  background: var(--gold);
+  border: 4px solid var(--soil);
+  box-shadow: 4px 4px 0 rgba(30, 26, 36, 0.3);
+  transform: rotate(6deg);
+  image-rendering: pixelated;
+}
+
+.art .sticker {
+  top: 0;
+  inset-inline-end: 0;
+}
+
+/* a page with no art: its Old Hand stands at the right of the title */
+.alone {
+  position: static;
+  width: 128px;
+  height: 128px;
+}
+
+/* the sky meets the parchment on a dithered seam */
+.seam {
+  height: 16px;
+  background: conic-gradient(#ffd27a 25%, var(--parchment) 0 50%, #ffd27a 0 75%, var(--parchment) 0) 0 0 / 8px 8px;
+}
+
+@media (max-width: 899px) {
+  .withArt {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .polaroid {
+    margin-top: 28px;
+  }
+}
+
+@media (max-width: 639px) {
+  .inner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .alone {
+    display: none;
+  }
+  .sticker {
+    width: 88px;
+    height: 88px;
+    top: -24px;
+    inset-inline-end: -6px;
+  }
+  .art {
+    padding: 40px 76px 0 0;
+  }
+  .sub {
+    font-size: 17px;
+  }
+}

@@ -3,10 +3,10 @@ import Link from "next/link";
 import { LiveRefresh } from "../../components/live-refresh";
 import { Says, Stamp } from "../../components/ui/note";
 import { stageOf } from "../../components/world/valley-scene";
-import { WorldScene } from "../../components/world/world-scene";
 import { restorationSite } from "../../components/world/scenes";
 import { api, type Projects, soft } from "../../lib/api";
 import { icon, items, projectDetails } from "../../lib/game";
+import { PageHead } from "../../components/page-head";
 import styles from "./restoration.module.css";
 
 export const metadata: Metadata = {
@@ -102,20 +102,9 @@ export default async function RestorationPage() {
   const contributors = projects ? await soft(api.leaderboard("restoration", `?project=${active}&limit=20`), null) : null;
 
   return (
+    <>
+      <PageHead title="Restoration" sub="The Founders left a barn, a mill and a bridge half fallen. The whole valley rebuilds them together, one bundle at a time: farmhands give what is asked, and every giver shares the reward when a bundle is complete." sticker="/game/portraits/wren.png" art={projects ? { scene: restorationSite(active, stageOf(projects, active)), label: `${projectDetails.projects[active]?.name}: the site as it stands today, with Mayor Bramble`, caption: `${projectDetails.projects[active]?.name}, ${stageOf(projects, active)} of 4 bundles` } : undefined}><LiveRefresh seconds={60} /></PageHead>
     <div className={`container ${styles.page}`}>
-      <header className={styles.head}>
-        <div>
-          <h1 className="pixel">Restoration</h1>
-          <p className={styles.sub}>
-            The Founders left a barn, a mill and a bridge half fallen. The whole valley rebuilds them together, one bundle
-            at a time: farmhands give what is asked, and every giver shares the reward when a bundle is complete.
-          </p>
-          <LiveRefresh seconds={60} />
-        </div>
-        {projects ? (
-          <WorldScene scene={restorationSite(active, stageOf(projects, active))} label={`${projectDetails.projects[active]?.name}: the site as it stands today, with Mayor Bramble`} maxScale={3} />
-        ) : null}
-      </header>
 
       {!projects ? (
         <Says portrait="/game/portraits/mayor_bramble.png" name="Mayor Bramble">
@@ -150,5 +139,6 @@ export default async function RestorationPage() {
         </div>
       )}
     </div>
+    </>
   );
 }

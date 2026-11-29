@@ -204,6 +204,17 @@ first stop on every page and slides into view on focus.
   cobble tile meets its twin as a diamond), so pebbles and leaves are scattered on it to break the repeat. Every
   paved set is chained to the one grass base tile, so grass meets paving without a seam.
 
+### Page heads
+
+- Every content page opens with `PageHead`, in the landing's language: the morning sky (its bands kept above the
+  title, so no seam runs behind text), the title in soil ink with an ember shadow, one line on what the page is,
+  and the page's own Old Hand as a square gold sticker. Market Row has Pim, the Notice Board Hesper, Restoration
+  Wren, the Leaderboards Juniper, the Chronicle Lumen, Security the Mayor.
+- Beside the copy goes what the page is about: a snapshot of the live world in a polaroid when the page has one
+  (Market Row, the restoration site), otherwise a piece of the game's art at a whole-number scale (the Notice
+  Board, a gold ribbon, the Ledger Hall). The sticker sits on the art's corner, never over the art. The head
+  meets the parchment on a dithered seam.
+
 ### Neighborhood
 
 - A neighborhood is a full-screen world like the valley: up to a hundred farms in claim order, two blocks of

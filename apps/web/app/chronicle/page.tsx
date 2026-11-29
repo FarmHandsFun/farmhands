@@ -4,6 +4,7 @@ import { LiveRefresh } from "../../components/live-refresh";
 import { Says, Stamp } from "../../components/ui/note";
 import { api, soft, type ChronicleEntry, type Decree } from "../../lib/api";
 import { badges, chronicleLine, icon, itemName, PROFESSION, professionKey, projectDetails } from "../../lib/game";
+import { PageHead } from "../../components/page-head";
 import styles from "./chronicle.module.css";
 
 export const metadata: Metadata = { title: "Chronicle", description: "What happened in the valley, day by day, and every decree Mayor Bramble has written." };
@@ -94,12 +95,9 @@ export default async function ChroniclePage() {
   }
 
   return (
+    <>
+      <PageHead title="The Valley Chronicle" sub="Everything worth remembering in Loamwick, written down as it happens, and every decree the Mayor has signed." sticker="/game/portraits/lumen.png" art={{ src: "/game/buildings/ledger_hall.png", width: 192, height: 192, scale: 1 }}><LiveRefresh seconds={60} /></PageHead>
     <div className={`container ${styles.page}`}>
-      <header className={styles.masthead}>
-        <h1 className="pixel">The Valley Chronicle</h1>
-        <p className={styles.sub}>Everything worth remembering in Loamwick, written down as it happens, and every decree the Mayor has signed.</p>
-        <LiveRefresh seconds={60} />
-      </header>
 
       <div className={styles.layout}>
         <section aria-labelledby="days" className={styles.days}>
@@ -194,5 +192,6 @@ export default async function ChroniclePage() {
         </aside>
       </div>
     </div>
+    </>
   );
 }

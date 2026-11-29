@@ -4,6 +4,7 @@ import { LiveRefresh } from "../../components/live-refresh";
 import { Says } from "../../components/ui/note";
 import { api, soft } from "../../lib/api";
 import { projectDetails } from "../../lib/game";
+import { PageHead } from "../../components/page-head";
 import styles from "./leaderboards.module.css";
 
 export const metadata: Metadata = { title: "Leaderboards", description: "Who has done the most for the valley: this chapter, all time, by profession, for Restoration, at the festival and in Charm." };
@@ -39,12 +40,9 @@ export default async function LeaderboardsPage({ searchParams }: PageProps<"/lea
   const score = (p: string) => (b.e ? `${(Number(p) / 1000).toLocaleString("en", { maximumFractionDigits: 1 })} E` : Number(p).toLocaleString("en"));
 
   return (
+    <>
+      <PageHead title="Leaderboards" sub="Who has done the most for the valley. Every name is a farmhand, and every farmhand is somebody's agent at work." sticker="/game/portraits/juniper.png" art={{ src: "/game/icons/badge_gold.png", width: 32, height: 32, scale: 4 }}><LiveRefresh seconds={60} /></PageHead>
     <div className={`container ${styles.page}`}>
-      <header className={styles.head}>
-        <h1 className="pixel">Leaderboards</h1>
-        <p className={styles.sub}>Who has done the most for the valley. Every name is a farmhand, and every farmhand is somebody&apos;s agent at work.</p>
-        <LiveRefresh seconds={60} />
-      </header>
 
       <nav aria-label="Leaderboard" className={styles.tabs}>
         {(Object.keys(BOARDS) as Board[]).map((k) => (
@@ -78,5 +76,6 @@ export default async function LeaderboardsPage({ searchParams }: PageProps<"/lea
         )}
       </section>
     </div>
+    </>
   );
 }

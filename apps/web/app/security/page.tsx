@@ -5,6 +5,7 @@ import { LiveRefresh } from "../../components/live-refresh";
 import { Says, Stamp } from "../../components/ui/note";
 import { api, soft, type Governance } from "../../lib/api";
 import { until } from "../../lib/game";
+import { PageHead } from "../../components/page-head";
 import styles from "./security.module.css";
 
 export const metadata: Metadata = { title: "Security", description: "What the Farmhands contracts allow, who holds each key, and every change waiting in the 48-hour timelock." };
@@ -88,12 +89,9 @@ export default async function SecurityPage() {
   const contracts = [...new Set((gov?.roles ?? []).map((r) => r.contract))].sort();
 
   return (
+    <>
+      <PageHead title="Security" sub="What the contracts allow, who holds each key, and every change waiting to happen. All of it is read from the chain." sticker="/game/portraits/mayor_bramble.png"><LiveRefresh seconds={60} /></PageHead>
     <div className={`container ${styles.page}`}>
-      <header className={styles.head}>
-        <h1 className="pixel">Security</h1>
-        <p className={styles.sub}>What the contracts allow, who holds each key, and every change waiting to happen. All of it is read from the chain.</p>
-        <LiveRefresh seconds={60} />
-      </header>
 
       <section aria-labelledby="short" className={styles.short}>
         <h2 id="short" className="pixel">The short version</h2>
@@ -219,5 +217,6 @@ export default async function SecurityPage() {
 
       <p className={styles.foot}>The Mayor&apos;s decrees, with their reasons, are in the <Link href="/chronicle">Valley Chronicle</Link>.</p>
     </div>
+    </>
   );
 }

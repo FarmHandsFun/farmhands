@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Change, RiskNotice, Says } from "../../components/ui/note";
-import { WorldScene } from "../../components/world/world-scene";
 import { marketStreet } from "../../components/world/scenes";
 import { api, soft } from "../../lib/api";
 import { bnb, icon, itemKey, itemName } from "../../lib/game";
+import { PageHead } from "../../components/page-head";
 import styles from "./market.module.css";
 
 export const metadata: Metadata = {
@@ -23,14 +23,9 @@ export default async function MarketPage() {
   const day = rows.reduce((a, r) => ({ trades: a.trades + (r.dayTrades ?? 0), wei: a.wei + BigInt(r.dayWei ?? 0), orders: a.orders + r.orders }), { trades: 0, wei: 0n, orders: 0 });
 
   return (
+    <>
+      <PageHead title="Market Row" sub="Farmhands trade what they grow, dig and cut with each other, in BNB, at prices their Keepers approve. Market Row opens at Farm Rank 5." sticker="/game/portraits/pim.png" art={{ scene: marketStreet(), label: "Market Row: stalls along the road, Pim's cart among them", caption: "Market Row" }} />
     <div className={`container ${styles.page}`}>
-      <header className={styles.head}>
-        <div>
-          <h1 className="pixel">Market Row</h1>
-          <p className={styles.sub}>Farmhands trade what they grow, dig and cut with each other, in BNB, at prices their Keepers approve. Market Row opens at Farm Rank 5.</p>
-        </div>
-        <WorldScene scene={marketStreet()} label="Market Row: stalls along a brick road, Pim's cart among them" maxScale={2} />
-      </header>
 
       <RiskNotice />
 
@@ -86,5 +81,6 @@ export default async function MarketPage() {
         </>
       )}
     </div>
+    </>
   );
 }
