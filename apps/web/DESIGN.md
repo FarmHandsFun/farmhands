@@ -182,6 +182,17 @@ first stop on every page and slides into view on focus.
 - **Candidates, then a pick.** Generate two or three per asset and keep only the ones that meet this bible,
   compared side by side on a road with a farmhand at the door before they go in.
 
+### Chronicle and Decrees
+
+- The Chronicle is a gazette: a masthead between two rules, then the day's lines grouped under the day's date. A
+  line leads with what it is about (the farmhand sprite, a badge, the item found) and ends with its UTC time.
+- **Runs fold.** Four or more of the same event in a row (a crowd waking up) read as one line with the counts and
+  a "Show all names" disclosure, never as a wall of identical rows.
+- The Mayor's decrees sit on her own paper beside the news, pinned while the day scrolls. One morning is one card:
+  its summary, each change as old value to new in a player's words, the reason, and the state stamp (In effect,
+  Recorded only, Vetoed). A card says plainly whether its words match the hash signed on chain; when the words
+  are missing it says so and still shows the changes, which come straight from the chain.
+
 ## 6. Motion & Interaction
 
 - **Sprites:** frame animation from the asset `anim/` folders at 8 fps (idle) and 10 fps (work), `steps()` timing,

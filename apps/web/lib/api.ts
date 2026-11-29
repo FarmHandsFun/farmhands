@@ -35,6 +35,7 @@ export interface Ready {
 export interface Activity { ts: string; kind: string; data: Record<string, string | number | boolean> }
 export interface ChronicleEntry { ts: string; kind: string; name: string | null; [k: string]: unknown }
 export interface Ranked { rank: number; name: string; points: string }
+export interface Decree { id: string; ts: string; kind: string; param: number; oldValue: number; newValue: number; applied: boolean; reasonHash: string }
 export interface Leaderboard { type: string; chapter: number; entries: Ranked[] }
 export interface Trade { price: string; qty: number; ts: string; buyer: string; seller: string; side: "buy" | "sell" }
 export interface Book { item: number; key?: string; energyMilli?: string; bids: { price: string; qty: number }[]; asks: { price: string; qty: number }[]; trades: Trade[] }
@@ -64,6 +65,7 @@ export const api = {
   farmhand: (name: string) => get<Farmhand>(`/api/farmhand/${encodeURIComponent(name)}`, 10),
   ready: (name: string) => get<Ready>(`/api/farmhand/${encodeURIComponent(name)}/ready`, 10),
   activity: (name: string, limit = 30) => get<Activity[]>(`/api/farmhand/${encodeURIComponent(name)}/activity?limit=${limit}`, 15),
+  decrees: () => get<Decree[]>(`/api/decrees`, 30),
   chronicle: (limit = 30) => get<ChronicleEntry[]>(`/api/chronicle?limit=${limit}`, 15),
   leaderboard: (type: string, q = "") => get<Leaderboard>(`/api/leaderboard/${type}${q}`, 60),
   market: () => get<Market>(`/api/market`, 10),

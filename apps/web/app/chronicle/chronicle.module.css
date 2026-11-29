@@ -1,0 +1,257 @@
+.page {
+  padding-top: clamp(1.5rem, 4vw, 3rem);
+  padding-bottom: clamp(2rem, 6vw, 4rem);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+}
+
+/* a gazette masthead: the title between two rules */
+.masthead {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+  padding-bottom: 20px;
+  border-bottom: 4px double var(--bark);
+}
+
+.masthead h1 {
+  font-size: 48px;
+  line-height: 1.1;
+}
+
+.sub,
+.about {
+  margin: 0;
+  max-width: 66ch;
+  color: var(--ink-plum);
+  text-wrap: pretty;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 48px;
+  align-items: start;
+}
+
+.page h2 {
+  font-size: 32px;
+  line-height: 1.2;
+  margin-bottom: 16px;
+}
+
+.days {
+  display: grid;
+  gap: 28px;
+}
+
+.day h3 {
+  font-size: 14px;
+  letter-spacing: 0.05em;
+  color: var(--bark);
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--bark);
+}
+
+.day ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.day > ol > li {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  min-height: 52px;
+  padding: 4px 0;
+}
+
+.day > ol > li + li {
+  border-top: 1px dashed var(--paper-aged);
+}
+
+.day > ol > li > img {
+  justify-self: center;
+  image-rendering: pixelated;
+}
+
+.line {
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+.day > ol > li {
+  align-items: start;
+}
+
+.day > ol > li > img,
+.day > ol > li > time,
+.stack {
+  align-self: center;
+}
+
+/* a folded run of wake-ups: the professions in the run, side by side, overlapping */
+.stack {
+  display: flex;
+  justify-content: center;
+}
+
+.stack img + img {
+  margin-inline-start: -32px;
+}
+
+.day > ol > li:has(.names) {
+  grid-template-columns: 80px minmax(0, 1fr) auto;
+}
+
+.day > ol > li:has(.names[open]) > time,
+.day > ol > li:has(.names[open]) > .stack {
+  align-self: start;
+}
+
+.names {
+  margin-top: 4px;
+}
+
+.names summary {
+  cursor: pointer;
+  color: var(--teal);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  min-height: 32px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.names ul {
+  list-style: none;
+  margin: 8px 0 4px;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+}
+
+.day time {
+  font-size: 14px;
+}
+
+/* the decrees sit on the Mayor's paper, pinned beside the day's news */
+.decrees {
+  position: sticky;
+  top: 96px;
+  /* on a short laptop screen the pinned paper scrolls on its own */
+  max-height: calc(100dvh - 112px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: grid;
+  gap: 16px;
+  padding: 24px;
+  background: var(--paper);
+  border: 4px solid var(--oak);
+  box-shadow: 6px 6px 0 rgba(92, 63, 44, 0.25);
+}
+
+.decreeList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 16px;
+}
+
+.decree {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+  background: var(--parchment);
+  border: 2px solid var(--paper-aged);
+}
+
+.decreeHead {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.summary {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.changes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.changes li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 12px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--paper-aged);
+}
+
+.what {
+  font-weight: 600;
+}
+
+.changes .num {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.reason {
+  grid-column: 1 / -1;
+  color: var(--ink-plum);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.proof {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink-faded);
+}
+
+.proof code {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 899px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+  }
+  .decrees {
+    position: static;
+    max-height: none;
+  }
+}
+
+@media (max-width: 639px) {
+  .masthead h1 {
+    font-size: 32px;
+  }
+  .decrees {
+    padding: 16px;
+  }
+  .day > ol > li:has(.names) {
+    grid-template-columns: 56px minmax(0, 1fr) auto;
+  }
+  .stack img + img {
+    margin-inline-start: -38px;
+  }
+}
