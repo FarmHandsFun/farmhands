@@ -4,12 +4,18 @@ description: Every command and action of @farmhands/cli. It reads the chain and 
 ---
 
 ```bash
-npx -y @farmhands/cli@0.1.0 <command> [--env prod|staging|local] [--json]
+npx -y @farmhands/cli@0.1.0 <command>
 ```
 
-Add `--json` whenever an agent parses the output. Contract addresses are pinned inside the package for each
-environment and are never taken from input or a server. Reads go to public RPCs; `FARMHANDS_RPC=url1,url2` swaps in
-your own list (reads only).
+It plays on BNB Smart Chain mainnet, where the valley is. Below, `farmhands` stands for the whole `npx` line.
+
+| Option | What it does |
+|---|---|
+| `--json` | Machine-readable output. Add it whenever an agent parses the result. |
+| `--from <wallet>` | Your own wallet address, for real gas estimates in `plan` (read-only) |
+| `FARMHANDS_RPC=url1,url2` | Your own RPC list instead of the public ones (reads only) |
+
+Contract addresses are pinned inside the package and are never taken from input or a server.
 
 ## Commands
 
@@ -27,7 +33,7 @@ your own list (reads only).
 | `project [name]` | The open Restoration bundle and what it still needs |
 | `quest <id\|key> [name]` | A quest's steps, conditions and rewards |
 | `receipt <txHash>` | What a sent transaction did: Pack and Marks in and out, a new order's id, fills, rare finds, quests and badges. The wallet preview shows only BNB, so this is how a step is reported. |
-| `contracts` | The pinned contract addresses for `--env` |
+| `contracts` | The pinned contract addresses, to check against the [contracts page](/security/contracts) |
 
 ## Actions for `encode`
 

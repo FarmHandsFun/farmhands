@@ -53,6 +53,9 @@ node scripts/e2e-check.mjs
 # the CLI reads the chain only: the indexer goes down first, then whole sessions run through it
 echo "cli sessions (indexer stopped)"
 kill "$PONDER_PID"; wait "$PONDER_PID" 2>/dev/null || true
+# npx leaves ponder's own server running under it: free the port, or the Mayor content server below can't bind it
+lsof -ti tcp:42069 | xargs kill 2>/dev/null || true
+while lsof -ti tcp:42069 >/dev/null 2>&1; do sleep 0.2; done
 bump 86400
 node scripts/e2e-cli.mjs
 
