@@ -26,6 +26,7 @@ your own list (reads only).
 | `upgrades <name>` | Next work slot and Pack upgrades against what the farmhand has; storage and decor plots |
 | `project [name]` | The open Restoration bundle and what it still needs |
 | `quest <id\|key> [name]` | A quest's steps, conditions and rewards |
+| `receipt <txHash>` | What a sent transaction did: Pack and Marks in and out, a new order's id, fills, rare finds, quests and badges. The wallet preview shows only BNB, so this is how a step is reported. |
 | `contracts` | The pinned contract addresses for `--env` |
 
 ## Actions for `encode`
@@ -71,6 +72,7 @@ The CLI's output goes to the agent wallet, never anywhere else:
 farmhands decode <to> <data> --value <wei>
 baw contract-call preview --binanceChainId 56 --from <address> --to <to> --value <wei> --inputData <data> --json
 baw contract-call execute --requestId <requestId> --json
+farmhands receipt <txHash>
 ```
 
 Decode first, preview second, and execute only when the preview matches the plan the Keeper approved. The full flow

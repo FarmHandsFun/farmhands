@@ -10,6 +10,7 @@ import { howToMake, item, itemName, PROFESSIONS, recipeName } from "./catalog.ts
 import { project, quest, shop, upgrades } from "./info.ts";
 import { plan, renderPlan } from "./plan.ts";
 import { readState } from "./state.ts";
+import { receipt, renderReceipt } from "./receipt.ts";
 
 const USAGE = `farmhands <command> [--env prod|staging|local] [--json]
 
@@ -27,6 +28,8 @@ const USAGE = `farmhands <command> [--env prod|staging|local] [--json]
   upgrades <name>                  next work slot and Pack upgrades against what the farmhand has; storage, decor
   project [name]                   the open Restoration Project bundle and what it still needs
   quest <id|key> [name]            a quest's conditions, rewards and steps
+  receipt <txHash>                 what a sent transaction did: Pack and Marks in and out, orders placed (their ids),
+                                   fills, rare finds, quests, badges
   contracts                        the pinned Farmhands contract addresses for --env
 
 actions:
@@ -66,6 +69,12 @@ async function main() {
       const tx = await encode(env, action, rest, { value: o.value, postOnly: o["post-only"] });
       const d = decode(env, tx.to, tx.data, tx.value);
       return out({ ...tx, text: d.text }, `${d.text}\nto     ${tx.to}\nvalue  ${tx.value}\ndata   ${tx.data}`);
+    }
+    case "receipt": {
+      const [hash] = args;
+      if (!hash) throw new Error("usage: farmhands receipt <txHash>");
+      const x = await receipt(env, hash as Hex);
+      return out(x, renderReceipt(x));
     }
     case "decode": {
       const [to, data] = args;

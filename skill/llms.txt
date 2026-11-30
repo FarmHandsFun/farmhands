@@ -28,6 +28,7 @@
 - `farmhands project [name]`: the open Restoration Project bundle and what it still needs
 - `farmhands quest <id|key> [name]`: a quest's conditions, rewards and steps
 - `farmhands item <id|name>`: an item and how it is made (item 1 is Marks, counted in thousandths)
+- `farmhands receipt <txHash>`: what a sent transaction did: Pack and Marks in and out, order ids, fills, rare finds, quests
 - `farmhands contracts`: the pinned contract addresses
 
 ## Public API (read-only, https://api.farmhands.fun)

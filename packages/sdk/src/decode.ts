@@ -59,7 +59,8 @@ export function decode(env: Env, to: string, data: Hex, value: bigint | string =
     settle: () => `Settle rare-drop rolls of character ${a[0]}`,
     cancel: () => `Cancel market order ${a[0]}`,
     withdraw: () => "Withdraw this wallet's claimable market proceeds",
-    placeLimit: () => `${a[1] ? "Bid for" : "Ask for"} ${a[3]} × ${itemName(a[0])} at ${bnb(a[2])} each${a[4] ? " (post-only)" : ""}`,
+    // the listing fee is charged when any of the order rests on the book, and stays spent if it is cancelled later
+    placeLimit: () => `${a[1] ? "Bid for" : "Ask for"} ${a[3]} × ${itemName(a[0])} at ${bnb(a[2])} each${a[4] ? " (post-only)" : ""}; if it rests on the book it costs the listing fee in Marks, kept on cancel`,
     marketBuy: () => `Buy up to ${a[1]} × ${itemName(a[0])} at most ${bnb(a[2])} each`,
     marketSell: () => `Sell up to ${a[1]} × ${itemName(a[0])} at least ${bnb(a[2])} each`,
   };

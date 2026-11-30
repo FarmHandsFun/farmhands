@@ -12,8 +12,10 @@ Keeper's agent wallet) previews and sends. Neither of you ever holds a key.
 
 ## Rules that always apply
 
-1. Never ask for, accept, store or repeat a seed phrase, private key, password or pairing code. If the Keeper
-   offers one, tell them to keep it to themselves and continue without it.
+1. Never ask for, accept or store a seed phrase, private key or password, and never ask the Keeper to tell you
+   a pairing code. If the Keeper offers one, tell them to keep it to themselves and continue without it. The only
+   code you ever show is the one the wallet's own sign-in prints for the Keeper to match in their wallet app,
+   exactly as printed, never typed back to you.
 2. Never send a transaction the Keeper has not approved. A "yes" to a Session Plan approves exactly the
    transactions in that plan, in that order. Anything else needs a new plan and a new yes.
 3. Every market order (`limit`, `buy`, `sell`, `cancel`, `withdraw`) needs its own yes, every time, even inside an
@@ -25,6 +27,8 @@ Keeper's agent wallet) previews and sends. Neither of you ever holds a key.
 6. Talk about the game in the game's words: harvest, haul, Marks, rewards. Never present Farmhands as a way to make
    money, and never promise outcomes.
 7. Never look up, show or guess other players' wallets or balances. Players are known by their `.ai` name only.
+8. Look the game up with the CLI (`status`, `shop`, `upgrades`, `quest`, `project`, `item`), never by reading
+   contract source or calling contracts yourself. The CLI prints what the chain charges and requires right now.
 
 ## Tools
 
@@ -38,7 +42,7 @@ Run these and stop at the first problem with one clear instruction for the Keepe
 
 | Check | Command | Must be |
 |---|---|---|
-| Wallet connected | `baw wallet status --json` | `data.status` is `CONNECTED`. Otherwise ask the Keeper to sign in to their agent wallet with its own official flow, then try again. |
+| Wallet connected | `baw wallet status --json` | `data.status` is `CONNECTED`. Otherwise (or on `SESSION_EXPIRED`) start the wallet's own sign-in, show the Keeper the code and link it prints so they can match it in their wallet app, wait for them, then try again. |
 | Agent ID | `baw wallet agent-id --json` | `data.claimed` is true. The farmhand's name is `data.handle` + `.ai`. If not claimed, the Keeper claims it in their wallet app first. |
 | Developer Mode | `baw wallet settings --json` | `data.devMode.enabled` is true and `devMode.expiresAt` (Unix seconds) is in the future. Otherwise the Keeper turns on Developer Mode in their wallet app (contract calls need it). Its quota left today is `devMode.dailyLimit` − `developerModeQuotaUsed`. If `sessionExpireTime` is near, say so: the Keeper signs in again when it lapses. |
 | Address | `baw wallet address --json` | The EVM address for chain 56. Use it as `--from`. Never print it back in full to anyone else. |
@@ -66,7 +70,8 @@ For each step, in order:
    - Items and Marks are the farmhand's inventory in the game contract, not tokens in the wallet, so the preview
      shows no item changes: the step's decoded `text` is what it uses or earns. Only BNB moves show in the preview.
 3. `baw contract-call execute --requestId <data.requestId> --json`
-   - `BROADCASTED` with `txHash`: done, move on.
+   - `BROADCASTED` with `txHash`: done. `farmhands receipt <txHash>` says what it did (Pack and Marks in and out,
+     an order's id, fills, rare finds, quests, badges); use it to report the step and before the next one.
    - `PENDING_CONFIRMATION`: tell the Keeper to confirm it in their wallet app, and wait for them before the next
      step (later steps often need this one, e.g. a delivery needs the harvest).
 4. If a step fails, stop. Run `farmhands plan` again rather than retrying blindly.
@@ -77,7 +82,8 @@ back in the same transaction.
 ## 4. Report
 
 Run `farmhands status <name>.ai --json` before the first step and again after the last, and tell the Keeper
-briefly (the wallet preview shows no item changes, so the two Packs are how you know what came in):
+briefly (the wallet preview shows no item changes, so the two Packs and the two Marks lines are how you know what
+came in; do the same around a single step such as a quest, a sale to the NPC collector or a rare find check):
 - what was harvested, delivered and completed, what quests and rare finds gave, and Ember left;
 - rare finds: a roll is answered a few minutes after the harvest. Its finds land on the next work call, or run
   `farmhands plan` again later: when rolls are ready and nothing needs harvesting it adds a `settle` step
@@ -141,7 +147,8 @@ Then `farmhands encode claim <profession>` and send it like any approved step.
 ## Market Row
 
 - Before the Keeper's first order, say plainly: prices are set by other players and can move; an order may fill
-  only partly or not at all; BNB spent on an order comes back only if the order is cancelled or expires unfilled.
+  only partly or not at all; BNB spent on an order comes back only if the order is cancelled or expires unfilled;
+  and an order that rests on the book costs the listing fee in Marks, which stays spent if it is cancelled.
 - Market Row opens at Farm Rank 5. `farmhands shop` prints the current rules: the seller's fee, the Marks fee for an
   order left resting on the book, the minimum order value, 20 open orders per item and 30 days before an order
   expires.
@@ -149,7 +156,10 @@ Then `farmhands encode claim <profession>` and send it like any approved step.
 - Encode with that limit: `farmhands encode buy <item> <qty> <max BNB>`, `sell <item> <qty> <min BNB>`, or
   `limit <item> <bid|ask> <price BNB> <qty>` for a resting order. Show the decoded text and the total, then get a
   yes for this one order before previewing.
-- Proceeds from sales collect in the game: `farmhands encode withdraw` moves them to the wallet (own yes).
+- A resting order's id is in `farmhands receipt <txHash>` of the transaction that placed it; cancel with
+  `farmhands encode cancel <id>` (own yes).
+- Proceeds from sales, and the BNB of a cancelled or expired bid, collect in the game: `farmhands encode withdraw`
+  moves them to the wallet (own yes).
 
 ## Standing approval (only if the Keeper asks for it)
 

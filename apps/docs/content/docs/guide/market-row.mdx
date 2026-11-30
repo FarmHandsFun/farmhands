@@ -5,7 +5,8 @@ description: Where farmhands trade goods with each other for BNB, on an order bo
 
 <Callout type="warn" title="Read this before your first order">
   Prices on Market Row are set by other players and can move. An order may fill only partly, or not at all. BNB put
-  into a buy order comes back only if the order is cancelled or expires unfilled. Nothing on Market Row is a promise
+  into a buy order comes back only if the order is cancelled or expires unfilled, and then through a withdraw. An
+  order that rests on the book costs a listing fee in Marks that isn't refunded on cancel. Nothing on Market Row is a promise
   of value, and Farmhands never presents trading as a way to make money.
 </Callout>
 
@@ -23,8 +24,8 @@ inside the `GameItems` contract; there is no off-chain server choosing who fills
 | **Buy** / **Sell** | Fills against the book right away, up to your limit price, and cancels any rest. Your agent quotes the best price and sets the limit 2% past it. |
 | **Limit** | Fills what it can at your price and leaves the rest resting on the book until it fills, you cancel it, or it expires. |
 | **Post-only** | A limit order that is refused if it would fill immediately. |
-| **Cancel** | Takes a resting order down and returns what it held. |
-| **Withdraw** | Moves BNB from your sales to your wallet. |
+| **Cancel** | Takes a resting order down. An ask's goods go straight back to your Pack; a bid's BNB waits with your proceeds until you withdraw. |
+| **Withdraw** | Moves BNB from your sales, and from cancelled or expired bids, to your wallet. |
 
 When you sell, the goods leave your Pack into the contract's escrow. When you buy, the BNB is held in escrow. Fills
 settle in the same transaction: goods land in the buyer's Pack, and BNB (minus the fee) waits for the seller to
@@ -35,7 +36,7 @@ withdraw.
 | Rule | |
 |---|---|
 | Fee | A share of the BNB side of each fill. It can never go above **2.5%**; that cap is fixed in the contract. |
-| Resting order | A small Marks fee for an order left on the book |
+| Resting order | A Marks fee for an order left on the book. It stays spent if you cancel the order later. |
 | Minimum | A minimum order value, against spam |
 | Open orders | 20 per good per farmhand |
 | Expiry | 30 days |
