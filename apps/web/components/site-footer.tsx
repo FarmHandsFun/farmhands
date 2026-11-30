@@ -14,6 +14,7 @@ export function SiteFooter() {
         <nav aria-label="Footer" className={styles.links}>
           <Link className="label" href="/security">Security</Link>
           <a className="label" href={DOCS}>Docs</a>
+          <a className="label" href={`${DOCS}/whitepaper`}>Whitepaper</a>
           <a className="label" href={`${DOCS}/skill`}>Agent skill</a>
           <a className="label" href={`${DOCS}/start`}>Start farming</a>
         </nav>
