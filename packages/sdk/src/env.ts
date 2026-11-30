@@ -37,8 +37,11 @@ export function loadEnv(name: string): Env {
   if (!(name in BASE)) throw new Error(`unknown env "${name}" (prod, staging or local)`);
   const env = name as EnvName;
   let dep = deployments[env];
-  const local = join(import.meta.dirname, "../../contracts/deployments/local.json"); // monorepo dev only
-  if (env === "local" && existsSync(local)) dep = JSON.parse(readFileSync(local, "utf8"));
+  if (env === "local") {
+    // monorepo dev only; bundlers (the web, the docs) may leave import.meta.dirname undefined, so only local reads it
+    const local = join(import.meta.dirname ?? ".", "../../contracts/deployments/local.json");
+    if (existsSync(local)) dep = JSON.parse(readFileSync(local, "utf8"));
+  }
   if (!dep) throw new Error(`Farmhands is not deployed on ${env} yet`);
   const addresses = Object.fromEntries(CONTRACTS.map((c) => [c, dep[c] as Address])) as Record<ContractName, Address>;
   return {
