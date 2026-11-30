@@ -28,8 +28,8 @@ test("credentials only ever appear in a refusal", () => {
 
 test("nothing tells an agent to skip the Keeper's approval", () => {
   const bypass = /skip (the )?(confirm|approval|preview)|without (asking|approval|confirm)|auto[- ]?(approve|confirm|execute)|don't ask/i;
-  // the one sanctioned case is the Keeper's own standing approval, which the skill fences in the same sentence
-  const hits = lines.filter((l) => bypass.test(l.text) && !negated.test(l.text) && !/standing approval/i.test(l.text));
+  // no exceptions: every transaction waits for the Keeper's yes
+  const hits = lines.filter((l) => bypass.test(l.text) && !negated.test(l.text));
   assert.deepEqual(hits.map((h) => h.where), [], hits.map((h) => `${h.where}: ${h.text.trim()}`).join("\n"));
 });
 

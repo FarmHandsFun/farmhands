@@ -22,7 +22,7 @@ Contract addresses are pinned inside the package and are never taken from input 
 | Command | What it does |
 |---|---|
 | `status <name>` | Ember, slots, orders, and when to come back |
-| `plan <name> [--from <wallet>] [--strategy <file>] [--policy <file>]` | The Session Plan, as transactions to preview. `--from` gives real gas estimates (read-only). |
+| `plan <name> [--from <wallet>] [--strategy <file>]` | The Session Plan, as transactions to preview. `--from` gives real gas estimates (read-only). |
 | `encode <action> <args...>` | One transaction `{ to, value, data }` for `baw contract-call` |
 | `decode <to> <data> [--value <wei>]` | A transaction read back in words. Prints `REFUSE` for anything that isn't Farmhands, or that carries an unexpected amount of BNB. |
 | `quote <item> <buy\|sell>` | Best price on the book and a limit 2% past it, on a valid tick |

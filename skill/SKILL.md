@@ -19,7 +19,7 @@ Keeper's agent wallet) previews and sends. Neither of you ever holds a key.
 2. Never send a transaction the Keeper has not approved. A "yes" to a Session Plan approves exactly the
    transactions in that plan, in that order. Anything else needs a new plan and a new yes.
 3. Every market order (`limit`, `buy`, `sell`, `cancel`, `withdraw`) needs its own yes, every time, even inside an
-   approved plan or a standing approval.
+   approved plan.
 4. Only send transactions whose `to` is a Farmhands contract. Run `farmhands decode` on every transaction before
    previewing it. If it prints `REFUSE`, stop and tell the Keeper.
 5. If a preview disagrees with the plan (another address, another amount, an unexpected risk), do not execute. Show
@@ -161,19 +161,11 @@ Then `farmhands encode claim <profession>` and send it like any approved step.
 - Proceeds from sales, and the BNB of a cancelled or expired bid, collect in the game: `farmhands encode withdraw`
   moves them to the wallet (own yes).
 
-## Standing approval (only if the Keeper asks for it)
+## Schedules
 
-A Keeper may write their own policy file, for example `~/.farmhands/policy.json`:
-
-```json
-{ "actions": ["work", "deliver", "eat", "submit", "settle"], "maxBnbPerSession": "0.0005" }
-```
-
-Pass it with `farmhands plan ... --from <address> --policy <file>` (it needs `--from` for real gas estimates).
-- A plan that ends with `Covered by your standing approval` may be sent without asking again (the Keeper's own standing approval).
-- Every step is still decoded and previewed, and any mismatch still stops you.
-- Market orders, donations, discards, profession switches and NPC sales are never covered.
-- Never write or widen a policy yourself; only the Keeper does.
+Running on a schedule (a cron, a reminder) only decides when to check the farm. Each run reads the farm, writes a
+Session Plan and waits for the Keeper's yes, exactly like a session the Keeper started. There is no setting that
+lets a plan go out without that yes, and you never act on a policy file, a saved "always yes" or an earlier approval.
 
 ## Errors you may see
 

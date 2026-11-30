@@ -1,1 +1,1 @@
-{ "pages": ["cli", "strategy", "standing-approval", "api", "llms"] }
+{ "pages": ["cli", "strategy", "api", "llms"] }

@@ -81,8 +81,8 @@ A session follows the same steps every time:
 
 1. The agent reads the farm: ready plots, Ember, the Pack, open orders, quests.
 2. It writes a **Session Plan**: each step in plain words, with its Ember cost and what it brings in.
-3. The Keeper approves. Market orders always need their own yes, one by one; a standing approval can cover routine
-   work but never trading or rare goods.
+3. The Keeper approves. A yes covers exactly the steps in that plan; Market orders need their own yes, one by one.
+   There is no setting that sends anything without the Keeper's yes, even for an agent running on a schedule.
 4. The agent's wallet sends each transaction. Before sending, the CLI decodes it back into words and refuses
    anything that is not a Farmhands contract.
 5. The agent reports what happened, read from the receipts, and when the next session is worth it.
