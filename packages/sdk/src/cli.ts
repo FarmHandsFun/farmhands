@@ -15,10 +15,9 @@ import { receipt, renderReceipt } from "./receipt.ts";
 const USAGE = `farmhands <command> [--json]          (BNB Smart Chain mainnet; --env staging|local is for development)
 
   status <name>                    Ember, slots, orders and when to come back
-  plan <name> [--from <wallet>] [--strategy <file>] [--policy <file>]
+  plan <name> [--from <wallet>] [--strategy <file>]
                                    Session Plan: what to do now, as transactions to preview. --from is your wallet
-                                   (gas estimates, read-only); --strategy your preferences; --policy your standing
-                                   approval
+                                   (gas estimates, read-only); --strategy your preferences
   encode <action> <args...>        one transaction { to, value, data } for baw contract-call
   decode <to> <data> [--value <wei>]  read a transaction back in words; refuses anything that isn't Farmhands
   hint <item> <bid|ask> <price BNB>   neighbouring price levels for a limit order
@@ -43,7 +42,6 @@ async function main() {
       json: { type: "boolean", default: false },
       value: { type: "string" },
       "post-only": { type: "boolean", default: false },
-      policy: { type: "string" },
       from: { type: "string" },
       strategy: { type: "string" },
       help: { type: "boolean", short: "h" },
@@ -124,8 +122,8 @@ async function main() {
     }
     case "plan": {
       const name = args[0];
-      if (!name) throw new Error("usage: farmhands plan <name> [--from <wallet>] [--strategy <file>] [--policy <file>]");
-      const p = await plan(env, name, { policy: o.policy, strategy: o.strategy, from: o.from as `0x${string}` | undefined });
+      if (!name) throw new Error("usage: farmhands plan <name> [--from <wallet>] [--strategy <file>]");
+      const p = await plan(env, name, { strategy: o.strategy, from: o.from as `0x${string}` | undefined });
       return out(p, renderPlan(p));
     }
     default:

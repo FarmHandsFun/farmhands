@@ -1,7 +1,7 @@
 ---
 name: farmhands
 description: Play Farmhands, a cozy on-chain farming valley, for your Keeper. Plans each session (harvest, replant, Notice Board orders, quests, rare finds), shows every transaction for approval, and sends it through the Keeper's own agent wallet with `baw contract-call`. Use when the Keeper asks to farm, check their farmhand, plan a session, trade on Market Row or donate to a Restoration Project.
-version: 0.1.1
+version: 0.1.2
 ---
 
 # Farmhands
@@ -32,7 +32,7 @@ Keeper's agent wallet) previews and sends. Neither of you ever holds a key.
 
 ## Tools
 
-- `npx -y @farmhands/cli@0.1.1 <command>` (call it `farmhands` below). Add `--json` when you parse the output.
+- `npx -y @farmhands/cli@0.1.2 <command>` (call it `farmhands` below). Add `--json` when you parse the output.
   It reads the game straight from the chain over public RPCs (no Farmhands server needed) and never signs.
 - `baw` (the agent wallet CLI). Always pass `--json`.
 

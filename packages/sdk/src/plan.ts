@@ -17,12 +17,6 @@ export interface Strategy {
   stash?: boolean; // store spare goods when the harvest would overload the Pack (default true)
 }
 
-/** A standing approval the Keeper wrote themselves (SK-5). Market orders are never covered, whatever it says. */
-export interface Policy {
-  actions: string[]; // e.g. ["work", "deliver", "eat", "submit", "settle"]
-  maxBnbPerSession: string;
-}
-const NEVER_AUTO = new Set(["limit", "buy", "sell", "cancel", "withdraw", "donate", "deliver-any", "switch-profession", "discard", "npc-sell"]);
 
 export interface Draft {
   action: string;
@@ -43,7 +37,6 @@ export interface Plan {
   costWei: string; // gas + VRF fee
   notes: string[];
   nextSessionAt: number;
-  autoApprovable: boolean; // the Keeper's own standing-approval policy covers every step
 }
 
 const byId = new Map<number, (typeof items)[number]>(items.map((i) => [i.id, i]));
@@ -272,7 +265,7 @@ const GAS: Record<string, bigint> = { eat: 90_000n, deliver: 250_000n, craft: 25
 const workGas = (ops: number, rolls: number) => 150_000n + 80_000n * BigInt(ops) + 550_000n * BigInt(rolls);
 
 /** The Session Plan: chain state -> steps -> transactions, each read back in words, with a gas estimate. */
-export async function plan(env: Env, name: string, opts: { policy?: string; strategy?: string; from?: Address } = {}): Promise<Plan> {
+export async function plan(env: Env, name: string, opts: { strategy?: string; from?: Address } = {}): Promise<Plan> {
   const s = await readState(env, name);
   if (opts.from && opts.from.toLowerCase() !== s.owner.toLowerCase()) throw new Error(`--from is not the wallet that owns ${s.name}`);
   const strategy: Strategy = opts.strategy ? JSON.parse(readFileSync(opts.strategy, "utf8")) : {};
@@ -290,12 +283,6 @@ export async function plan(env: Env, name: string, opts: { policy?: string; stra
     steps.push({ ...tx, ...x, text: decode(env, tx.to, tx.data, tx.value).text, gas: gas.toString() });
   }
   const cost = steps.reduce((v, x) => v + BigInt(x.gas) * BigInt(s.costs.gasPriceWei) + BigInt(x.value ?? "0"), 0n);
-  const policy: Policy | undefined = opts.policy ? JSON.parse(readFileSync(opts.policy, "utf8")) : undefined;
-  // a standing approval needs real estimates (--from), and never covers the market or giving things away
-  const auto = !!policy && !!opts.from && steps.length > 0
-    && steps.every((x) => !NEVER_AUTO.has(x.action) && policy.actions.includes(x.action))
-    && cost <= BigInt(Math.round(Number(policy.maxBnbPerSession) * 1e18));
-  if (policy && !opts.from) d.notes.push("A standing approval needs --from (real gas estimates): asking as usual.");
   const prof = s.profession;
   const tool = s.tools[prof - 1]!;
   return {
@@ -310,7 +297,6 @@ export async function plan(env: Env, name: string, opts: { policy?: string; stra
     costWei: cost.toString(),
     notes: d.notes,
     nextSessionAt: d.nextSessionAt,
-    autoApprovable: auto,
   };
 }
 
@@ -327,7 +313,7 @@ export function renderPlan(p: Plan): string {
     `Ember after: ${p.emberAfter.toFixed(0)}/100   Cost: ~${bnb(p.costWei)} (${p.steps.some((x) => x.value !== "0") ? "gas + rare-drop roll, excess refunded" : "gas"})`,
     ...p.notes.map((n) => `Note: ${n}`),
     `Next session: ~${next} UTC`,
-    p.autoApprovable ? "Covered by your standing approval." : "Proceed? (yes / change)",
+    "Proceed? (yes / change)", // every plan waits for the Keeper's yes
   );
   return lines.join("\n");
 }

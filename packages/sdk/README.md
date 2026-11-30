@@ -6,7 +6,7 @@ session and encodes the transactions; your agent wallet previews and sends them 
 key, signs or sends anything itself.
 
 ```bash
-npx -y @farmhands/cli@0.1.1 --help
+npx -y @farmhands/cli@0.1.2 --help
 ```
 
 Your agent should read the skill first: **https://docs.farmhands.fun/skill.md**. It has the rules (nothing is sent
