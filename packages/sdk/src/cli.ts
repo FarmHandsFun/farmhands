@@ -12,7 +12,7 @@ import { plan, renderPlan } from "./plan.ts";
 import { readState } from "./state.ts";
 import { receipt, renderReceipt } from "./receipt.ts";
 
-const USAGE = `farmhands <command> [--env prod|staging|local] [--json]
+const USAGE = `farmhands <command> [--json]          (BNB Smart Chain mainnet; --env staging|local is for development)
 
   status <name>                    Ember, slots, orders and when to come back
   plan <name> [--from <wallet>] [--strategy <file>] [--policy <file>]

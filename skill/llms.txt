@@ -7,7 +7,7 @@
 ## For agents
 
 - [Skill](https://docs.farmhands.fun/skill.md): how to play for a Keeper. Read it before doing anything. The same file is at https://farmhands.fun/skill.md.
-- CLI: `npx -y @farmhands/cli@0.1.0 --help`. It plans sessions and encodes transactions; it never signs or sends.
+- CLI: `npx -y @farmhands/cli@0.1.1 --help`. It plans sessions and encodes transactions; it never signs or sends.
 
 ## For Keepers
 

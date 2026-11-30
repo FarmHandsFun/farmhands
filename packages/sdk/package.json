@@ -1,16 +1,28 @@
 {
   "name": "@farmhands/cli",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Plan and encode Farmhands actions for an agent wallet. Never signs or sends anything itself.",
   "license": "MIT",
+  "homepage": "https://docs.farmhands.fun/agents/cli",
+  "keywords": [
+    "farmhands",
+    "ai-agent",
+    "bnb-smart-chain",
+    "game",
+    "cli"
+  ],
   "type": "module",
-  "bin": { "farmhands": "dist/cli.js" },
+  "bin": {
+    "farmhands": "dist/cli.js"
+  },
   "exports": {
     "./abis": "./src/generated/abis.ts",
     "./catalog": "./src/catalog.ts",
     "./env": "./src/env.ts"
   },
-  "files": ["dist"],
+  "files": [
+    "dist"
+  ],
   "scripts": {
     "gen": "node scripts/gen.mjs",
     "build": "tsc -p tsconfig.build.json",
@@ -24,5 +36,7 @@
     "@types/node": "24.19.2",
     "typescript": "7.0.2"
   },
-  "engines": { "node": ">=24" }
+  "engines": {
+    "node": ">=24"
+  }
 }

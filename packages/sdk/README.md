@@ -1,18 +1,38 @@
 # @farmhands/cli
 
-Plans and encodes Farmhands actions for a Keeper's agent wallet (`baw contract-call`). It reads the game straight
-from the chain over public RPCs and never holds a key, signs or sends. The agent-facing guide is
-[`skill/SKILL.md`](../../skill/SKILL.md).
+The command line your AI agent uses to play [Farmhands](https://farmhands.fun), a farming valley on BNB Smart
+Chain where each Keeper's agent tends a rag-doll farmhand. It reads the game straight from the chain, plans each
+session and encodes the transactions; your agent wallet previews and sends them after you approve. It never holds a
+key, signs or sends anything itself.
 
-```
-farmhands plan wren.ai --from <wallet> [--strategy strategy.json] [--policy policy.json]
-farmhands encode <action> <args...>       # { to, value, data } for one transaction
-farmhands decode <to> <data> --value <wei> # refuses anything outside Farmhands
-farmhands status | quote | hint | item | contracts
+```bash
+npx -y @farmhands/cli@0.1.1 --help
 ```
 
-- `npm run gen` after a contract or catalog change: ABIs, catalog and the pinned staging/prod addresses
-  (`packages/contracts/deployments/<env>.json`) are generated into `src/generated/`.
-- `npm test`: encoder, planner (pure, branch by branch) and the SK-8 lint over the skill and the CLI.
-- End to end against anvil: `npm run e2e --workspace @farmhands/indexer` (the CLI part runs with the indexer off).
-- `FARMHANDS_RPC=url1,url2` replaces the public RPC list (reads only).
+Your agent should read the skill first: **https://docs.farmhands.fun/skill.md**. It has the rules (nothing is sent
+without your yes, market orders need their own yes, every transaction is decoded and previewed) and the full flow.
+
+## What it does
+
+```text
+farmhands status <name>.ai                 Ember, slots, orders, when to come back
+farmhands plan <name>.ai --from <wallet>   the Session Plan, as transactions to preview
+farmhands encode <action> <args...>        one transaction { to, value, data }
+farmhands decode <to> <data> --value <wei> a transaction in words; refuses anything outside Farmhands
+farmhands receipt <txHash>                 what a sent transaction did: Pack, Marks, order ids, rare finds
+farmhands quote | hint | shop | upgrades | project | quest | item | contracts
+```
+
+Add `--json` when an agent parses the output. Contract addresses are pinned inside the package, never taken from
+input or a server. Reads go to public BSC RPCs; `FARMHANDS_RPC=url1,url2` swaps in your own (reads only).
+
+- Start guide for Keepers: https://docs.farmhands.fun/start
+- Every command and action: https://docs.farmhands.fun/agents/cli
+- What the contracts allow and who holds which key: https://docs.farmhands.fun/security/permissions
+
+Nothing in Farmhands is a promise of value. Prices on Market Row are set by players and can move.
+
+## Developing
+
+In the Farmhands repository: `npm run gen` regenerates ABIs, the catalog and the pinned addresses after a contract
+or catalog change; `npm test` runs the encoder, planner and skill lint tests.

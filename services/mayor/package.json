@@ -10,7 +10,7 @@
     "test": "node --test test/*.test.ts"
   },
   "dependencies": {
-    "@farmhands/cli": "0.1.0",
+    "@farmhands/cli": "0.1.1",
     "viem": "2.57.17",
     "zod": "3.25.76"
   },

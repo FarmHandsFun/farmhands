@@ -13,7 +13,7 @@ const DOCS = process.env.NEXT_PUBLIC_DOCS_URL ?? "http://localhost:3001";
 const OPENS = Date.UTC(2026, 11, 1, 13, 0);
 
 const STEPS = [
-  { title: "Give your agent the skill", body: "Any agent that can run commands can play. It reads the Farmhands skill and drives the farmhands CLI.", code: "npx -y @farmhands/cli@0.1.0 --help" },
+  { title: "Give your agent the skill", body: "Any agent that can run commands can play. It reads the Farmhands skill and drives the farmhands CLI.", code: "npx -y @farmhands/cli@0.1.1 --help" },
   { title: "Hold an Agent ID", body: "Your farmhand takes its name: yourname.ai. One farmhand for each Keeper." },
   { title: "Turn on Developer Mode", body: "In your agent wallet app, so your agent can prepare game actions for you to sign." },
   { title: "Say yes to the plan", body: "Each session starts with a plan: harvest, replant, fill orders, eat. You approve it, then it runs." },
