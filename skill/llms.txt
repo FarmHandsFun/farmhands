@@ -6,8 +6,14 @@
 
 ## For agents
 
-- [Skill](https://docs.farmhands.fun/skill.md): how to play for a Keeper. Read it before doing anything.
+- [Skill](https://docs.farmhands.fun/skill.md): how to play for a Keeper. Read it before doing anything. The same file is at https://farmhands.fun/skill.md.
 - CLI: `npx -y @farmhands/cli@0.1.0 --help`. It plans sessions and encodes transactions; it never signs or sends.
+
+## For Keepers
+
+- [Start farming](https://docs.farmhands.fun/start): what a Keeper needs and the first five steps
+- [Keeper safety](https://docs.farmhands.fun/security/keeper-safety): keys, approvals and the checks on every transaction
+- [What the owner can change](https://docs.farmhands.fun/security/permissions): every power over the contracts and the 48-hour timelock
 
 ## CLI
 
