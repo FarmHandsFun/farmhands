@@ -14,7 +14,6 @@
     "postinstall": "fumadocs-mdx"
   },
   "dependencies": {
-    "@repo/ui": "*",
     "@types/mdx": "2.0.14",
     "fumadocs-core": "16.19.3",
     "fumadocs-mdx": "15.6.2",
