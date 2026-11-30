@@ -96,8 +96,16 @@ test("crafts what an order is missing, then delivers it; keeps what the Keeper r
 });
 
 test("submits only quests readySteps says would move", () => {
-  const quests = [{ id: 6, kind: "TUTORIAL", active: false, done: false, ready: 0 }, { id: 7, kind: "MAIN", active: true, done: false, ready: 2 }];
+  const quests = [{ id: 6, kind: "TUTORIAL", active: false, done: false, ready: 0, expired: false }, { id: 7, kind: "MAIN", active: true, done: false, ready: 2, expired: false }];
   assert.deepEqual(draft(farmer({ quests })).steps.filter((s) => s.action === "submit").map((s) => s.args), [["7"]]);
+});
+
+test("an errand past its time limit is dropped, never submitted, and its place counts for a new one", () => {
+  const quests = [{ id: 40, kind: "MAYOR", active: true, done: false, ready: 1, expired: true }];
+  const d = draft(farmer({ quests, logCount: 5, errandOffers: [41] }), { errands: "accept" });
+  assert.deepEqual(d.steps.filter((s) => s.action === "abandon").map((s) => s.args), [["40"]]);
+  assert.equal(step(d, "submit"), undefined, "submit would revert Expired");
+  assert.deepEqual(step(d, "accept")!.args, ["41"], "the dropped errand frees a place in the full log");
 });
 
 test("settles answered rolls only when no harvest does it already", () => {

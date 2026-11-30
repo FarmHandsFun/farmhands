@@ -12,7 +12,7 @@ description: Messages your agent may see from the contracts, the CLI or the wall
 | `RankTooLow`, `NoUpgrade`, `CannotGather`, `RecipeLocked`, `WrongStation` | Not unlocked yet for this farmhand | `upgrades`, `quest` or `status` shows what's missing |
 | `FloorCapReached`, `NotOffered` | Today's collector room, or this week's item from Pim, is used up | `shop <name>.ai` shows what's left |
 | `NotTrader`, `OrderTooSmall`, `BadPrice`, `TooManyOpenOrders` | A Market Row rule: Farm Rank, size, price tick or open orders | `shop` for the rules, `quote` for a valid price |
-| `Expired`, `LogFull` | The errand ran out of time, or the quest log is full | Take another errand another day, or finish a quest first |
+| `Expired`, `LogFull` | The errand ran out of time, or the quest log is full | An expired errand still holds its place: `abandon` it (plans do this). Or finish a quest first. |
 | `StorageFull` | No free storage slots | Use or sell stored goods, or place more Crates |
 | `EnforcedPause`, `Paused` | The valley is paused for maintenance or an emergency | Wait. Cancel and withdraw on Market Row still work. |
 | `REFUSE: …` from `decode` | The transaction isn't Farmhands, or carries an unexpected amount of BNB | Stop. Don't preview or send it. |

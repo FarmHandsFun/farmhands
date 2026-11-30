@@ -1,0 +1,98 @@
+{
+  "storage": [
+    {
+      "label": "router",
+      "slot": "0",
+      "offset": 0,
+      "type": "t_contract(RandomnessRouter)"
+    },
+    {
+      "label": "_scrolls",
+      "slot": "1",
+      "offset": 0,
+      "type": "t_array(t_uint16)dyn_storage"
+    },
+    {
+      "label": "_pending",
+      "slot": "2",
+      "offset": 0,
+      "type": "t_mapping(t_uint32,t_array(t_struct(Pending)_storage)4_storage)"
+    }
+  ],
+  "types": {
+    "t_array(t_struct(Pending)_storage)4_storage": {
+      "numberOfBytes": "384"
+    },
+    "t_array(t_uint16)dyn_storage": {
+      "numberOfBytes": "32"
+    },
+    "t_contract(RandomnessRouter)": {
+      "numberOfBytes": "20"
+    },
+    "t_mapping(t_uint32,t_array(t_struct(Pending)_storage)4_storage)": {
+      "numberOfBytes": "32"
+    },
+    "t_struct(Pending)_storage": {
+      "numberOfBytes": "96",
+      "members": [
+        {
+          "label": "requestId",
+          "slot": "0",
+          "offset": 0,
+          "type": "t_uint256"
+        },
+        {
+          "label": "router",
+          "slot": "1",
+          "offset": 0,
+          "type": "t_contract(RandomnessRouter)"
+        },
+        {
+          "label": "profession",
+          "slot": "1",
+          "offset": 20,
+          "type": "t_uint8"
+        },
+        {
+          "label": "collects",
+          "slot": "1",
+          "offset": 21,
+          "type": "t_uint8"
+        },
+        {
+          "label": "rareBps",
+          "slot": "1",
+          "offset": 22,
+          "type": "t_uint32"
+        },
+        {
+          "label": "scrollBps",
+          "slot": "1",
+          "offset": 26,
+          "type": "t_uint32"
+        },
+        {
+          "label": "requestedAt",
+          "slot": "2",
+          "offset": 0,
+          "type": "t_uint40"
+        }
+      ]
+    },
+    "t_uint16": {
+      "numberOfBytes": "2"
+    },
+    "t_uint256": {
+      "numberOfBytes": "32"
+    },
+    "t_uint32": {
+      "numberOfBytes": "4"
+    },
+    "t_uint40": {
+      "numberOfBytes": "5"
+    },
+    "t_uint8": {
+      "numberOfBytes": "1"
+    }
+  }
+}

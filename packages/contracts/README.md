@@ -25,6 +25,7 @@ forge build --sizes
 forge test               # unit, fuzz (10k runs; 20k in CI), stateful invariants
 FOUNDRY_DYNAMIC_TEST_LINKING=false halmos --contract GameItemsHalmos
 slither . --fail-high    # settings in slither.config.json
+node scripts/storage-layout.mjs check   # upgrades may only append state; `write` after a reviewed change
 ```
 
 ## Slither: triaged detectors

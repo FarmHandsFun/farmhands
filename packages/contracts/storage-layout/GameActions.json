@@ -1,0 +1,219 @@
+{
+  "storage": [
+    {
+      "label": "_chars",
+      "slot": "0",
+      "offset": 0,
+      "type": "t_mapping(t_uint32,t_struct(CharState)_storage)"
+    },
+    {
+      "label": "_slots",
+      "slot": "1",
+      "offset": 0,
+      "type": "t_mapping(t_uint32,t_array(t_struct(Slot)_storage)24_storage)"
+    },
+    {
+      "label": "_tools",
+      "slot": "2",
+      "offset": 0,
+      "type": "t_mapping(t_uint32,t_array(t_struct(Tool)_storage)3_storage)"
+    },
+    {
+      "label": "carryMilli",
+      "slot": "3",
+      "offset": 0,
+      "type": "t_mapping(t_uint32,t_mapping(t_uint16,t_uint32))"
+    },
+    {
+      "label": "effects",
+      "slot": "4",
+      "offset": 0,
+      "type": "t_uint256"
+    },
+    {
+      "label": "gatherBonus",
+      "slot": "5",
+      "offset": 0,
+      "type": "t_mapping(t_uint8,t_mapping(t_uint8,t_uint16))"
+    },
+    {
+      "label": "activeCount",
+      "slot": "6",
+      "offset": 0,
+      "type": "t_mapping(t_uint32,t_uint32)"
+    },
+    {
+      "label": "gatherCount",
+      "slot": "7",
+      "offset": 0,
+      "type": "t_mapping(t_uint32,t_mapping(t_uint16,t_uint32))"
+    },
+    {
+      "label": "mealsEaten",
+      "slot": "8",
+      "offset": 0,
+      "type": "t_mapping(t_uint32,t_mapping(t_uint16,t_uint32))"
+    }
+  ],
+  "types": {
+    "t_array(t_struct(Slot)_storage)24_storage": {
+      "numberOfBytes": "768"
+    },
+    "t_array(t_struct(Tool)_storage)3_storage": {
+      "numberOfBytes": "96"
+    },
+    "t_bool": {
+      "numberOfBytes": "1"
+    },
+    "t_mapping(t_uint16,t_uint32)": {
+      "numberOfBytes": "32"
+    },
+    "t_mapping(t_uint32,t_array(t_struct(Slot)_storage)24_storage)": {
+      "numberOfBytes": "32"
+    },
+    "t_mapping(t_uint32,t_array(t_struct(Tool)_storage)3_storage)": {
+      "numberOfBytes": "32"
+    },
+    "t_mapping(t_uint32,t_mapping(t_uint16,t_uint32))": {
+      "numberOfBytes": "32"
+    },
+    "t_mapping(t_uint32,t_struct(CharState)_storage)": {
+      "numberOfBytes": "32"
+    },
+    "t_mapping(t_uint32,t_uint32)": {
+      "numberOfBytes": "32"
+    },
+    "t_mapping(t_uint8,t_mapping(t_uint8,t_uint16))": {
+      "numberOfBytes": "32"
+    },
+    "t_mapping(t_uint8,t_uint16)": {
+      "numberOfBytes": "32"
+    },
+    "t_struct(CharState)_storage": {
+      "numberOfBytes": "32",
+      "members": [
+        {
+          "label": "ember",
+          "slot": "0",
+          "offset": 0,
+          "type": "t_uint32"
+        },
+        {
+          "label": "emberAt",
+          "slot": "0",
+          "offset": 4,
+          "type": "t_uint40"
+        },
+        {
+          "label": "foodDay",
+          "slot": "0",
+          "offset": 9,
+          "type": "t_uint32"
+        },
+        {
+          "label": "foodToday",
+          "slot": "0",
+          "offset": 13,
+          "type": "t_uint32"
+        },
+        {
+          "label": "hearthDay",
+          "slot": "0",
+          "offset": 17,
+          "type": "t_uint32"
+        },
+        {
+          "label": "workSlots",
+          "slot": "0",
+          "offset": 21,
+          "type": "t_uint8"
+        },
+        {
+          "label": "packTier",
+          "slot": "0",
+          "offset": 22,
+          "type": "t_uint8"
+        },
+        {
+          "label": "charm",
+          "slot": "0",
+          "offset": 23,
+          "type": "t_uint16"
+        },
+        {
+          "label": "activeDay",
+          "slot": "0",
+          "offset": 25,
+          "type": "t_uint32"
+        }
+      ]
+    },
+    "t_struct(Slot)_storage": {
+      "numberOfBytes": "32",
+      "members": [
+        {
+          "label": "item",
+          "slot": "0",
+          "offset": 0,
+          "type": "t_uint16"
+        },
+        {
+          "label": "readyAt",
+          "slot": "0",
+          "offset": 2,
+          "type": "t_uint40"
+        },
+        {
+          "label": "yieldMilli",
+          "slot": "0",
+          "offset": 7,
+          "type": "t_uint32"
+        },
+        {
+          "label": "used",
+          "slot": "0",
+          "offset": 11,
+          "type": "t_bool"
+        }
+      ]
+    },
+    "t_struct(Tool)_storage": {
+      "numberOfBytes": "32",
+      "members": [
+        {
+          "label": "item",
+          "slot": "0",
+          "offset": 0,
+          "type": "t_uint16"
+        },
+        {
+          "label": "durability",
+          "slot": "0",
+          "offset": 2,
+          "type": "t_uint16"
+        },
+        {
+          "label": "maxDurability",
+          "slot": "0",
+          "offset": 4,
+          "type": "t_uint16"
+        }
+      ]
+    },
+    "t_uint16": {
+      "numberOfBytes": "2"
+    },
+    "t_uint256": {
+      "numberOfBytes": "32"
+    },
+    "t_uint32": {
+      "numberOfBytes": "4"
+    },
+    "t_uint40": {
+      "numberOfBytes": "5"
+    },
+    "t_uint8": {
+      "numberOfBytes": "1"
+    }
+  }
+}

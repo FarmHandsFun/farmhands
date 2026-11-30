@@ -238,6 +238,12 @@ contract GameItems is AccessControl, ReentrancyGuard {
         uint256 spent;
         (filled, spent) = _match(item, isBid, price, qty);
         uint32 rest = qty - filled;
+        // a remainder left by the MAX_FILLS cap may still cross the book: it never rests (the book must never
+        // cross); it goes back like an IOC's, and the Keeper can place it again
+        if (rest > 0 && _crosses(item, isBid, price)) {
+            if (!isBid) _moveItems(address(this), msg.sender, item, rest);
+            rest = 0;
+        }
         if (isBid) {
             // price improvement and unspent budget beyond what rests go back to the taker
             uint256 restValue = uint256(price) * rest;

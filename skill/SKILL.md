@@ -186,7 +186,7 @@ Pass it with `farmhands plan ... --from <address> --policy <file>` (it needs `--
 | `RankTooLow`, `NoUpgrade`, `CannotGather`, `RecipeLocked`, `WrongStation` | Not unlocked yet for this farmhand | `upgrades`, `quest` or `status` shows what's missing |
 | `FloorCapReached`, `NotOffered` | Today's collector room or this week's Pim item is used up | `shop <name>.ai` shows what's left |
 | `NotTrader`, `OrderTooSmall`, `BadPrice`, `TooManyOpenOrders` | A Market Row rule (Rank, size, price tick, open orders) | `shop` for the rules, `quote` for a valid price |
-| `Expired`, `LogFull` | The errand ran out of time, or the quest log is full | Accept again on another day, or finish a quest first |
+| `Expired`, `LogFull` | The errand ran out of time, or the quest log is full | An expired errand keeps its place in the log until abandoned; `plan` adds the `abandon` step. Or finish a quest first. |
 | `StorageFull` | No free storage slots | Use or sell stored goods, or add Crates |
 | `EnforcedPause`, `Paused` | The valley is paused (maintenance or an emergency) | Wait; cancel and withdraw on Market Row still work |
 | `351805` simulation failed | The call would revert | Read the message, run `farmhands plan` again; do not retry blindly |

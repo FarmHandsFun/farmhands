@@ -125,6 +125,9 @@ contract CheckDeployment is Script {
         _check(cfg.eventLength() == vm.envOr("EVENT_LENGTH", uint256(7 days)), "event length");
         _check(address(drops.router()) == address(router) && router.requester() == address(drops), "Drops <-> router");
         _check(chars.hasRole(chars.REGISTRAR_ROLE(), address(game)), "GameActions registers farmhands");
+        // the dev seed grants the owner WRITER_ROLE for test fixtures; on a real chain nobody but the game may
+        _check(!chars.hasRole(chars.WRITER_ROLE(), owner), "owner cannot change farmhands' XP, recipes or badges");
+        _check(!chars.hasRole(chars.REGISTRAR_ROLE(), owner), "owner cannot create farmhands");
         _check(
             game.hasRole(game.MODULE_ROLE(), address(workshop)) && game.hasRole(game.MODULE_ROLE(), address(home)),
             "Ember modules"

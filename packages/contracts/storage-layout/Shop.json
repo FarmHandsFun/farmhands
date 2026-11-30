@@ -1,0 +1,62 @@
+{
+  "storage": [
+    {
+      "label": "_pimStock",
+      "slot": "0",
+      "offset": 0,
+      "type": "t_array(t_uint16)dyn_storage"
+    },
+    {
+      "label": "_buyers",
+      "slot": "1",
+      "offset": 0,
+      "type": "t_mapping(t_uint32,t_struct(Buyer)_storage)"
+    }
+  ],
+  "types": {
+    "t_array(t_uint16)dyn_storage": {
+      "numberOfBytes": "32"
+    },
+    "t_mapping(t_uint32,t_struct(Buyer)_storage)": {
+      "numberOfBytes": "32"
+    },
+    "t_struct(Buyer)_storage": {
+      "numberOfBytes": "32",
+      "members": [
+        {
+          "label": "floorDay",
+          "slot": "0",
+          "offset": 0,
+          "type": "t_uint32"
+        },
+        {
+          "label": "floorToday",
+          "slot": "0",
+          "offset": 4,
+          "type": "t_uint32"
+        },
+        {
+          "label": "pimWeek",
+          "slot": "0",
+          "offset": 8,
+          "type": "t_uint32"
+        },
+        {
+          "label": "pimBought",
+          "slot": "0",
+          "offset": 12,
+          "type": "t_uint8"
+        }
+      ]
+    },
+    "t_uint16": {
+      "numberOfBytes": "2"
+    },
+    "t_uint32": {
+      "numberOfBytes": "4"
+    },
+    "t_uint8": {
+      "numberOfBytes": "1"
+    }
+  }
+}

@@ -235,14 +235,18 @@ export function draft(s: State, strategy: Strategy = {}): { steps: Draft[]; note
 
   // ---- 8. quests: errands, then submit only what would clear a step (QuestBoard.readySteps)
   const offer = s.errandOffers.find((q) => !s.quests.some((x) => x.id === q && x.active));
-  if (offer && strategy.errands === "accept" && s.logCount < QUEST_LOG) steps.push({ action: "accept", args: [String(offer)], ember: 0 });
+  // errands past their time limit can't be handed in and hold a place in the log: drop them first
+  const stale = s.quests.filter((q) => q.expired);
+  for (const q of stale) steps.push({ action: "abandon", args: [String(q.id)], ember: 0 });
+  if (stale.length) notes.push(`${stale.length} errand(s) ran out of time: the plan drops them to free the quest log.`);
+  if (offer && strategy.errands === "accept" && s.logCount - stale.length < QUEST_LOG) steps.push({ action: "accept", args: [String(offer)], ember: 0 });
   else if (s.errandOffers.length) {
     notes.push(`Errands today: ${s.errandOffers.map((q) => `"${s.texts?.[q]?.title ?? questTitle(q)}" (${q})`).join(", ")}. Take one with: encode accept <id>.`);
   }
   if (s.bountyOffers?.length) {
     notes.push(`The Mayor's bounty this week: ${s.bountyOffers.map((q) => `"${s.texts?.[q]?.title ?? questTitle(q)}" (${q})`).join(", ")}. See it with: quest <id>; take it with: encode accept <id>.`);
   }
-  for (const q of s.quests) if (q.ready > 0) steps.push({ action: "submit", args: [String(q.id)], ember: 0 });
+  for (const q of s.quests) if (q.ready > 0 && !q.expired) steps.push({ action: "submit", args: [String(q.id)], ember: 0 });
 
   // ---- 9. rare finds: a work call with a harvest settles them itself; otherwise settle on its own
   if (s.rollsToSettle > 0 && !regular.length) steps.push({ action: "settle", args: [String(s.id)], ember: 0 });

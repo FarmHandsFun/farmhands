@@ -1,0 +1,30 @@
+{
+  "storage": [
+    {
+      "label": "craftCount",
+      "slot": "0",
+      "offset": 0,
+      "type": "t_mapping(t_uint32,t_mapping(t_uint16,t_uint32))"
+    },
+    {
+      "label": "carryMilli",
+      "slot": "1",
+      "offset": 0,
+      "type": "t_mapping(t_uint32,t_mapping(t_uint16,t_uint32))"
+    }
+  ],
+  "types": {
+    "t_mapping(t_uint16,t_uint32)": {
+      "numberOfBytes": "32"
+    },
+    "t_mapping(t_uint32,t_mapping(t_uint16,t_uint32))": {
+      "numberOfBytes": "32"
+    },
+    "t_uint16": {
+      "numberOfBytes": "2"
+    },
+    "t_uint32": {
+      "numberOfBytes": "4"
+    }
+  }
+}

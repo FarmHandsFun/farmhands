@@ -1,0 +1,142 @@
+{
+  "storage": [
+    {
+      "label": "_workUpgrades",
+      "slot": "0",
+      "offset": 0,
+      "type": "t_array(t_struct(Upgrade)_storage)dyn_storage"
+    },
+    {
+      "label": "_packUpgrades",
+      "slot": "1",
+      "offset": 0,
+      "type": "t_array(t_struct(Upgrade)_storage)dyn_storage"
+    },
+    {
+      "label": "_farms",
+      "slot": "2",
+      "offset": 0,
+      "type": "t_mapping(t_uint32,t_struct(Farm)_storage)"
+    },
+    {
+      "label": "_decor",
+      "slot": "3",
+      "offset": 0,
+      "type": "t_mapping(t_uint32,t_array(t_uint16)20_storage)"
+    }
+  ],
+  "types": {
+    "t_array(t_struct(Upgrade)_storage)dyn_storage": {
+      "numberOfBytes": "32"
+    },
+    "t_array(t_uint16)20_storage": {
+      "numberOfBytes": "64"
+    },
+    "t_array(t_uint16)2_storage": {
+      "numberOfBytes": "32"
+    },
+    "t_bool": {
+      "numberOfBytes": "1"
+    },
+    "t_mapping(t_uint32,t_array(t_uint16)20_storage)": {
+      "numberOfBytes": "32"
+    },
+    "t_mapping(t_uint32,t_struct(Farm)_storage)": {
+      "numberOfBytes": "32"
+    },
+    "t_struct(Farm)_storage": {
+      "numberOfBytes": "32",
+      "members": [
+        {
+          "label": "workTier",
+          "slot": "0",
+          "offset": 0,
+          "type": "t_uint8"
+        },
+        {
+          "label": "packTier",
+          "slot": "0",
+          "offset": 1,
+          "type": "t_uint8"
+        },
+        {
+          "label": "goldSlots",
+          "slot": "0",
+          "offset": 2,
+          "type": "t_uint8"
+        },
+        {
+          "label": "goldStorage",
+          "slot": "0",
+          "offset": 3,
+          "type": "t_bool"
+        },
+        {
+          "label": "charm",
+          "slot": "0",
+          "offset": 4,
+          "type": "t_uint16"
+        },
+        {
+          "label": "storageUsed",
+          "slot": "0",
+          "offset": 6,
+          "type": "t_uint16"
+        },
+        {
+          "label": "storageBonus",
+          "slot": "0",
+          "offset": 8,
+          "type": "t_uint16"
+        }
+      ]
+    },
+    "t_struct(Upgrade)_storage": {
+      "numberOfBytes": "96",
+      "members": [
+        {
+          "label": "to",
+          "slot": "0",
+          "offset": 0,
+          "type": "t_uint8"
+        },
+        {
+          "label": "rank",
+          "slot": "0",
+          "offset": 1,
+          "type": "t_uint8"
+        },
+        {
+          "label": "milliMarks",
+          "slot": "0",
+          "offset": 2,
+          "type": "t_uint64"
+        },
+        {
+          "label": "items",
+          "slot": "1",
+          "offset": 0,
+          "type": "t_array(t_uint16)2_storage"
+        },
+        {
+          "label": "qty",
+          "slot": "2",
+          "offset": 0,
+          "type": "t_array(t_uint16)2_storage"
+        }
+      ]
+    },
+    "t_uint16": {
+      "numberOfBytes": "2"
+    },
+    "t_uint32": {
+      "numberOfBytes": "4"
+    },
+    "t_uint64": {
+      "numberOfBytes": "8"
+    },
+    "t_uint8": {
+      "numberOfBytes": "1"
+    }
+  }
+}

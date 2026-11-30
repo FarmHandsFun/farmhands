@@ -33,6 +33,8 @@ contract DeployTest is GameFixture {
         assertTrue(cfg.hasRole(cfg.GUARDIAN_ROLE(), owner));
         // the owner can never mint, directly or through content that pays rewards
         assertFalse(items.hasRole(items.MINTER_ROLE(), owner), "no mint button for the owner");
+        assertFalse(chars.hasRole(chars.WRITER_ROLE(), owner), "owner cannot edit a farmhand's XP or recipes");
+        assertFalse(chars.hasRole(chars.REGISTRAR_ROLE(), owner), "owner cannot create farmhands");
         assertFalse(questBook.hasRole(questBook.CATALOG_ROLE(), owner));
         assertFalse(projects.hasRole(projects.CATALOG_ROLE(), owner));
         assertFalse(board.hasRole(board.CATALOG_ROLE(), owner));

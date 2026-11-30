@@ -11,6 +11,7 @@ description: What was checked before launch, and what wasn't.
 | Symbolic checks | Halmos on `GameItems` |
 | Static analysis | Slither on every contract; a high finding fails the build except three detectors reviewed line by line (below) |
 | End to end | Real sessions through the CLI against a local chain: plant, a day passes, harvest, rare-find roll, quest |
+| Upgrade safety | A storage layout snapshot of every upgradeable contract; a check fails if an upgrade moves, retypes or removes anything already stored |
 | Skill lint | A test that keeps the skill's rules and the CLI in step |
 
 ### Slither detectors reviewed by hand

@@ -210,4 +210,42 @@ contract GameItemsEdgesTest is GameItemsBase {
         gi.cancel(c);
         assertEq(gi.level(ORE, false, 2 * P).tail, a);
     }
+
+    /// @dev 31 one-unit asks: a taker stops at MAX_FILLS with cheaper asks still on the book. Its remainder must go
+    ///      back instead of resting above them, for a bid and for an ask alike.
+    function _thirtyOneMakers(bool asks) internal returns (address taker) {
+        taker = makeAddr("taker");
+        chars.make(taker, 10);
+        vm.deal(taker, 100 ether);
+        gi.mint(taker, MARKS, 1_000_000);
+        gi.mint(taker, ORE, 5_000);
+        for (uint256 i; i < 20; ++i) asks ? _ask(alice, ORE, 2 * P, 1) : _bid(alice, ORE, 2 * P, 1);
+        for (uint256 i; i < 11; ++i) asks ? _ask(bob, ORE, 2 * P, 1) : _bid(bob, ORE, 2 * P, 1);
+    }
+
+    function test_bidCappedByMaxFillsNeverRestsAcrossTheBook() public {
+        address taker = _thirtyOneMakers(true);
+        uint256 marks = gi.packOf(taker, MARKS);
+        (uint64 id, uint32 filled) = _bid(taker, ORE, 3 * P, 40);
+        assertEq(filled, gi.MAX_FILLS());
+        assertEq(id, 0, "nothing rests");
+        assertEq(gi.bestPrice(ORE, true), 0, "no bid on the book");
+        assertEq(gi.bestPrice(ORE, false), 2 * P, "the 31st ask is still there");
+        // paid 30 fills at the ask's price; the 10 left over and the price improvement come back as claimable
+        assertEq(gi.claimable(taker), uint256(3 * P) * 40 - uint256(2 * P) * 30);
+        assertEq(gi.packOf(taker, MARKS), marks, "no listing fee: nothing rested");
+        _assertSolvent();
+    }
+
+    function test_askCappedByMaxFillsNeverRestsAcrossTheBook() public {
+        address taker = _thirtyOneMakers(false);
+        uint256 ore = gi.packOf(taker, ORE);
+        (uint64 id, uint32 filled) = _ask(taker, ORE, P, 40);
+        assertEq(filled, gi.MAX_FILLS());
+        assertEq(id, 0, "nothing rests");
+        assertEq(gi.bestPrice(ORE, false), 0, "no ask on the book");
+        assertEq(gi.bestPrice(ORE, true), 2 * P, "the 31st bid is still there");
+        assertEq(gi.packOf(taker, ORE), ore - 30, "the 10 unsold come back to the Pack");
+        _assertSolvent();
+    }
 }

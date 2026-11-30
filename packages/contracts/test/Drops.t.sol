@@ -199,6 +199,29 @@ contract DropsTest is GameFixture {
         assertEq(drops.pending(a)[1].requestId, 5);
     }
 
+    /// @dev Four requests the oracle never answers: a day later they stop holding the queue, so rare finds resume.
+    function test_unansweredRequestsFreeTheQueueAfterADay() public {
+        for (uint256 i; i < 4; ++i) {
+            _collect(FEE); // requests 1-4, four hours apart, never answered
+            t += 4 hours;
+            vm.warp(t);
+        }
+        uint256 before = alice.balance;
+        _collect(FEE); // the oldest is 16 hours old: still waiting, so no roll
+        assertEq(alice.balance, before, "queue full, fee refunded");
+        t += 8 hours; // request 1 is now a day old
+        vm.warp(t);
+        _collect(FEE);
+        assertEq(drops.pending(a)[0].requestId, 5, "a new roll took the stale entry");
+        assertEq(alice.balance, before - FEE, "this roll was paid");
+        // an answered entry is never dropped as stale: it settles first, then frees its place
+        _fulfill(2, 123);
+        t += 4 hours;
+        vm.warp(t);
+        _collect(FEE);
+        assertEq(drops.pending(a)[1].requestId, 6, "request 2 settled, its entry reused");
+    }
+
     function test_onlyGameActionsQueuesAndOnlyTimelockSwapsRouter() public {
         vm.prank(alice);
         vm.expectRevert();

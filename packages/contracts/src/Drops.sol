@@ -22,6 +22,7 @@ contract Drops is Initializable, AccessControlUpgradeable, UUPSUpgradeable, Reen
 
     uint256 public constant MAX_PENDING = 4; // unsettled batches per character
     uint256 public constant MAX_COLLECTS = 24; // one batch covers at most every work slot once
+    uint256 public constant STALE_AFTER = 1 days; // VRF answers in minutes; a request unanswered this long never will
     uint256 public constant LEVEL_BONUS_BPS = 200; // chance × (1 + level / 50)
 
     CharacterRegistry public immutable characters;
@@ -38,6 +39,7 @@ contract Drops is Initializable, AccessControlUpgradeable, UUPSUpgradeable, Reen
         uint8 collects;
         uint32 rareBps; // level bonus × drop scale × event, applied to rare finds
         uint32 scrollBps; // drop scale only (scrolls get no level bonus)
+        uint40 requestedAt;
     }
 
     RandomnessRouter public router;
@@ -89,7 +91,8 @@ contract Drops is Initializable, AccessControlUpgradeable, UUPSUpgradeable, Reen
         Pending[MAX_PENDING] storage q = _pending[id];
         uint256 free = MAX_PENDING;
         for (uint256 i; i < MAX_PENDING; ++i) {
-            if (q[i].collects == 0) {
+            // an empty entry, or one the oracle never answered: lost requests must not block rare finds for good
+            if (q[i].collects == 0 || (q[i].requestedAt + STALE_AFTER <= block.timestamp && q[i].router.wordOf(q[i].requestId) == 0)) {
                 free = i;
                 break;
             }
@@ -110,7 +113,9 @@ contract Drops is Initializable, AccessControlUpgradeable, UUPSUpgradeable, Reen
                 // forge-lint: disable-next-line(unsafe-typecast) ≤ 2 × 2 × 1.5 in bps
                 rareBps: uint32((10_000 + LEVEL_BONUS_BPS * level) * scale / 10_000 * eventBps / 10_000),
                 // forge-lint: disable-next-line(unsafe-typecast) ≤ 2.0 in bps
-                scrollBps: uint32(scale)
+                scrollBps: uint32(scale),
+                // forge-lint: disable-next-line(unsafe-typecast) uint40 seconds last until year 36812
+                requestedAt: uint40(block.timestamp)
             });
             emit RollQueued(id, requestId, collects);
         }

@@ -1,0 +1,242 @@
+{
+  "storage": [
+    {
+      "label": "_pool",
+      "slot": "0",
+      "offset": 0,
+      "type": "t_array(t_struct(PoolItem)_storage)dyn_storage"
+    },
+    {
+      "label": "poolWeight",
+      "slot": "1",
+      "offset": 0,
+      "type": "t_uint256"
+    },
+    {
+      "label": "_poolIndex",
+      "slot": "2",
+      "offset": 0,
+      "type": "t_mapping(t_uint16,t_uint256)"
+    },
+    {
+      "label": "_demand",
+      "slot": "3",
+      "offset": 0,
+      "type": "t_mapping(t_uint16,t_struct(Demand)_storage)"
+    },
+    {
+      "label": "_orders",
+      "slot": "4",
+      "offset": 0,
+      "type": "t_mapping(t_uint32,t_array(t_struct(Order)_storage)9_storage)"
+    },
+    {
+      "label": "_boards",
+      "slot": "5",
+      "offset": 0,
+      "type": "t_mapping(t_uint32,t_struct(CharBoard)_storage)"
+    },
+    {
+      "label": "ordersDelivered",
+      "slot": "6",
+      "offset": 0,
+      "type": "t_mapping(t_uint32,t_uint32)"
+    },
+    {
+      "label": "orderMarks",
+      "slot": "7",
+      "offset": 0,
+      "type": "t_mapping(t_uint32,t_uint256)"
+    }
+  ],
+  "types": {
+    "t_array(t_struct(Order)_storage)9_storage": {
+      "numberOfBytes": "288"
+    },
+    "t_array(t_struct(PoolItem)_storage)dyn_storage": {
+      "numberOfBytes": "32"
+    },
+    "t_bool": {
+      "numberOfBytes": "1"
+    },
+    "t_mapping(t_uint16,t_struct(Demand)_storage)": {
+      "numberOfBytes": "32"
+    },
+    "t_mapping(t_uint16,t_uint256)": {
+      "numberOfBytes": "32"
+    },
+    "t_mapping(t_uint32,t_array(t_struct(Order)_storage)9_storage)": {
+      "numberOfBytes": "32"
+    },
+    "t_mapping(t_uint32,t_struct(CharBoard)_storage)": {
+      "numberOfBytes": "32"
+    },
+    "t_mapping(t_uint32,t_uint256)": {
+      "numberOfBytes": "32"
+    },
+    "t_mapping(t_uint32,t_uint32)": {
+      "numberOfBytes": "32"
+    },
+    "t_struct(CharBoard)_storage": {
+      "numberOfBytes": "32",
+      "members": [
+        {
+          "label": "started",
+          "slot": "0",
+          "offset": 0,
+          "type": "t_bool"
+        },
+        {
+          "label": "refillAt",
+          "slot": "0",
+          "offset": 1,
+          "type": "t_uint40"
+        },
+        {
+          "label": "bulkAt",
+          "slot": "0",
+          "offset": 6,
+          "type": "t_uint40"
+        },
+        {
+          "label": "silverUntil",
+          "slot": "0",
+          "offset": 11,
+          "type": "t_uint40"
+        },
+        {
+          "label": "nonce",
+          "slot": "0",
+          "offset": 16,
+          "type": "t_uint32"
+        }
+      ]
+    },
+    "t_struct(Demand)_storage": {
+      "numberOfBytes": "32",
+      "members": [
+        {
+          "label": "dWad",
+          "slot": "0",
+          "offset": 0,
+          "type": "t_uint192"
+        },
+        {
+          "label": "at",
+          "slot": "0",
+          "offset": 24,
+          "type": "t_uint64"
+        }
+      ]
+    },
+    "t_struct(Order)_storage": {
+      "numberOfBytes": "32",
+      "members": [
+        {
+          "label": "item",
+          "slot": "0",
+          "offset": 0,
+          "type": "t_uint16"
+        },
+        {
+          "label": "qty",
+          "slot": "0",
+          "offset": 2,
+          "type": "t_uint16"
+        },
+        {
+          "label": "bBps",
+          "slot": "0",
+          "offset": 4,
+          "type": "t_uint16"
+        },
+        {
+          "label": "eventId",
+          "slot": "0",
+          "offset": 6,
+          "type": "t_uint16"
+        }
+      ]
+    },
+    "t_struct(PoolItem)_storage": {
+      "numberOfBytes": "32",
+      "members": [
+        {
+          "label": "item",
+          "slot": "0",
+          "offset": 0,
+          "type": "t_uint16"
+        },
+        {
+          "label": "weightBps",
+          "slot": "0",
+          "offset": 2,
+          "type": "t_uint16"
+        },
+        {
+          "label": "minRank",
+          "slot": "0",
+          "offset": 4,
+          "type": "t_uint8"
+        },
+        {
+          "label": "profession",
+          "slot": "0",
+          "offset": 5,
+          "type": "t_uint8"
+        },
+        {
+          "label": "raw",
+          "slot": "0",
+          "offset": 6,
+          "type": "t_bool"
+        },
+        {
+          "label": "unlockKind",
+          "slot": "0",
+          "offset": 7,
+          "type": "t_uint8"
+        },
+        {
+          "label": "unlockValue",
+          "slot": "0",
+          "offset": 8,
+          "type": "t_uint8"
+        },
+        {
+          "label": "energyMilli",
+          "slot": "0",
+          "offset": 9,
+          "type": "t_uint64"
+        },
+        {
+          "label": "directorWeight",
+          "slot": "0",
+          "offset": 17,
+          "type": "t_uint32"
+        }
+      ]
+    },
+    "t_uint16": {
+      "numberOfBytes": "2"
+    },
+    "t_uint192": {
+      "numberOfBytes": "24"
+    },
+    "t_uint256": {
+      "numberOfBytes": "32"
+    },
+    "t_uint32": {
+      "numberOfBytes": "4"
+    },
+    "t_uint40": {
+      "numberOfBytes": "5"
+    },
+    "t_uint64": {
+      "numberOfBytes": "8"
+    },
+    "t_uint8": {
+      "numberOfBytes": "1"
+    }
+  }
+}

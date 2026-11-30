@@ -28,7 +28,7 @@ role table and every change waiting in the timelock.
 | Power | Limits |
 |---|---|
 | Pause new play | GameActions, Workshop, Board, Shop, Homestead, ProjectBoard, QuestBoard, and new Market Row orders. Cancel and withdraw on Market Row always work. |
-| Veto a Mayor decree, freeze the Mayor, or switch her to recording only | EconomyConfig. A frozen or recording-only Mayor's proposals are kept on chain but change nothing. |
+| Veto a Mayor decree, freeze the Mayor, or switch her to recording only | EconomyConfig. Frozen, she can change nothing at all. Recording only, her number changes are kept on chain but don't apply; events from the catalog can still be scheduled, and the owner can cancel one. |
 | Cancel the running event | EconomyConfig |
 | Add new items and recipes | ItemRegistry and RecipeBook are append-only: nothing that exists can be edited or removed |
 | Add to Pim's stock | Shop, append-only |

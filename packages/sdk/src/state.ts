@@ -30,7 +30,7 @@ export interface State {
   rollsWaiting: number;
   known: number[]; // recipes learned (quest, bundle, scroll, event); START/RANK/PROF_LEVEL ones are implied
   activeProject: number;
-  quests: { id: number; kind: string; active: boolean; done: boolean; ready: number }[];
+  quests: { id: number; kind: string; active: boolean; done: boolean; ready: number; expired: boolean }[];
   logCount: number;
   errandOffers: number[];
   texts?: Record<number, MayorText>; // the Mayor's titles and dialogue for its own quests, when the API has them
@@ -137,6 +137,13 @@ export async function readState(env: Env, name: string): Promise<State> {
     return Number(d.kind) === 2 && Number(d.minRank) <= Number(rank) && (Number(d.validUntil) === 0 || Number(d.validUntil) >= now)
       && !progress[q - 1].done && !progress[q - 1].active;
   });
+  // an errand past its time limit stays in the log (and blocks a place in it) until it is abandoned
+  const activeIds = allQuests.filter((q, i) => progress[i].active);
+  const activeDefs = await Promise.all(activeIds.map((q) => r(abis.QuestBookAbi, a.QuestBook, "quest", [q])));
+  const expired = new Set(activeIds.filter((q, i) => {
+    const d = Number(activeDefs[i].durationSec);
+    return d !== 0 && Number(progress[q - 1].acceptedAt) + d < now;
+  }));
   const texts = await mayorTexts(env, [...offerIds, ...bountyOffers, ...allQuests.filter((q, i) => progress[i].active)]);
   return {
     name: `${handle}.ai`,
@@ -163,7 +170,7 @@ export async function readState(env: Env, name: string): Promise<State> {
     known: recipes.filter((_, i) => known[i]).map((x) => x.id),
     activeProject: Number(activeProject),
     quests: allQuests
-      .map((q, i) => ({ id: q, kind: kindOf(q), active: progress[i].active, done: progress[i].done, ready: Number(ready[i]) }))
+      .map((q, i) => ({ id: q, kind: kindOf(q), active: progress[i].active, done: progress[i].done, ready: Number(ready[i]), expired: expired.has(q) }))
       .filter((q) => q.active || q.ready > 0 || (STORY.includes(q.id) && !q.done)),
     logCount: Number(logCount),
     errandOffers: offerIds,
