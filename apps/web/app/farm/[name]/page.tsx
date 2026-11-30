@@ -127,15 +127,11 @@ export default async function FarmPage({ params }: PageProps<"/farm/[name]">) {
             You are visiting {f.name}. Only its Keeper&apos;s agent can work this farm, and only with the Keeper&apos;s yes.{" "}
             <Link href={`/n/${f.neighborhood}`}>See the neighbors</Link>.
           </p>
-          <p className={styles.visit}>
-            <a href={`https://x.com/intent/post?text=${encodeURIComponent(`${f.name}'s farm in Loamwick Valley, Farm Rank ${f.rank}`)}&url=${encodeURIComponent(`${SITE}/farm/${name}`)}`} target="_blank" rel="noopener noreferrer">
-              Share {f.name}&apos;s farm on X
-            </a>
-          </p>
         </>
       ),
     },
   ];
+  const shareUrl = `https://x.com/intent/post?text=${encodeURIComponent(`${f.name}'s farm in Loamwick Valley, Farm Rank ${f.rank}`)}&url=${encodeURIComponent(`${SITE}/farm/${name}`)}`;
   const label = `${f.name}'s farm: ${ready.slots.length} work slots, ${ready.readySlots} ready${ready.decor?.length ? `, ${ready.decor.length} decorations` : ""}. Every slot, order and item is also listed in the panels.`;
 
   return (
@@ -160,7 +156,10 @@ export default async function FarmPage({ params }: PageProps<"/farm/[name]">) {
               </ul>
             ) : null}
           </div>
-          <div className={styles.live}><LiveRefresh seconds={30} /></div>
+          <div className={styles.live}>
+            <LiveRefresh seconds={30} />
+            <a className={`label ${styles.share}`} href={shareUrl} target="_blank" rel="noopener noreferrer">Share on X</a>
+          </div>
         </StatusPlate>
         <HudPanels panels={panels} />
       </WorldMap>

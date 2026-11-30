@@ -36,6 +36,34 @@
 
 .live {
   margin-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+/* share: a paper plank like the live toggle beside it, so it reads as a control on the dark plate */
+.share {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 10px;
+  background: var(--butter);
+  color: var(--ink);
+  text-decoration: none;
+  border: 2px solid var(--soil);
+  box-shadow: 0 2px 0 var(--soil);
+}
+
+@media (hover: hover) {
+  .share:hover {
+    background: var(--parchment);
+  }
+}
+
+.share:active {
+  transform: translateY(2px);
+  box-shadow: none;
 }
 
 .todayPanel {
