@@ -37,7 +37,7 @@ abstract contract Pausing is Script {
 
 /// @notice Pause or resume the whole game for deployments/<DEPLOY_ENV>.json, as the guardian (the owner EOA).
 ///
-///   DEPLOY_ENV=staging PAUSED=true forge script script/SetPaused.s.sol --rpc-url bsc --account <owner> --broadcast
+///   DEPLOY_ENV=staging PAUSED=true forge script script/SetPaused.s.sol --rpc-url bsc --account <owner> --sender <its address> --broadcast
 contract SetPaused is Pausing {
     function run() external {
         string memory json = _deployment();
