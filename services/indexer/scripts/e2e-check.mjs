@@ -19,6 +19,8 @@ const wren = (await get("/api/farmhand/Wren.ai")).body;
 check(wren.name === "wren.ai" && wren.rank >= 5, "farmhand by name, any case, Rank 5 after the seed");
 check(wren.items.some((i) => i.key === "golden_seed"), "the settled rare drop reached wren's Pack");
 check(wren.badges.includes(9), "Lucky Find badge for the first rare");
+check(wren.reputation.tradesFilled >= 1 && wren.reputation.questsDone >= 1 && Array.isArray(wren.reputation.chapters),
+  "reputation counts wren's trades and finished quests");
 check((await get("/api/farmhand/nobody.ai")).status === 404, "unknown name: 404");
 
 const ready = (await get("/api/farmhand/wren.ai/ready")).body;

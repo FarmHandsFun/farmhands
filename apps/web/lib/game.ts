@@ -43,7 +43,8 @@ export const bnb = (wei: string | bigint, digits = 6) => {
 export function until(at: number, now: number): string {
   const d = at - now;
   if (d <= 0) return "ready";
-  const h = Math.floor(d / 3600), m = Math.ceil((d % 3600) / 60);
+  const mins = Math.ceil(d / 60); // round up once, so 4h 59m 30s reads "in 5h 0m", never "in 4h 60m"
+  const h = Math.floor(mins / 60), m = mins % 60;
   return h ? `in ${h}h ${m}m` : `in ${m}m`;
 }
 export function ago(ts: number | string, now = Date.now() / 1000): string {
@@ -98,3 +99,7 @@ export function activityLine(kind: string, d: Record<string, string | number | b
     default: return kind.replace(/_/g, " ");
   }
 }
+
+/** An event id (1-based, as the chain stores it) as its catalog key, e.g. 8 -> "frost_snap". */
+export const eventKey = (id: number | null | undefined) =>
+  id ? (events[id - 1] as string | undefined)?.toLowerCase().replace(/ /g, "_") ?? null : null;

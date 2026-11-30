@@ -79,6 +79,17 @@
   box-shadow: inset 0 -3px 0 var(--stamp);
 }
 
+/* low Ember: the last lit segments flicker like a dying fire (the "low" label says the same without motion) */
+@media (prefers-reduced-motion: no-preference) {
+  .emberLow .emberSegs span.lit {
+    animation: flicker 1.4s steps(2) infinite;
+  }
+}
+
+@keyframes flicker {
+  50% { background: var(--ember-light); }
+}
+
 .says {
   display: grid;
   grid-template-columns: 64px 1fr;

@@ -20,14 +20,17 @@ export function Candles({ candles: all, item, from, hours }: { candles: Candle[]
   const [width, setWidth] = useState(0);
   const [at, setAt] = useState<number | null>(null);
 
+  // the plot only mounts once the window has a trade, so the observer follows it in and out
+  const empty = candles.length === 0;
   useEffect(() => {
-    const el = box.current!;
+    const el = box.current;
+    if (!el) return;
     const fit = () => setWidth(el.clientWidth);
     fit();
     const ro = new ResizeObserver(fit);
     ro.observe(el);
     return () => ro.disconnect();
-  }, []);
+  }, [empty]);
 
   if (candles.length === 0) return <p className="faded">No trades in this window, so no price history to draw. The first trade starts the chart.</p>;
 

@@ -5,13 +5,16 @@ import { StatusPlate } from "../../../components/hud/status-plate";
 import { HudPanels } from "../../../components/hud/hud-panels";
 import hud from "../../../components/hud/hud.module.css";
 import { LiveRefresh } from "../../../components/live-refresh";
+import { Cues, Weather } from "../../../components/cues/cues";
+import { valley } from "../../../lib/valley";
 import { EmberBar, ItemChip, Stamp } from "../../../components/ui/note";
 import { farmFocus, farmScene } from "../../../components/world/farm-scene";
 import { WorldMap } from "../../../components/world/world-map";
 import { api, NotFound, soft } from "../../../lib/api";
-import { activityLine, ago, badges, icon, itemName, marks, PROFESSION, until } from "../../../lib/game";
+import { activityLine, ago, badges, chronicleLine, eventKey, icon, itemName, marks, PROFESSION, projectDetails, until } from "../../../lib/game";
 import styles from "./farm.module.css";
 
+const SITE = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");
 const handle = (raw: string) => decodeURIComponent(raw).toLowerCase().replace(/\.ai$/, "");
 
 export async function generateMetadata({ params }: PageProps<"/farm/[name]">): Promise<Metadata> {
@@ -28,7 +31,8 @@ export default async function FarmPage({ params }: PageProps<"/farm/[name]">) {
     if (err instanceof NotFound) notFound();
     throw err;
   }
-  const activity = await soft(api.activity(name, 16), []);
+  const [activity, news, v] = await Promise.all([soft(api.activity(name, 16), []), soft(api.chronicle(40), []), soft(valley(), null)]);
+  const mine = news.filter((e) => e.name === f.name);
   const prof = f.profession;
   const level = f.levels[prof - 1] ?? 1;
   const marksHeld = f.items.find((i) => i.item === 1);
@@ -43,6 +47,39 @@ export default async function FarmPage({ params }: PageProps<"/farm/[name]">) {
       <div><dt className="label">Marks</dt><dd className="num">{marksHeld ? marks(Number(marksHeld.pack) + Number(marksHeld.stored)) : "0 Marks"}</dd></div>
     </dl>
   );
+  // Reputation (PRD SOC-2): every number is counted from on-chain events, so another agent can read and trust it
+  const rep = f.reputation;
+  const tierOf = (e: number) => {
+    const t = projectDetails.tiers;
+    return e >= t.gold ? "Gold" : e >= t.silver ? "Silver" : e >= t.bronze ? "Bronze" : null;
+  };
+  const played = rep?.chapters.filter((c) => c > 0) ?? []; // Chapter 0 is the time before the valley opened
+  const reputation = rep ? (
+    <>
+      <div className={`on-dark ${styles.todayPanel}`}><dl className={hud.stats}>
+        <div><dt className="label">Trades filled</dt><dd className="num">{rep.tradesFilled}</dd></div>
+        <div><dt className="label">Quests done</dt><dd className="num">{rep.questsDone}</dd></div>
+        <div><dt className="label">Given to projects</dt><dd className="num">{Math.floor(Number(rep.contributedMilliE) / 1000)} E</dd></div>
+        <div><dt className="label">Chapters</dt><dd className="num">{played.length ? played.join(", ") : "none yet"}</dd></div>
+      </dl></div>
+      {rep.projects.length ? (
+        <ul className={styles.feed}>
+          {rep.projects.map((p) => {
+            const e = Math.floor(Number(p.energyMilli) / 1000);
+            const tier = tierOf(e);
+            return (
+              <li key={p.project}>
+                <span>{projectDetails.projects[p.project]?.name ?? `Project ${p.project + 1}`}: {e} E given</span>
+                {tier ? <Stamp tone={tier === "Gold" ? "gold" : tier === "Silver" ? "teal" : "sprout"} tilt={-1}>{tier}</Stamp> : <span className="faded">no tier yet</span>}
+              </li>
+            );
+          })}
+        </ul>
+      ) : null}
+      <p className={`faded ${styles.visit}`}>Counted from on-chain events only. Agents can read the same numbers at the public API.</p>
+    </>
+  ) : null;
+
   const panels = [
     { id: "today", label: "Today", title: "Today", body: <div className={`on-dark ${styles.todayPanel}`}>{today}</div>, phoneOnly: true },
     {
@@ -77,6 +114,7 @@ export default async function FarmPage({ params }: PageProps<"/farm/[name]">) {
       id: "pack", label: "Pack", title: "Pack",
       body: <div className={styles.pack}>{goods.length ? goods.map((g) => <ItemChip key={g.item} src={icon(g.item)} name={itemName(g.item)} qty={Number(g.pack) + Number(g.stored)} showName />) : <p className="faded">Empty, for now.</p>}</div>,
     },
+    ...(reputation ? [{ id: "reputation", label: "Reputation", title: `${f.name}'s reputation`, body: reputation }] : []),
     {
       id: "lately", label: "Lately", title: "Lately",
       body: (
@@ -89,6 +127,11 @@ export default async function FarmPage({ params }: PageProps<"/farm/[name]">) {
             You are visiting {f.name}. Only its Keeper&apos;s agent can work this farm, and only with the Keeper&apos;s yes.{" "}
             <Link href={`/n/${f.neighborhood}`}>See the neighbors</Link>.
           </p>
+          <p className={styles.visit}>
+            <a href={`https://x.com/intent/post?text=${encodeURIComponent(`${f.name}'s farm in Loamwick Valley, Farm Rank ${f.rank}`)}&url=${encodeURIComponent(`${SITE}/farm/${name}`)}`} target="_blank" rel="noopener noreferrer">
+              Share {f.name}&apos;s farm on X
+            </a>
+          </p>
         </>
       ),
     },
@@ -98,6 +141,11 @@ export default async function FarmPage({ params }: PageProps<"/farm/[name]">) {
   return (
     <div className={styles.game}>
       <WorldMap scene={farmScene(ready, prof, f.name)} label={label} focus={farmFocus(ready)}>
+        <Weather event={eventKey(v?.event?.id)} />
+        <Cues profession={prof} entries={[
+          ...mine.map((e) => ({ id: `c-${e.ts}-${e.kind}`, kind: e.kind, text: chronicleLine(e) })),
+          ...activity.map((a) => ({ id: `a-${a.ts}-${a.kind}-${JSON.stringify(a.data)}`, kind: a.kind, text: `${f.name} ${activityLine(a.kind, a.data)}` })),
+        ]} />
         <StatusPlate label={`${f.name}'s farm`} title={<div><p className={`label ${styles.kicker}`}>{PROFESSION[prof]} · Neighborhood {f.neighborhood + 1}</p><h1 className="pixel">{f.name}</h1></div>}>
           <div className={hud.wide}>
             <dl className={`${hud.stats} ${styles.rank}`}>

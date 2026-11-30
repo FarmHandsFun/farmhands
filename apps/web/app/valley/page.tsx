@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LiveRefresh } from "../../components/live-refresh";
+import { Cues, Weather } from "../../components/cues/cues";
 import { StatusPlate } from "../../components/hud/status-plate";
 import { HudPanels } from "../../components/hud/hud-panels";
 import hud from "../../components/hud/hud.module.css";
@@ -8,7 +9,7 @@ import { Says } from "../../components/ui/note";
 import { WorldMap } from "../../components/world/world-map";
 import { SQUARE, stageOf, valleyScene } from "../../components/world/valley-scene";
 import { api, soft } from "../../lib/api";
-import { activityLine, ago, PROFESSION, projects as PROJECTS } from "../../lib/game";
+import { activityLine, ago, chronicleLine, eventKey, PROFESSION, projects as PROJECTS } from "../../lib/game";
 import { valley } from "../../lib/valley";
 import styles from "./valley.module.css";
 
@@ -20,7 +21,7 @@ export const metadata: Metadata = {
 const DOCS = process.env.NEXT_PUBLIC_DOCS_URL ?? "http://localhost:3001";
 
 export default async function ValleyPage() {
-  const [v, projects, recent] = await Promise.all([soft(valley(), null), soft(api.projects(), null), soft(api.valleyActivity(24), [])]);
+  const [v, projects, recent, news] = await Promise.all([soft(valley(), null), soft(api.projects(), null), soft(api.valleyActivity(24), []), soft(api.chronicle(20), [])]);
   if (!v || !projects) {
     return (
       <div className={`container ${styles.page}`}>
@@ -107,6 +108,11 @@ export default async function ValleyPage() {
   return (
     <div className={styles.game}>
       <WorldMap scene={valleyScene(v, projects, recent)} label={label} focus={SQUARE}>
+        <Weather event={eventKey(v.event?.id)} />
+        <Cues entries={[
+          ...news.map((e) => ({ id: `c-${e.ts}-${e.kind}-${e.name}`, kind: e.kind, text: chronicleLine(e) })),
+          ...recent.map((a) => ({ id: `a-${a.ts}-${a.kind}-${a.name}-${JSON.stringify(a.data)}`, kind: a.kind, text: `${a.name} ${activityLine(a.kind, a.data)}` })),
+        ]} />
         <StatusPlate label="The valley today" title={<h1 className="pixel">Loamwick Valley</h1>}>
           <div className={hud.wide}>{today}</div>
           <div className={styles.live}><LiveRefresh seconds={30} /></div>

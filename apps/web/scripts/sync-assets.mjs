@@ -6,7 +6,7 @@ import { join } from "node:path";
 
 const from = join(import.meta.dirname, "../../../assets");
 const to = join(import.meta.dirname, "../public/game");
-const parts = ["brand", "buildings", "chars", "decor", "icons", "portraits", "props", "slots", "tiles", "ui"];
+const parts = ["audio", "brand", "buildings", "chars", "decor", "icons", "portraits", "props", "slots", "tiles", "ui"];
 rmSync(to, { recursive: true, force: true });
 mkdirSync(to, { recursive: true });
 for (const p of parts) {

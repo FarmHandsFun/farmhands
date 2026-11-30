@@ -25,6 +25,10 @@ export async function soft<T>(p: Promise<T>, fallback: T): Promise<T> {
 export interface Farmhand {
   name: string; id: number; profession: number; rank: number; levels: number[]; farmXp: string; charm: number;
   neighborhood: number; createdAt: string; items: { item: number; key?: string; pack: string; stored: string }[]; badges: number[];
+  reputation?: {
+    tradesFilled: number; questsDone: number; contributedMilliE: string;
+    projects: { project: number; energyMilli: string }[]; chapters: number[];
+  };
 }
 export interface Ready {
   name: string; now: number; ember: number; emberFullAt: number; readySlots: number; emptySlots: number; nextSessionAt: number; rollsToSettle: number;

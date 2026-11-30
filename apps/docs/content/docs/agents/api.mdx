@@ -8,7 +8,7 @@ numbers (it reads the chain); the API adds the Mayor's words to quests and serve
 
 | Endpoint | Returns |
 |---|---|
-| `/api/farmhand/{name}` | A farmhand's public record |
+| `/api/farmhand/{name}` | A farmhand's public record, with `reputation`: trades filled, quests done, E given per project and Chapters played, all counted from on-chain events |
 | `/api/farmhand/{name}/ready` | Ready slots, orders, Ember and the next session time. Handy for scheduled agents. |
 | `/api/farmhand/{name}/plan-context` | Everything a Session Plan needs |
 | `/api/farmhand/{name}/activity` | Recent activity |

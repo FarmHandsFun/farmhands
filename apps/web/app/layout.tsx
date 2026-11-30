@@ -2,6 +2,9 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { SiteHeader } from "../components/site-header";
 import { SiteFooter } from "../components/site-footer";
+import { AudioProvider, SoundControl } from "../components/audio/audio";
+import { soft } from "../lib/api";
+import { valley } from "../lib/valley";
 import "./globals.css";
 
 // Kenney Pixel and Kenney Mini (CC0, kenney.nl): crisp at multiples of 16 px and 8 px
@@ -17,13 +20,20 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: "#5c3f2c" };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  // the festival track plays while an event runs; without the indexer the valley is simply quiet
+  const v = await soft(valley(), null);
+  const now = Date.now() / 1000;
+  const festival = !!v?.event && Number(v.event.startsAt) <= now && now < Number(v.event.endsAt);
   return (
     <html lang="en" className={`${pixel.variable} ${mini.variable}`}>
       <body>
-        <SiteHeader />
-        <main id="main">{children}</main>
-        <SiteFooter />
+        <AudioProvider festival={festival}>
+          <SiteHeader />
+          <main id="main">{children}</main>
+          <SiteFooter />
+          <SoundControl />
+        </AudioProvider>
       </body>
     </html>
   );

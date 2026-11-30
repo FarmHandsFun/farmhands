@@ -55,9 +55,16 @@ async function ranked<T extends { charId: number; points: bigint }>(rows: T[]) {
 app.get("/api/farmhand/:name", async (c) => {
   const ch = await charByName(c.req.param("name"));
   if (!ch) return c.json({ error: "no such farmhand" }, 404);
-  const [items, badges] = await Promise.all([
+  const [items, badges, trades, given, quests, chapters] = await Promise.all([
     db.select().from(schema.balance).where(eq(schema.balance.charId, ch.id)),
     db.select().from(schema.badge).where(eq(schema.badge.charId, ch.id)),
+    db.select({ n: sql<number>`count(*)` }).from(schema.trade)
+      .where(sql`${schema.trade.makerId} = ${ch.id} or ${schema.trade.takerId} = ${ch.id}`),
+    db.select().from(schema.contribution).where(eq(schema.contribution.charId, ch.id)),
+    db.select({ n: sql<number>`count(*)` }).from(schema.questProgress)
+      .where(and(eq(schema.questProgress.charId, ch.id), eq(schema.questProgress.status, "done"))),
+    db.select({ chapter: schema.lbChapter.chapter }).from(schema.lbChapter)
+      .where(and(eq(schema.lbChapter.charId, ch.id), sql`${schema.lbChapter.points} > 0`)),
   ]);
   return c.json(
     json({
@@ -74,6 +81,14 @@ app.get("/api/farmhand/:name", async (c) => {
         .filter((b) => b.pack + b.stored > 0n)
         .map((b) => ({ item: b.item, key: itemInfo.get(b.item)?.key, pack: b.pack, stored: b.stored })),
       badges: badges.map((b) => b.badge),
+      // reputation (PRD SOC-2): counted from on-chain events only, so another agent can read and trust it
+      reputation: {
+        tradesFilled: Number(trades[0]?.n ?? 0),
+        questsDone: Number(quests[0]?.n ?? 0),
+        contributedMilliE: given.reduce((s, g) => s + g.energy, 0n),
+        projects: given.filter((g) => g.energy > 0n).map((g) => ({ project: g.project, energyMilli: g.energy })),
+        chapters: chapters.map((r) => r.chapter).sort((a, b) => a - b),
+      },
     }),
     200,
     cache(10),

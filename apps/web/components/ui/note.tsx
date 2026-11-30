@@ -35,11 +35,11 @@ export function ItemChip({ src, name, qty, showName = false }: { src: string; na
 export function EmberBar({ value }: { value: number }) {
   const lit = Math.round(Math.min(100, Math.max(0, value)) / 10);
   return (
-    <span className={styles.ember} role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(value)} aria-label="Ember">
+    <span className={`${styles.ember} ${value < 20 ? styles.emberLow : ""}`} role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(value)} aria-label="Ember">
       <span className={styles.emberSegs} aria-hidden>
         {Array.from({ length: 10 }, (_, i) => <span key={i} className={i < lit ? styles.lit : ""} />)}
       </span>
-      <span className="num">{Math.round(value)}/100</span>
+      <span className="num">{Math.round(value)}/100{value < 20 ? " · low" : ""}</span>
     </span>
   );
 }

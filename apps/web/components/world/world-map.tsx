@@ -245,7 +245,7 @@ export function WorldMap({ scene, label, focus, children }: { scene: SceneSpec; 
   };
 
   return (
-    <div className={styles.frame}>
+    <div className={styles.frame} data-world-map>
       <div
         ref={host}
         className={styles.host}

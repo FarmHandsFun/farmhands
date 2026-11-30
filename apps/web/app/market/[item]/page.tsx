@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Candles } from "../../../components/market/candles";
 import { Depth } from "../../../components/market/depth";
 import { LiveRefresh } from "../../../components/live-refresh";
+import { PageHead } from "../../../components/page-head";
 import { Change, RiskNotice } from "../../../components/ui/note";
 import { api, soft } from "../../../lib/api";
 import { ago, bnb, icon, items } from "../../../lib/game";
@@ -31,22 +32,22 @@ export default async function MarketItemPage({ params, searchParams }: PageProps
   const from = Math.floor(now / 3600) * 3600 - (hours - 1) * 3600; // the window ends with the current hour, in chain time
 
   return (
-    <div className={`container ${styles.page}`}>
+    <>
+    <PageHead
+      title={it.name}
+      sticker="/game/portraits/pim.png"
+      art={{ src: icon(it.id), width: 32, height: 32, scale: 4 }}
+    >
+      <p className={styles.quote}>
+        <strong>{last ? bnb(last, 3) : "No trades yet"}</strong>
+        {last ? <Change from={row?.dayOpen} to={last} /> : null}
+        <span className="faded">
+          Carries {energy} E{last ? <>, so <span className="num">{bnb(BigInt(Math.round(Number(last) / energy)), 3)}</span> per E</> : null}
+        </span>
+      </p>
       <Link href="/market" className={`label ${styles.back}`}>Back to Market Row</Link>
-      <header className={styles.itemHead}>
-        <img src={icon(it.id)} alt="" width={64} height={64} />
-        <div>
-          <h1 className="pixel">{it.name}</h1>
-          <p className={styles.quote}>
-            <strong>{last ? bnb(last, 3) : "No trades yet"}</strong>
-            {last ? <Change from={row?.dayOpen} to={last} /> : null}
-            <span className="faded">
-              Carries {energy} E{last ? <>, so <span className="num">{bnb(BigInt(Math.round(Number(last) / energy)), 3)}</span> per E</> : null}
-            </span>
-          </p>
-        </div>
-      </header>
-
+    </PageHead>
+    <div className={`container ${styles.page}`}>
       <RiskNotice />
       <div className={styles.live}><LiveRefresh seconds={30} /></div>
 
@@ -89,5 +90,6 @@ export default async function MarketItemPage({ params, searchParams }: PageProps
         )}
       </section>
     </div>
+    </>
   );
 }
