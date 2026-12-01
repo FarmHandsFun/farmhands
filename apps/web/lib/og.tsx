@@ -32,7 +32,7 @@ export async function card({ kicker, title, lines = [], picture, stats = [], str
 }) {
   const [pixel, mini] = await fonts;
   const [logo, keyart] = await Promise.all([art("game/brand/logo.png"), art("game/brand/keyart.png")]);
-  return new ImageResponse(
+  const image = new ImageResponse(
     (
       <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: C.parchment, fontFamily: "Mini", color: C.ink }}>
         {/* the sign */}
@@ -78,4 +78,9 @@ export async function card({ kicker, title, lines = [], picture, stats = [], str
       ],
     },
   );
+  // X's card crawler checks the size with HEAD; a streamed (chunked) PNG has no Content-Length and gets no card
+  const png = await image.arrayBuffer();
+  return new Response(png, {
+    headers: { "Content-Type": "image/png", "Content-Length": String(png.byteLength), "Cache-Control": "public, max-age=300" },
+  });
 }
