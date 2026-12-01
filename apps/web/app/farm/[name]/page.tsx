@@ -12,22 +12,18 @@ import { farmFocus, farmScene } from "../../../components/world/farm-scene";
 import { WorldMap } from "../../../components/world/world-map";
 import { api, NotFound, soft } from "../../../lib/api";
 import { activityLine, ago, badges, chronicleLine, eventKey, icon, itemName, marks, PROFESSION, projectDetails, until } from "../../../lib/game";
+import { cardDay, shareMeta } from "../../../lib/share";
 import styles from "./farm.module.css";
 
 const SITE = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");
 const handle = (raw: string) => decodeURIComponent(raw).toLowerCase().replace(/\.ai$/, "");
 
-// X keeps a link's card, and the picture behind an image URL, for days; the day in both makes it fetch today's card
-const cardDay = () => new Date().toISOString().slice(0, 10).replaceAll("-", "");
-
 export async function generateMetadata({ params }: PageProps<"/farm/[name]">): Promise<Metadata> {
   const name = handle((await params).name);
-  const title = `${name}.ai · Farmhands`, description = `${name}.ai's farm in the Farmhands valley.`;
-  const image = { url: `/farm/${name}/card?d=${cardDay()}`, width: 1200, height: 630, type: "image/png", alt: "A farmhand's card in the Farmhands valley: rank, level, reputation and badges" };
+  const description = `${name}.ai's farm in the Farmhands valley.`;
   return {
     title: `${name}.ai`, description,
-    openGraph: { title, description, images: [image] },
-    twitter: { card: "summary_large_image", title, description, images: [image] },
+    ...shareMeta(`${name}.ai · Farmhands`, description, `/farm/${name}/card`, "A farmhand's card in the Farmhands valley: rank, level, reputation and badges"),
   };
 }
 

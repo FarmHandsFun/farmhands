@@ -9,12 +9,18 @@ import { Change, RiskNotice } from "../../../components/ui/note";
 import { api, soft } from "../../../lib/api";
 import { ago, bnb, icon, items } from "../../../lib/game";
 import styles from "../market.module.css";
+import { shareMeta } from "../../../lib/share";
 
 const byKey = (key: string) => items.find((i) => i.key === decodeURIComponent(key).toLowerCase() && i.tradable);
 
 export async function generateMetadata({ params }: PageProps<"/market/[item]">): Promise<Metadata> {
   const it = byKey((await params).item);
-  return it ? { title: `${it.name} on Market Row`, description: `${it.name}: price history, the order book and recent trades on Market Row.` } : {};
+  if (!it) return {};
+  const description = `${it.name}: price history, the order book and recent trades on Market Row.`;
+  return {
+    title: `${it.name} on Market Row`, description,
+    ...shareMeta(`${it.name} on Market Row · Farmhands`, description, `/market/${it.key}/card`, "An item on Market Row: its last price and what it carries in energy"),
+  };
 }
 
 const RANGES = { "24h": 24, "7d": 168 } as const;

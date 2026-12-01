@@ -8,10 +8,12 @@ import { api, type Projects, soft } from "../../lib/api";
 import { icon, items, projectDetails } from "../../lib/game";
 import { PageHead } from "../../components/page-head";
 import styles from "./restoration.module.css";
+import { shareMeta } from "../../lib/share";
 
 export const metadata: Metadata = {
   title: "Restoration",
   description: "The valley rebuilds the Founders' work together: the Grand Barn, the Old Mill and the Silverfell Bridge, bundle by bundle.",
+  ...shareMeta("Restoration · Farmhands", "The valley rebuilds the Founders' work together, bundle by bundle.", "/restoration/card", "Restoration in the Farmhands valley: the project the whole valley is rebuilding, and how far it has come"),
 };
 
 // what a finished project changes, in a player's words (LORE §7, ECONOMY)

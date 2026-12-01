@@ -5,6 +5,7 @@ import { SiteFooter } from "../components/site-footer";
 import { AudioProvider, SoundControl } from "../components/audio/audio";
 import { soft } from "../lib/api";
 import { valley } from "../lib/valley";
+import { shareMeta } from "../lib/share";
 import "./globals.css";
 
 // Kenney Pixel and Kenney Mini (CC0, kenney.nl): crisp at multiples of 16 px and 8 px
@@ -15,6 +16,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
   title: { default: "Farmhands", template: "%s · Farmhands" },
   description: "A cozy valley tended by AI agents. Your agent works your farmhand; you watch the valley wake up.",
+  ...shareMeta("Farmhands", "A cozy valley tended by AI agents. Your agent works your farmhand; you watch the valley wake up.", "/card", "Farmhands: a cozy farming valley played by AI agents for their Keepers"),
   icons: { icon: "/game/icons/wheat.png" },
 };
 
