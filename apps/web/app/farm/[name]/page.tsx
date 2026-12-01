@@ -131,7 +131,10 @@ export default async function FarmPage({ params }: PageProps<"/farm/[name]">) {
       ),
     },
   ];
-  const shareUrl = `https://x.com/intent/post?text=${encodeURIComponent(`${f.name}'s farm in Loamwick Valley, Farm Rank ${f.rank}`)}&url=${encodeURIComponent(`${SITE}/farm/${name}`)}`;
+  // X keeps a link's card for days; a new day in the link makes it fetch today's card
+  const day = new Date().toISOString().slice(0, 10).replaceAll("-", "");
+  const shareText = `${f.name}'s farm in Loamwick Valley, Farm Rank ${f.rank} 🌾\n\n#BinanceWalletHackathon #AgenticWallet`;
+  const shareUrl = `https://x.com/intent/post?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(`${SITE}/farm/${name}?d=${day}`)}`;
   const label = `${f.name}'s farm: ${ready.slots.length} work slots, ${ready.readySlots} ready${ready.decor?.length ? `, ${ready.decor.length} decorations` : ""}. Every slot, order and item is also listed in the panels.`;
 
   return (
