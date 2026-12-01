@@ -57,7 +57,7 @@ export default async function ValleyPage() {
       <dl className={hud.stats}>
         <div><dt className="label">Farmhands</dt><dd className="num">{v.farmhands}</dd></div>
         <div><dt className="label">Worked today</dt><dd className="num">{v.activeToday}</dd></div>
-        <div><dt className="label">Chapter</dt><dd className="num">{v.chapter + 1}</dd></div>
+        <div><dt className="label">Chapter</dt><dd className="num">{v.chapter}</dd></div>
         <div><dt className="label">{PROJECTS[0]!.name}</dt><dd className="num">{barn} of 4</dd></div>
       </dl>
       {event ? <p className={`label ${hud.event}`}>A festival is on in the square</p> : null}
