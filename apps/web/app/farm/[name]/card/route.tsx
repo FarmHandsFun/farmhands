@@ -1,14 +1,12 @@
-import { api, soft } from "../../../lib/api";
-import { badges, PROFESSION, professionKey } from "../../../lib/game";
-import { art, card, OG_SIZE } from "../../../lib/og";
-
-export const alt = "A farmhand's card in the Farmhands valley: rank, level, reputation and badges";
-export const size = OG_SIZE;
-export const contentType = "image/png";
+// The farm's share card. A plain route, not opengraph-image: the page links it with the day in the URL, because X
+// keeps the picture behind an image URL for days and a fixed URL would show yesterday's card (or none).
+import { api, soft } from "../../../../lib/api";
+import { badges, PROFESSION, professionKey } from "../../../../lib/game";
+import { art, card } from "../../../../lib/og";
 
 const handle = (raw: string) => decodeURIComponent(raw).toLowerCase().replace(/\.ai$/, "");
 
-export default async function Image({ params }: { params: Promise<{ name: string }> }) {
+export async function GET(_req: Request, { params }: { params: Promise<{ name: string }> }) {
   const name = handle((await params).name);
   const f = await soft(api.farmhand(name), null);
   if (!f) return card({ kicker: "Loamwick Valley", title: `${name}.ai`, lines: ["No farmhand by this name yet."] });
